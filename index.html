@@ -90,7 +90,7 @@ main{grid-area:main;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overfl
 .sec{margin:28px 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .sec h3{font-size:28px}
 /* calendario */
-.cal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;margin-top:8px}
+.cal{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:8px}
 .day{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:14px;border-top:2px solid var(--ink);padding:12px 0}
 .day .d{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:44px;line-height:.9}
 .day .d small{display:block;font-size:14px;font-family:Figtree,sans-serif;font-weight:700;color:var(--soft);margin-top:6px;text-transform:capitalize}
@@ -113,16 +113,17 @@ main{grid-area:main;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overfl
 .chk svg{width:22px;height:22px;opacity:.35}
 .chk.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .chk.on svg{opacity:1}
-.month{position:sticky;top:8px;align-self:start}
+.month{min-width:0}
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .mhead button{width:44px;padding:0}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.grid>div{background:var(--panel);border-radius:6px;min-height:64px;padding:4px;font-size:13px;overflow:hidden}
+.grid>div{background:var(--panel);border-radius:8px;min-height:112px;padding:5px;font-size:13px;overflow:hidden;display:flex;flex-direction:column;gap:3px}
 .grid .wd{min-height:0;background:none;text-align:center;font-weight:700;color:var(--soft)}
 .grid .out{opacity:.45}
 .grid .td{box-shadow:inset 0 0 0 2px var(--red)}
-.grid .n{font-weight:700}
-.grid .e{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--c,var(--hi));color:#fff;font-weight:600;border-radius:3px;padding:0 4px;margin-top:2px;cursor:pointer}
+.grid .n{font-weight:700;line-height:1.2}
+.grid .mr{font-size:12px;font-weight:700;color:var(--soft)}
+.grid .e{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;background:var(--c,var(--hi));color:#fff;font-family:"Big Shoulders Display","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.01em;border-radius:4px;padding:1px 5px;font-size:15px;line-height:1.35;font-variant-numeric:tabular-nums;cursor:pointer}
 .ev,.list .it{position:relative}
 .cc::before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:4px;border-radius:2px;background:var(--c)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:middle}
@@ -241,7 +242,7 @@ header .tools{grid-area:tools;gap:4px;padding-right:max(16px,env(safe-area-inset
 @media(max-width:899px){#tabs a .pill::after{content:none}}
 @media(max-width:860px){.cal{grid-template-columns:minmax(0,1fr)}.month{position:static}}
 @media(max-width:600px){.er{grid-template-columns:5.6em 3em minmax(0,1fr);padding-left:0}.grp .more{margin-left:0}.hero{grid-template-columns:72px minmax(0,1fr)}.hero img,.hero .ph{width:72px}.hero h3{font-size:26px}}
-@media(max-width:600px){.day{grid-template-columns:3.4em minmax(0,1fr);gap:10px}.day .d{font-size:36px}.grid>div{min-height:44px}.grid .e{font-size:0;height:6px;padding:0}.cards{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:16px 12px}.list .it{grid-template-columns:48px minmax(0,1fr) auto}.list .it img,.list .it .ph{width:48px;height:72px}.ph-top{grid-template-columns:84px minmax(0,1fr)}.ph-top img,.ph-top .ph{width:84px}.ph-top h2{font-size:28px}}
+@media(max-width:600px){.day{grid-template-columns:3.4em minmax(0,1fr);gap:10px}.day .d{font-size:36px}.month .grid{margin-inline:-10px;gap:2px}.grid>div{min-height:104px;padding:3px 2px;gap:2px;border-radius:6px}.grid .e{font-size:13px;padding:2px 1px;letter-spacing:0;border-radius:3px;text-align:center;line-height:1.05}.grid .e b{display:block;font-weight:900}.grid .mr{font-size:10.5px;text-align:center}.mhead{margin-bottom:4px}.cards{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:16px 12px}.list .it{grid-template-columns:48px minmax(0,1fr) auto}.list .it img,.list .it .ph{width:48px;height:72px}.ph-top{grid-template-columns:84px minmax(0,1fr)}.ph-top img,.ph-top .ph{width:84px}.ph-top h2{font-size:28px}}
 /* animación: lenguaje de cine (corte, película, foco) */
 @media(prefers-reduced-motion:no-preference){
 .view.on{animation:cut .45s cubic-bezier(.2,.8,.2,1) both}
@@ -394,7 +395,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.6.1';
+const VERSION='1.7.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -614,7 +615,23 @@ function renderAll(){
 const renderCal=renderAll;
 setInterval(()=>{const c=document.querySelector('[data-cd]');if(c){const [d,t]=c.dataset.cd.split('|');c.textContent=countdown({date:d,time:t})}},30e3);
 const evHTML=e=>`<div class="ev cc" style="--c:${colOf(e.f)}" data-open="${esc(fkey(e.f))}">${img(e.f.poster,'thumb')}<div class="t"><b>${esc(e.f.name)}</b>${e.time?`<span class="tag hr">${esc(e.time)}</span>`:''}<span class="tag${e.first?' new':''}">${esc(e.first&&e.f.type==='tv'?e.label+' · estreno de temporada':e.label)}</span>${e.tv&&e.origin?`<span class="tag">${esc(e.origin)}</span>`:''}${e.title?`<div class="small">${esc(e.title)}</div>`:''}${e.provs.length?`<div class="muted small">En España: ${esc(e.provs.slice(0,3).join(', '))}</div>`:''}</div></div>`;
+const STOP=new Set(['the','of','a','an','and','la','el','los','las','de','del','y','en','un','una','to','in','on','at','for','with','le','les','du','des','die','der','das','il','lo','gli']);
+function abbr(name){
+  const w=String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^A-Za-z0-9]+/).filter(Boolean);
+  if(!w.length)return '?';
+  if(w.length===1)return /^\d+$/.test(w[0])?w[0].slice(0,4):w[0].slice(0,3).toUpperCase();
+  const k=w.filter(x=>!STOP.has(x.toLowerCase())),ws=w.length<=4||!k.length?w:k;
+  return ws.slice(0,4).map(x=>/^\d+$/.test(x)?x:x[0].toUpperCase()).join('');
+}
+let ABBR=new Map();
+function buildAbbr(){
+  ABBR=new Map();const used=new Map();
+  for(const f of S.follows){let a=abbr(f.name);const base=a;let i=2;while(used.has(a)&&used.get(a)!==fkey(f))a=base+i++;used.set(a,fkey(f));ABBR.set(fkey(f),a)}
+}
+const MAXC=()=>matchMedia('(max-width:600px)').matches?3:4;
+const chip=e=>{const a=ABBR.get(fkey(e.f))||abbr(e.f.name);const c=e.tv&&e.s!=null?e.s+'x'+pad(e.e):(/Cines/.test(e.label)?'cine':/Digital/.test(e.label)?'VOD':'estreno');return `<b>${esc(a)}</b> ${esc(c)}`};
 function drawMonth(){
+  buildAbbr();
   const y=month.getFullYear(),m=month.getMonth();
   const t=month.toLocaleDateString('es-ES',{month:'long',year:'numeric'});$('#mtitle').textContent=t[0].toUpperCase()+t.slice(1);
   const start=new Date(y,m,1);start.setDate(1-((start.getDay()+6)%7));
@@ -623,7 +640,7 @@ function drawMonth(){
     const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);
     if(i===35&&d.getMonth()!==m)break;
     const es=EV.filter(e=>e.date===k);
-    h+=`<div data-day="${k}" role="button" tabindex="0" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}: ${es.length} estrenos" class="${d.getMonth()!==m?'out':''}${k===today?' td':''}"><span class="n">${d.getDate()}</span>${es.slice(0,3).map(e=>`<span class="e" style="--c:${colOf(e.f)}" data-d="${k}" title="${esc(e.f.name+' '+e.label)}">${esc(e.f.name)}</span>`).join('')}${es.length>3?`<span class="muted">+${es.length-3}</span>`:''}</div>`;
+    h+=`<div data-day="${k}" role="button" tabindex="0" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}: ${es.length} estrenos" class="${d.getMonth()!==m?'out':''}${k===today?' td':''}"><span class="n">${d.getDate()}</span>${es.slice(0,MAXC()).map(e=>`<span class="e" style="--c:${colOf(e.f)}" data-d="${k}" title="${esc(e.f.name+' '+e.label)}">${chip(e)}</span>`).join('')}${es.length>MAXC()?`<span class="mr">+${es.length-MAXC()}</span>`:''}</div>`;
   }
   $('#grid').innerHTML=h;
 }
