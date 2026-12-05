@@ -443,6 +443,15 @@ img.fade.ld{opacity:1;filter:none}
 @media(max-width:440px){:root.ani header h1 a::after{display:none}}
 @keyframes anifx{from{opacity:.95;transform:scale(1.4)}to{opacity:0;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.anifx{display:none}}
+/* PRUEBA ficha con portada grande (solo películas por ahora) */
+.panel.big .ph-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel.big .ph-top img,.panel.big .ph-top .ph{width:100%;border-radius:14px;box-shadow:0 14px 30px -14px rgb(0 0 0/.6)}
+.panel.big .ph-top h2{font-size:clamp(26px,7vw,36px);padding-right:40px;overflow-wrap:anywhere}
+.panel.big .ph-top h2 .dot{display:none}
+.panel.big .pbtns{grid-column:1/-1;margin-top:4px}.panel.big .pbtns button{flex:1}
+.bigrate{display:grid;gap:2px;margin:10px 0 6px}.bigrate .stars{font-size:18px}.bigrate b{font-size:20px}
+.bigfacts{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:6px 0;font-size:14px}.bigfacts dt{color:var(--soft)}.bigfacts dd{margin:0;font-weight:700}
+.pbtns{margin-top:10px}
 /* «Quiero empezar a ver anime» */
 .stbtn{display:none}
 :root.ani .stbtn{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;min-height:64px;margin:6px 0 14px;padding:10px 16px;text-align:left;white-space:normal;border:0;border-radius:16px;color:#fff;background:linear-gradient(115deg,#ff2e88,#b23bff 70%,#5a4bff)}
@@ -664,7 +673,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.30.0';
+const VERSION='1.31.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1793,12 +1802,21 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-start]'))startS
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-stq]');if(!b)return;const x=START[+b.dataset.stq];
   if(!S.key){toast('Añade tu clave de TMDB en Ajustes para abrir las fichas');return}
   try{const f=await stResolve(x);if(f){reg(f);openSheet(f)}else toast('No lo encuentro en TMDB')}catch(err){toast(err.message)}});
+const GEN={28:'Acción',12:'Aventura',16:'Animación',35:'Comedia',80:'Crimen',99:'Documental',18:'Drama',10751:'Familia',14:'Fantasía',36:'Historia',27:'Terror',10402:'Música',9648:'Misterio',10749:'Romance',878:'Ciencia ficción',53:'Suspense',10752:'Bélica',37:'Western',10759:'Acción y aventura',10765:'Ciencia ficción y fantasía',10768:'Bélica y política'};
 function drawSheet(keepScroll){
   if(!cur)return;
   const {f,v}=cur,P=$('#panel'),top=P.scrollTop,k=reg(f),fol=isF(f);
-  {const th=v?franchiseOf(f,v):'';P.className='panel tall'+(th?' th-'+th:'')}
-  let h=`<div class="grab" aria-hidden="true"></div><div class="ph-top">${img(f.poster,'ph')}<div><h2>${fol?`<span class="dot" style="--c:${colOf(f)}"></span>`:''}${esc(f.name)}</h2><div class="muted small">${esc([f.type==='tv'?'Serie':'Película',f.year,v?.status].filter(Boolean).join(' · '))}</div><div>${(v?.provs||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}</div>
-    <div class="row" style="margin-top:10px"><button class="sm ${fol?'on':''}" data-k="${esc(k)}">${fol?ico('i-check',16)+'Siguiendo':'Seguir'}</button>${f.type==='movie'&&v?`<button class="sm ${seenOf(f).movie?'on':''}" data-mseen="${esc(k)}">${seenOf(f).movie?ico('i-check',16)+'Vista':'Marcar como vista'}</button>`:''}</div></div>
+  /* PRUEBA (solo películas): portada grande arriba a la izquierda, datos clave a la derecha */
+  const big=f.type==='movie';
+  {const th=v?franchiseOf(f,v):'';P.className='panel tall'+(th?' th-'+th:'')+(big?' big':'')}
+  const btns=`<div class="row pbtns"><button class="sm ${fol?'on':''}" data-k="${esc(k)}">${fol?ico('i-check',16)+'Siguiendo':'Seguir'}</button>${f.type==='movie'&&v?`<button class="sm ${seenOf(f).movie?'on':''}" data-mseen="${esc(k)}">${seenOf(f).movie?ico('i-check',16)+'Vista':'Marcar como vista'}</button>`:''}</div>`;
+  let side='';
+  if(big){const st=v?.vote?Math.round(v.vote/2*10)/10:0,fd=x=>esc(fmt(x,{day:'numeric',month:'short',year:'numeric'}));
+    side=v?`<div class="bigrate">${v.vote?`<span class="stars" style="--p:${Math.round(v.vote*10)}%" aria-label="${st} de 5 estrellas"></span><span><b>${String(st).replace('.',',')}</b> <span class="muted small">${esc(v.vote.toFixed(1).replace('.',','))}/10${v.votes?' · '+v.votes.toLocaleString('es-ES')+' votos':''}</span></span>`:'<span class="muted small">Sin puntuación todavía</span>'}</div>
+      <dl class="bigfacts">${v.world||v.first?`<dt>Estreno</dt><dd>${fd(v.world||v.first)}</dd>`:''}${v.runtime?`<dt>Duración</dt><dd>${Math.floor(v.runtime/60)} h ${v.runtime%60} min</dd>`:''}${(v.g||[]).some(g=>GEN[g])?`<dt>Género</dt><dd>${esc((v.g||[]).map(g=>GEN[g]).filter(Boolean).slice(0,2).join(', '))}</dd>`:''}</dl>`
+      :'<div class="sk skl" style="height:16px;margin-top:10px"></div><div class="sk skl" style="width:70%;height:16px"></div>'}
+  let h=`<div class="grab" aria-hidden="true"></div><div class="ph-top">${img(f.poster,'ph')}<div><h2>${fol?`<span class="dot" style="--c:${colOf(f)}"></span>`:''}${esc(f.name)}</h2><div class="muted small">${esc([f.type==='tv'?'Serie':'Película',f.year,v?.status].filter(Boolean).join(' · '))}</div>${side}<div>${(v?.provs||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}</div>
+    ${big?'':btns}</div>${big?btns:''}
     <button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pbody">`;
   if(!v&&!cur.err)h+='<div class="sk skl" style="height:16px"></div><div class="sk skl" style="width:80%;height:16px"></div><div class="sk skl" style="width:60%;height:16px"></div>';
   if(cur.err)h+=`<p class="err">${esc(cur.err)}</p>`;
@@ -1809,11 +1827,11 @@ function drawSheet(keepScroll){
      let fi='';
      if(v.orig&&v.orig!==f.name)fi+=`<div><span class="muted">Título original</span><b>${esc(v.orig)}</b></div>`;
      {const ro=f.ro||cur.mal?.ro;if(isAni(v)&&ro&&ro!==f.name&&ro!==v.orig)fi+=`<div><span class="muted">Título en romaji</span><b>${esc(ro)}</b></div>`}
-     if(v.first)fi+=`<div><span class="muted">${f.type==='tv'?'Primera emisión':'Estreno'}</span><b>${fd(v.first)}</b></div>`;
+     if(v.first&&!big)fi+=`<div><span class="muted">${f.type==='tv'?'Primera emisión':'Estreno'}</span><b>${fd(v.first)}</b></div>`;
      if(v.lastAir)fi+=`<div><span class="muted">Último capítulo</span><b>${fd(v.lastAir)}</b></div>`;
      if(f.type==='tv'&&v.ns)fi+=`<div><span class="muted">Temporadas</span><b>${v.ns} · ${v.ne} capítulos</b></div>`;
-     if(f.type==='movie'&&v.runtime)fi+=`<div><span class="muted">Duración</span><b>${Math.floor(v.runtime/60)} h ${v.runtime%60} min</b></div>`;
-     h+=`<div class="rate">${v.vote?`<span class="stars" style="--p:${Math.round(v.vote*10)}%" aria-label="${st} de 5 estrellas"></span><b>${String(st).replace('.',',')}</b><span class="muted small">${esc(v.vote.toFixed(1).replace('.',','))}/10 en ${esc(v.rsrc||'TMDB')}${v.votes?' · '+v.votes.toLocaleString('es-ES')+' votos':''}</span>`:'<span class="muted small">Sin puntuación todavía</span>'}</div>
+     if(f.type==='movie'&&v.runtime&&!big)fi+=`<div><span class="muted">Duración</span><b>${Math.floor(v.runtime/60)} h ${v.runtime%60} min</b></div>`;
+     h+=`<div class="rate">${big?'':v.vote?`<span class="stars" style="--p:${Math.round(v.vote*10)}%" aria-label="${st} de 5 estrellas"></span><b>${String(st).replace('.',',')}</b><span class="muted small">${esc(v.vote.toFixed(1).replace('.',','))}/10 en ${esc(v.rsrc||'TMDB')}${v.votes?' · '+v.votes.toLocaleString('es-ES')+' votos':''}</span>`:'<span class="muted small">Sin puntuación todavía</span>'}</div>
      <div class="row" style="gap:6px;margin:4px 0 10px"><a class="pill" href="${esc(fa)}" target="_blank" rel="noopener">Ver en FilmAffinity ↗</a>${v.imdb?`<a class="pill" href="https://www.imdb.com/title/${esc(v.imdb)}/" target="_blank" rel="noopener">IMDb ↗</a>`:''}</div>
      ${fi?`<div class="facts">${fi}</div>`:''}
      ${v.overview?`<div class="syn${cur.syn?' open':''}"><p>${esc(v.overview)}</p></div><button class="lnk" data-syn>${cur.syn?'Ver menos':'Leer sinopsis completa'}</button>`:''}`;}
@@ -1924,6 +1942,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.31.0',items:['Prueba de diseño en las fichas de películas: portada grande arriba a la izquierda y, a su derecha, título, puntuación, estreno, duración y género.']},
  {v:'1.30.0',items:['30 universos de series nuevos, con el aviso de universo en la ficha y su orden de visionado.','Entre ellos: Crónicas vampíricas (con The Originals y Legacies), The Good Wife (con The Good Fight y Elsbeth), Arrowverso, One Chicago, NCIS, CSI, Anatomía de Grey, Ley y orden, 9-1-1, The Big Bang Theory, Cobra Kai, Los Bridgerton, The Witcher, La casa de papel y Berlín, y más.','También se pueden buscar por su nombre.']},
  {v:'1.29.0',items:['Modo anime: nuevo «Quiero empezar a ver anime» en Inicio y en Catálogo.','Es una selección de los animes más recomendados para empezar, ordenada por recomendación.','Puedes filtrarla por género, duración (corta, media, larga o película) y época. Toca cualquiera para abrir su ficha y seguirlo.']},
  {v:'1.28.0',items:['Logo nuevo: el botón de «siguiente» (▶|) en blanco sobre rojo, en el icono de la app, la pantalla de inicio y la barra superior.']},
