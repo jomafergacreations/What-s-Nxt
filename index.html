@@ -770,7 +770,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.48.2';
+const VERSION='1.49.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1141,8 +1141,12 @@ const UNIV=[
   {t:'tv',q:'Frasier',y:1993,m:/^frasier$/,y2:2023,n:'Spin-off de Cheers (y su secuela de 2023)',c:2}]}
 ];
 const nrmT=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-function univOf(f,v){const a=nrmT(v?.orig),b=nrmT(f.name);
-  for(const U of UNIV)for(const it of U.items)if(it.t===f.type&&(it.m.test(a)||it.m.test(b)))return U;return null}
+/* el anime nunca pertenece a un universo de series/películas normales (Takopii no Genzai ≠ «Pretty Little Liars: Original Sin»).
+   Los patrones sin ^ (coinciden con parte del título) además exigen que el año cuadre con el del título del universo */
+const fAni=(f,v)=>v?isAni(v)||!!f.ani:aniOf(f);
+const yOk=(it,f)=>{if(it.m.source[0]==='^'||!it.y||!f.year)return true;const y=+f.year;return Math.abs(y-it.y)<=2||(it.y2&&Math.abs(y-it.y2)<=2)};
+function univOf(f,v){if(fAni(f,v))return null;const a=nrmT(v?.orig),b=nrmT(f.name);
+  for(const U of UNIV)for(const it of U.items)if(it.t===f.type&&(it.m.test(a)||it.m.test(b))&&yOk(it,f))return U;return null}
 async function resolveU(U){
   const ck='u:'+U.id,c=S.cache[ck];if(c&&Date.now()-c.t<7*24*3600e3)return c.v;
   const out=await Promise.all(U.items.map(async it=>{
@@ -1164,7 +1168,7 @@ const KWU={mcu:{id:'mcu',name:'Universo Cinematográfico de Marvel',kwq:'marvel 
 /* temas por franquicia: universos de la lista + títulos sueltos muy expandidos */
 const THU={sw:'sw',hp:'hp',me:'me',got:'got',twd:'twd',jp:'jp',bb:'bb',dex:'dex',ys:'ys',boys:'boys',anne:'anne'};
 const THX=[{th:'lost',m:/^lost$|^perdidos$/,t:'tv'},{th:'st',m:/^star trek/},{th:'jp',m:/jurassic/}];
-function franchiseOf(f,v){const kw=(v?.kw||[]).join('|');
+function franchiseOf(f,v){if(fAni(f,v))return '';const kw=(v?.kw||[]).join('|');
   const U=univOf(f,v);if(U&&THU[U.id])return THU[U.id];
   {const a=nrmT(v?.orig),b=nrmT(f.name);const x=THX.find(x=>(!x.t||x.t===f.type)&&(x.m.test(a)||x.m.test(b)));if(x)return x.th}
   if(KWU.mcu.kwm.test(kw))return 'mcu';
@@ -1227,7 +1231,9 @@ let UV=null;
 async function universeSheet(U,back){
   UV={U,back,mode:UV&&UV.U===U?UV.mode:'rec',res:null};cur=null;
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawUniverse();
-  try{UV.res=U.topic?(S.key?await topicParts(U):[]):U.coll?await collParts(U):U.kwq?await kwParts(U):await resolveU(U)}catch(e){UV.err=e.message}
+  try{UV.res=U.topic?(S.key?await topicParts(U):[]):U.coll?await collParts(U):U.kwq?await kwParts(U):await resolveU(U);
+    /* universos y temas son de series y películas normales: fuera el anime (las sagas de una película anime sí son anime) */
+    if(!U.coll&&UV.res)UV.res=UV.res.filter(x=>!x||!x.ani)}catch(e){UV.err=e.message}
   if(UV&&UV.U===U)drawUniverse();
 }
 async function collParts(U){const d=await tmdb('/collection/'+U.coll);
@@ -2116,7 +2122,7 @@ function drawSheet(keepScroll){
     let TR='',CA='',EP='',RC='';
     {const x=cur.x;RC=`<h3 class="sec">Similares a «${esc(f.name)}»</h3>`;
      if(!x)RC+=`<div class="cards rec">${skel(4)}</div>`;
-     else if(x.rec?.length){const own=fkey(f);RC+=`<div class="cards rec">${x.rec.filter(g=>fkey(g)!==own).map(g=>card(g)).join('')}</div>`}
+     else if(x.rec?.length){const own=fkey(f);const fa=fAni(f,v),rl=x.rec.filter(g=>fkey(g)!==own&&(g.ani==null||!!g.ani===fa));RC+=rl.length?`<div class="cards rec">${rl.map(g=>card(g)).join('')}</div>`:`<p class="muted small">No hay sugerencias${fa?' de anime':''} para este título.</p>`}
      else RC+=`<p class="muted small">${S.key?'TMDB no tiene sugerencias para este título.':'Las sugerencias vienen de TMDB: añade tu clave en Ajustes para verlas.'}</p>`;}
     {const x=cur.x,yt='https://www.youtube.com/results?search_query='+encodeURIComponent((v.orig||f.name)+' '+(f.year||'')+' official trailer');
      const LG={es:'Español',en:'Inglés'};
@@ -2211,6 +2217,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.49.0',items:['El anime ya no se mezcla con las series normales: ningún anime aparece dentro de un universo de series (Takopii no Genzai salía como «Universo Pretty Little Liars»), ni en sus temas de franquicia.','En «Similares», un anime solo sugiere anime y una serie o película normal solo sugiere títulos normales.','Las listas de universos y temas (Marvel, DC, dinosaurios…) ya no incluyen anime.']},
  {v:'1.48.2',items:['El cambio entre modo anime y normal ahora es un fundido suave y algo más lento entre los dos estilos, sin destellos.']},
  {v:'1.48.1',items:['Al cambiar entre modo anime y normal la pantalla ya no da saltos: los botones de Inicio no se estrechan por el camino, nada vuelve a entrar animado y el catálogo cambia de golpe sin quedarse vacío.']},
  {v:'1.48.0',items:['Cambiar entre modo anime y normal es más suave: un pulso de color desde el botón, los colores se funden y nada cambia de sitio.']},
