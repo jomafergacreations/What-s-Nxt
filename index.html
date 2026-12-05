@@ -29,7 +29,7 @@
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Dela+Gothic+One&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday: una guía de programación que se consulta cada día
    IDEA la parrilla de una revista de televisión y una sala de cine: fechas grandes, película, foco
@@ -240,7 +240,7 @@ label{font-weight:700;display:block;margin-bottom:6px}
 .searchbar .clr[hidden]{display:none}
 /* buscador integrado en la barra roja */
 .hsearch{display:none;flex:1;align-items:center;gap:4px;min-width:0}
-body.sch header h1,body.sch #tb-buscar{display:none!important}
+body.sch header h1,body.sch #tb-buscar,body.sch #tb-anime{display:none!important}
 body.sch .hsearch{display:flex}
 .hsearch .hback{flex:none;margin-left:-8px}
 .searchbar.hbar{margin:0;flex:1;min-width:0}
@@ -418,6 +418,29 @@ img.fade.ld{opacity:1;filter:none}
 #splash .bar.t{top:0}#splash .bar.b{bottom:0}#splash .bar{display:none}
 #splash .logo{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:clamp(64px,18vw,140px);line-height:.9;text-align:center}
 #splash .logo i{display:block;height:.1em;background:#fff;margin-top:.12em;border-radius:99px;transform-origin:left}
+/* ---------- modo anime: el rojo pasa a rosa neón, titulares con tipografía de cartel japonés, líneas de velocidad y trama de puntos ---------- */
+.anitg{min-height:30px;height:30px;padding:0 10px;margin-right:4px;border:2px solid rgb(255 255 255/.85);border-radius:99px;color:#fff;font:900 14px/1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;align-self:center}
+.anitg .jp{display:none}
+:root.ani .anitg{background:#fff;color:var(--red);border-color:#fff}
+:root.ani{--red:#ff2e88;--yel:#7df9ff;--hi:light-dark(#c9f6ff,#123c4a);background:#ff2e88}
+:root.ani h1,:root.ani h2,:root.ani h3{font-family:"Dela Gothic One","Big Shoulders Display",Impact,sans-serif;font-weight:400;letter-spacing:0}
+:root.ani h2{font-size:clamp(26px,5.2vw,38px)}
+:root.ani h3{font-size:19px}
+:root.ani header{background:repeating-linear-gradient(105deg,rgb(255 255 255/.08) 0 2px,transparent 2px 15px),linear-gradient(115deg,#ff2e88 0%,#b23bff 62%,#5a4bff 100%)}
+:root.ani header h1{font-size:23px;white-space:nowrap}
+:root.ani header h1 a::after{content:"アニメ";display:inline-block;margin-left:6px;padding:2px 5px 3px;border-radius:5px;background:#fff;color:#ff2e88;font:800 11px/1 system-ui,sans-serif;vertical-align:4px;transform:rotate(-4deg)}
+:root.ani body{background:radial-gradient(color-mix(in srgb,var(--red) 13%,transparent) 1.1px,transparent 1.6px) 0 0/15px 15px,var(--bg)}
+:root.ani .sec h3::after{content:" ✦";color:var(--red)}
+:root.ani .card .pic{border-radius:14px;box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 40%,transparent)}
+:root.ani #tabs{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+:root.ani #tabs a{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:10px;letter-spacing:.02em}
+:root.ani #tabs a.on .pill{background:linear-gradient(120deg,#ff2e88,#b23bff);box-shadow:0 4px 14px -4px rgb(255 46 136/.7)}
+:root.ani #tabs a.on .lb{color:var(--red)}
+:root.ani .box{border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
+.anifx{position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 45%,rgb(255 255 255/.55) 0 2deg,transparent 2deg 9deg),radial-gradient(circle at 50% 45%,transparent 25%,#ff2e88 75%);animation:anifx .55s ease-out forwards}
+@media(max-width:388px){:root.ani header h1 a::after{display:none}}
+@keyframes anifx{from{opacity:.95;transform:scale(1.4)}to{opacity:0;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.anifx{display:none}}
 /* escritorio: pestañas en la barra superior */
 @media(min-width:900px){
 body{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head tabs tools" "main main main"}
@@ -514,6 +537,7 @@ button:active{transform:scale(.96)}
   <h1><a href="#inicio">What's Nxt</a></h1>
   <div class="hsearch"><button type="button" class="ib hback" id="hback" aria-label="Cerrar búsqueda"><svg><use href="#i-back"/></svg></button><form id="sform" class="searchbar hbar" role="search"><svg><use href="#i-search"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Series y películas" autocomplete="off"><button type="button" class="clr" id="qclr" aria-label="Borrar búsqueda" hidden><svg><use href="#i-x"/></svg></button></form></div>
   <div class="tools">
+    <button type="button" class="anitg" id="tb-anime" aria-pressed="false" aria-label="Modo anime">Anime</button>
     <a class="ib" href="#buscar" id="tb-buscar" aria-label="Buscar" style="display:grid;place-items:center"><svg><use href="#i-search"/></svg></a>
     <a class="ib" href="#ajustes" id="tb-ajustes" aria-label="Ajustes" style="display:grid;place-items:center"><svg><use href="#i-gear"/></svg></a>
   </div>
@@ -612,7 +636,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.24.0';
+const VERSION='1.25.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -708,7 +732,7 @@ const MZG={Horror:27,'Science-Fiction':878,Fantasy:14,Supernatural:14,Anime:16,C
 function tmdbMeta(v,d,kw){
   v.g=(d.genres||[]).map(g=>g.id);v.kw=(kw||[]).slice(0,40).map(k=>String(k.name).toLowerCase());
   v.pop=d.popularity||0;v.backdrop=d.backdrop_path?IMG+'w780'+d.backdrop_path:'';
-  v.orig=d.original_name||d.original_title||'';v.first=d.first_air_date||d.release_date||'';v.lastAir=d.status==='Ended'||d.status==='Canceled'?(d.last_air_date||''):'';
+  v.orig=d.original_name||d.original_title||'';v.lang=d.original_language||'';v.first=d.first_air_date||d.release_date||'';v.lastAir=d.status==='Ended'||d.status==='Canceled'?(d.last_air_date||''):'';
   v.vote=d.vote_average||0;v.votes=d.vote_count||0;v.imdb=d.external_ids?.imdb_id||d.imdb_id||'';v.ns=d.number_of_seasons||0;v.ne=d.number_of_episodes||0;v.runtime=d.runtime||0;v.rsrc='TMDB';
 }
 /* tema de la tarjeta «Lo siguiente» según el género y si es un gran estreno */
@@ -723,6 +747,12 @@ function themeOf(v,f){
   if(g.has(35))return 'comedy';
   return 'base';
 }
+/* anime: animación japonesa. Se separa del resto: solo aparece con el modo anime activo */
+const isAni=v=>!!v&&(v.g||[]).includes(16)&&(v.country==='JP'||v.lang==='ja'||/\banime\b|manga/.test((v.kw||[]).join('|')));
+const isAniR=r=>(r.genre_ids||[]).includes(16)&&(r.original_language==='ja'||(r.origin_country||[]).includes('JP'));
+const aniOf=f=>f.ani!=null?!!f.ani:isAni(S.cache[fkey(f)]?.v);
+const inMode=f=>aniOf(f)===!!S.anime;
+const myF=()=>S.follows.filter(inMode);
 const isBig=(v,th,e)=>th==='heroes'||(v.pop||0)>=60||(e.first&&(v.pop||0)>=25);
 /* series que continúan con otro nombre: las bases de datos las tratan como serie nueva.
    a = serie original, b = continuación, q = búsqueda. Para añadir otra, una línea más. */
@@ -1025,7 +1055,7 @@ async function info(f,force){
   }
   try{await linkCont(f,v,force)}catch(e){}
   watchDates(f,v);
-  S.cache[ck]={t:Date.now(),v};save();
+  S.cache[ck]={t:Date.now(),v};{const F=S.follows.find(x=>fkey(x)===ck);if(F)F.ani=isAni(v)}save();
   return v;
 }
 /* vistos */
@@ -1050,6 +1080,7 @@ function progress(f,v){
 
 /* ---------- calendario ---------- */
 let EV=[],RES=[],month=new Date();month.setDate(1);
+const ANIEMPTY=`<div class="box"><h3>Aún no sigues ningún anime</h3><p>Busca con la lupa o abre el catálogo: con el modo anime activo solo verás animación japonesa.</p></div>`;
 const EMPTY=`<div class="box"><svg class="reel" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor"/><g fill="var(--panel)"><circle cx="32" cy="15" r="7"/><circle cx="32" cy="49" r="7"/><circle cx="15" cy="32" r="7"/><circle cx="49" cy="32" r="7"/><circle cx="32" cy="32" r="4"/></g></svg><h3>Aún no sigues nada</h3><p>Busca una serie o película con la lupa, o abre el catálogo de tu plataforma, y pulsa «Seguir». Aquí verás lo que tienes pendiente y lo que se estrena.</p><div class="row"><a href="#buscar"><button class="pri">Buscar</button></a><a href="#catalogo"><button class="ghost">Ver catálogo</button></a></div></div>`;
 let loading=null;
 async function loadCal(force){
@@ -1064,7 +1095,7 @@ async function loadCal(force){
 }
 const loadAll=loadCal;
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
-const greet=()=>{const h=new Date().getHours();return h<6?'Buenas noches':h<14?'Buenos días':h<21?'Buenas tardes':'Buenas noches'};
+const greet=()=>{const h=new Date().getHours();if(S.anime)return h>=6&&h<12?'Ohayō':h>=12&&h<19?'Konnichiwa':'Konbanwa';return h<6?'Buenas noches':h<14?'Buenos días':h<21?'Buenas tardes':'Buenas noches'};
 const when=e=>{const d=e.date===today?'hoy':e.date===addDays(today,1)?'mañana':fmt(e.date,{weekday:'short',day:'numeric',month:'short'});return d+(e.time?' · '+e.time:'')};
 function countdown(e){
   const t=parse(e.date);if(e.time){const[h,m]=e.time.split(':').map(Number);t.setHours(h,m)}
@@ -1135,10 +1166,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-chgx],[dat
 /* no volver a pintar si nada ha cambiado: evita que la portada de «Lo siguiente» parpadee al cambiar de pestaña */
 let lastRender='';
 function renderAll(force){
-  const sig=JSON.stringify([RES.map(r=>[fkey(r.f),r.err||'',r.v?r.v.events:null,r.v?r.v.status:'']),S.seen,S.dmode||'',today,Math.floor(Date.now()/60000),S.follows.map(fkey),(S.dchg||[]).length]);
+  const sig=JSON.stringify([!!S.anime,RES.map(r=>[fkey(r.f),r.err||'',r.v?r.v.events:null,r.v?r.v.status:'']),S.seen,S.dmode||'',today,Math.floor(Date.now()/60000),S.follows.map(fkey),(S.dchg||[]).length]);
   if(!force&&sig===lastRender)return;lastRender=sig;
   EV=[];const nod=[],errs=[],pend=[];
-  for(const {f,v,err} of RES){
+  const RM=RES.filter(r=>r.v?isAni(r.v)===!!S.anime:inMode(r.f)),FN=RM.length;
+  for(const {f,v,err} of RM){
     if(err){errs.push(f.name+': '+err);continue}
     reg(f);
     for(const e of pickEvents(f,v))EV.push({...e,f,provs:v.provs,origin:originTxt(v),tv:f.type==='tv'});
@@ -1151,7 +1183,7 @@ function renderAll(force){
   const errHTML=errs.length?'<p class="err small">'+errs.map(esc).join('<br>')+'</p>':'';
   /* inicio */
   $('#hi').textContent=greet();drawChg();
-  if(!S.follows.length){$('#hisum').textContent='Bienvenido a What\'s Nxt: tus series y películas, y cuándo se estrena lo siguiente.';$('#h-hero').innerHTML='';$('#h-pending').innerHTML=EMPTY;$('#h-soon').innerHTML=''}
+  if(!FN){$('#hisum').textContent=''+(S.anime?'Modo anime: aquí solo aparece el anime que sigues, con su propio calendario.':'Bienvenido a What\'s Nxt: tus series y películas, y cuándo se estrena lo siguiente.');$('#h-hero').innerHTML='';$('#h-pending').innerHTML=S.anime?ANIEMPTY:EMPTY;$('#h-soon').innerHTML=''}
   else{
     $('#hisum').textContent=[todayN?`Hoy hay ${todayN} estreno${todayN>1?'s':''}`:'Hoy no se estrena nada de lo tuyo',pendN?`${pendN} capítulo${pendN>1?'s':''} pendiente${pendN>1?'s':''} de ver`:'estás al día',week.length?`${week.length} estreno${week.length>1?'s':''} esta semana`:''].filter(Boolean).join(' · ')+'.';
     const at=e=>{const t=parse(e.date);if(e.time){const[h,m]=e.time.split(':').map(Number);t.setHours(h,m)}else t.setHours(23,59);return t};
@@ -1167,8 +1199,8 @@ function renderAll(force){
     stag($('#h-pending'));stag($('#h-soon'));
   }
   /* calendario */
-  $('#calinfo').innerHTML=S.follows.length?esc(up.length+' fechas próximas · '+S.follows.length+' títulos')+(S.key?'':' · <a href="#ajustes">Añade tu clave de TMDB</a> para películas y catálogo')+(errs.length?'<br><span class="err">'+errs.map(esc).join('<br>')+'</span>':''):'';
-  $('#upcoming').innerHTML=S.follows.length?`<div class="sec"><h3>Próximos</h3><span class="muted small">Toca una serie para ver sus capítulos</span></div>`+(G.length?G.map(grpHTML).join(''):'<div class="box">Ninguno de tus títulos tiene fechas anunciadas todavía.</div>'):EMPTY;
+  $('#calinfo').innerHTML=FN?esc(up.length+' fechas próximas · '+FN+(S.anime?' animes':' títulos'))+(S.key?'':' · <a href="#ajustes">Añade tu clave de TMDB</a> para películas y catálogo')+(errs.length?'<br><span class="err">'+errs.map(esc).join('<br>')+'</span>':''):'';
+  $('#upcoming').innerHTML=FN?`<div class="sec"><h3>Próximos</h3><span class="muted small">Toca una serie para ver sus capítulos</span></div>`+(G.length?G.map(grpHTML).join(''):'<div class="box">Ninguno de tus títulos tiene fechas anunciadas todavía.</div>'):(S.anime?ANIEMPTY:EMPTY);
   $('#nodate').innerHTML=nod.length?'<div class="sec"><h3>Sin fecha anunciada</h3></div>'+nod.map(({f,v})=>`<div class="ev cc" style="--c:${colOf(f)}" data-open="${esc(fkey(f))}">${img(f.poster,'thumb')}<div class="t"><b>${esc(f.name)}</b><span class="muted small">${esc(v.status||'—')}</span></div></div>`).join(''):'';
   stag($('#upcoming'));drawMonth();
 }
@@ -1255,7 +1287,7 @@ function card(f,extra=''){
   const k=reg(f);
   return `<div class="card" data-open="${esc(k)}"><div class="pic">${esc(f.name)}${f.poster?`<img class="fade" src="${esc(f.poster)}" alt="" loading="lazy">`:''}${isF(f)?`<span class="fl" aria-label="Siguiendo">${ico('i-fol',18)}</span>`:''}</div><b>${esc(f.name)}</b><span class="muted small">${esc([f.type==='tv'?'Serie':'Película',f.year].filter(Boolean).join(' · '))}${extra}</span></div>`;
 }
-const fromTmdb=(r,type)=>({src:'tmdb',type:type||r.media_type,id:r.id,name:r.name||r.title,year:(r.first_air_date||r.release_date||'').slice(0,4),poster:r.poster_path?IMG+'w342'+r.poster_path:''});
+const fromTmdb=(r,type)=>({ani:r.genre_ids?isAniR(r):undefined,src:'tmdb',type:type||r.media_type,id:r.id,name:r.name||r.title,year:(r.first_air_date||r.release_date||'').slice(0,4),poster:r.poster_path?IMG+'w342'+r.poster_path:''});
 let sq=0,stimer;
 async function search(){
   const q=$('#q').value.trim(),my=++sq;
@@ -1286,7 +1318,7 @@ async function loadProvs(){
   $('#catui').hidden=!has;
   $('#catkey').innerHTML=has?'':`<div class="box" style="margin-top:16px"><h3>Conecta TMDB para ver los catálogos</h3>${supaOn()?'<p><b>Lo más fácil:</b> inicia sesión en <a href="#ajustes">Ajustes → Cuenta</a> y no necesitas clave.</p>':''}<p>El catálogo de cada plataforma (Netflix, Prime Video, Disney+, HBO Max, Crunchyroll…) viene de TMDB y necesita una clave gratuita.</p><ol class="small"><li>Crea una cuenta en themoviedb.org.</li><li>En tu perfil: Ajustes → API → pide una clave (uso personal).</li><li>Pégala en Ajustes de esta app. Se guarda sola.</li></ol><a href="#ajustes"><button class="pri">Ir a Ajustes</button></a></div>`;
   if(!has)return;
-  cat.key=S.key+S.region;
+  cat.key=S.key+S.region+(S.anime?'a':'');
   try{
     const d=await tmdb('/watch/providers/tv',{watch_region:S.region});
     const all=d.results.sort((a,b)=>(a.display_priorities?.[S.region]??999)-(b.display_priorities?.[S.region]??999));
@@ -1343,12 +1375,12 @@ async function loadCat(){
   const sort=$('#sort').value.replace('first_air_date',cat.type==='movie'?'primary_release_date':'first_air_date');
   const rm=()=>$('#catalog').querySelectorAll('.skc').forEach(x=>x.remove());
   try{
-    const d=await tmdb('/discover/'+cat.type,{watch_region:S.region,with_watch_providers:cat.prov,with_watch_monetization_types:'flatrate|free|ads',sort_by:sort,page:cat.page,'vote_count.gte':sort.startsWith('vote')?50:0,...(sort.includes('date')?{[cat.type==='movie'?'primary_release_date.lte':'first_air_date.lte']:today}:{})});
+    const d=await tmdb('/discover/'+cat.type,{...(S.anime?{with_genres:16,with_origin_country:'JP'}:{}),watch_region:S.region,with_watch_providers:cat.prov,with_watch_monetization_types:'flatrate|free|ads',sort_by:sort,page:cat.page,'vote_count.gte':sort.startsWith('vote')?50:0,...(sort.includes('date')?{[cat.type==='movie'?'primary_release_date.lte':'first_air_date.lte']:today}:{})});
     rm();
     const names=cat.provs.filter(x=>(S.myprovs||[]).includes(String(x.provider_id))).map(x=>PN[x.provider_name]||x.provider_name);
-    $('#catinfo').textContent=d.total_results.toLocaleString('es-ES')+(cat.type==='tv'?' series':' películas')+' en '+(names.length>2?names.slice(0,-1).join(', ')+' y '+names[names.length-1]:names.join(' y '))+' · '+$('#region').selectedOptions[0].text+(names.length>1?' · toca una plataforma para quitarla o añadirla':'');
+    $('#catinfo').textContent=d.total_results.toLocaleString('es-ES')+(S.anime?(cat.type==='tv'?' series de anime':' películas de anime'):(cat.type==='tv'?' series':' películas'))+' en '+(names.length>2?names.slice(0,-1).join(', ')+' y '+names[names.length-1]:names.join(' y '))+' · '+$('#region').selectedOptions[0].text+(names.length>1?' · toca una plataforma para quitarla o añadirla':'');
     const n0=$('#catalog').children.length;
-    $('#catalog').insertAdjacentHTML('beforeend',d.results.map(r=>card(fromTmdb(r,cat.type))).join(''));
+    $('#catalog').insertAdjacentHTML('beforeend',d.results.filter(r=>S.anime?isAniR(r):!isAniR(r)).map(r=>card(fromTmdb(r,cat.type))).join(''));
     [...$('#catalog').children].slice(n0).forEach((c,i)=>c.style.setProperty('--i',i%16));
     $('#more').hidden=cat.page>=Math.min(d.total_pages,500);
   }catch(err){rm();$('#catinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
@@ -1360,11 +1392,12 @@ for(const t of ['tv','movie'])$('#t-'+t).onclick=()=>{cat.type=t;$('#t-tv').clas
 
 /* ---------- siguiendo ---------- */
 function renderFollows(){
-  $('#finfo').textContent=S.follows.length?S.follows.length+' títulos':'';
-  $('#follows').innerHTML=S.follows.length?S.follows.map(f=>{const k=reg(f);return `<div class="it cc" style="--c:${colOf(f)}" data-open="${esc(k)}" data-fk="${esc(k)}">${img(f.poster,'ph')}<div><b>${esc(f.name)}</b><div class="muted small st">${f.type==='tv'?'Serie':'Película'}${f.year?' · '+esc(f.year):''}</div><div class="prog" hidden><i style="width:0"></i></div></div><span class="muted" aria-hidden="true">›</span></div>`}).join(''):'<div class="box"><h3>Tu lista está vacía</h3><p>Pulsa la lupa para buscar o abre el catálogo y sigue lo que te interese.</p></div>';
+  $('#finfo').textContent=myF().length?myF().length+(S.anime?' animes':' títulos'):'';
+  $('#follows').innerHTML=myF().length?myF().map(f=>{const k=reg(f);return `<div class="it cc" style="--c:${colOf(f)}" data-open="${esc(k)}" data-fk="${esc(k)}">${img(f.poster,'ph')}<div><b>${esc(f.name)}</b><div class="muted small st">${f.type==='tv'?'Serie':'Película'}${f.year?' · '+esc(f.year):''}</div><div class="prog" hidden><i style="width:0"></i></div></div><span class="muted" aria-hidden="true">›</span></div>`}).join(''):S.anime?ANIEMPTY:'<div class="box"><h3>Tu lista está vacía</h3><p>Pulsa la lupa para buscar o abre el catálogo y sigue lo que te interese.</p></div>';
   stag($('#follows'));
-  for(const f of S.follows)info(f).then(v=>{
+  for(const f of myF())info(f).then(v=>{
     const el=[...document.querySelectorAll('#follows .it')].find(x=>x.dataset.fk===fkey(f));if(!el)return;
+    if(isAni(v)!==!!S.anime){el.remove();return}
     const n=v.events.find(e=>e.date>=today),p=progress(f,v);
     el.querySelector('.st').textContent=[v.provs.slice(0,2).join(', '),f.type==='tv'&&p.aired?p.seen+'/'+p.aired+' vistos':(f.type==='movie'&&p.seen?'Vista':''),n?'Próximo: '+fmt(n.date,{day:'numeric',month:'short'})+(n.s?' (T'+n.s+'·E'+n.e+')':''):v.status].filter(Boolean).join(' · ');
     if(f.type==='tv'&&p.aired){const pr=el.querySelector('.prog');pr.hidden=false;requestAnimationFrame(()=>pr.firstChild.style.width=Math.round(p.seen/p.aired*100)+'%')}
@@ -1553,6 +1586,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.25.0',items:['Nuevo modo anime: actívalo con el botón «Anime» de la barra superior.','Con el modo activo, Inicio, Calendario, Catálogo y Siguiendo muestran solo anime; sin él, el anime no aparece mezclado con el resto.','La interfaz cambia a estilo anime: rosa neón, titulares de cartel japonés, líneas de velocidad y trama de puntos.']},
  {v:'1.24.0',items:['Nueva barra inferior con la identidad de la app: iconos de cine (claqueta, calendario con la flecha de «Nxt», pantalla y entrada), textos con la tipografía del logo y la pestaña activa en un cuadro rojo como el icono.']},
  {v:'1.23.4',items:['El título y los iconos de la barra roja ya no se ven borrosos: quedan por debajo del difuminado que pone el iPhone bajo la hora y la batería.']},
  {v:'1.23.3',items:['Las fichas se abren directamente a su tamaño: ya no se quedan un momento abajo mientras cargan.']},
@@ -1725,12 +1759,23 @@ function route(){
   $('#tb-buscar').classList.toggle('on',v==='buscar');document.body.classList.toggle('sch',v==='buscar');if(v==='buscar')lastNonSearch=lastNonSearch||'#inicio';else lastNonSearch='#'+v;$('#tb-ajustes').classList.toggle('on',v==='ajustes');
   $('#main').scrollTop=0;
   if(v==='calendario'||v==='inicio')loadCal();
-  if(v==='catalogo'&&cat.key!==S.key+S.region)loadProvs();
+  if(v==='catalogo'&&cat.key!==S.key+S.region+(S.anime?'a':''))loadProvs();
   if(v==='catalogo'&&!S.key)loadProvs();
   if(v==='siguiendo')renderFollows();
   if(v==='buscar'&&!$('#q').value&&document.activeElement!==$('#q'))setTimeout(()=>$('#q').focus(),50);
 }
 addEventListener('hashchange',route);
+/* modo anime */
+function applyAni(){document.documentElement.classList.toggle('ani',!!S.anime);$('#tb-anime').setAttribute('aria-pressed',S.anime?'true':'false');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',S.anime?'#ff2e88':'#e8341c')}
+applyAni();
+$('#tb-anime').onclick=()=>{S.anime=!S.anime;saveLocal();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const fx=document.createElement('div');fx.className='anifx';document.body.append(fx);setTimeout(()=>fx.remove(),600)}
+  applyAni();lastRender='';const v=curView();
+  if(v==='inicio'||v==='calendario'){RES.length?renderAll(true):loadCal()}
+  if(v==='siguiendo')renderFollows();
+  if(v==='catalogo')loadProvs();
+  toast(S.anime?'Modo anime activado':'Modo anime desactivado')};
 /* iOS: tras cerrar el teclado, devolver la vista a su sitio */
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)window.scrollTo(0,0)},60));
 route();
