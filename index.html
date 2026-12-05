@@ -71,11 +71,12 @@ header .tools{display:flex;gap:2px}
 .loading .strip{opacity:.85}
 /* pestañas */
 #tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);z-index:5}
-#tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px;text-decoration:none;font-size:12px;font-weight:700;color:var(--soft)}
-#tabs svg{width:26px;height:26px}
+#tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 6px;text-decoration:none;font:900 13px/1.1 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+#tabs svg{width:25px;height:25px}
 #tabs a.on{color:var(--red)}
-#tabs a .pill{display:grid;place-items:center;width:60px;height:32px;border-radius:16px}
-#tabs a.on .pill{background:color-mix(in srgb,var(--red) 14%,transparent)}
+#tabs a .pill{display:grid;place-items:center;width:56px;height:34px;border-radius:10px;padding:0;min-height:0;background:transparent;font-size:inherit}
+#tabs a.on .pill{background:var(--red);color:#fff;box-shadow:0 4px 12px -4px rgb(232 52 28/.6)}
+#tabs a.on .lb{color:var(--red)}
 main{grid-area:main;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 #ptr{position:sticky;top:0;height:0;z-index:6;display:flex;justify-content:center;pointer-events:none}
 #ptr span{margin-top:-44px;width:38px;height:38px;border-radius:50%;background:var(--panel);color:var(--red);display:grid;place-items:center;box-shadow:0 4px 14px rgb(0 0 0/.25);opacity:var(--o,0);transform:translateY(var(--p,0px)) rotate(var(--r,0deg))}
@@ -426,10 +427,10 @@ header h1{grid-area:head;padding-left:max(24px,env(safe-area-inset-left,0px));pa
 body.sch .hsearch{grid-area:head;background:var(--red);padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px max(24px,env(safe-area-inset-left,0px));min-width:280px}
 header .tools{grid-area:tools;gap:4px;padding-right:max(16px,env(safe-area-inset-right,0px))}
 #tabs{background:var(--red);border:0;display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px}
-#tabs a{flex-direction:row;color:#fff;font-size:15px;padding:0}
+#tabs a{flex-direction:row;color:#fff;font-size:17px;padding:0}
 #tabs a .pill{width:auto;height:44px;padding:0 14px;gap:8px;display:flex;border-radius:22px}
 #tabs a.on{color:var(--red)}
-#tabs a.on .pill{background:#fff}
+#tabs a.on .pill{background:#fff;color:var(--red);box-shadow:none}
 #tabs svg{width:20px;height:20px}
 #tabs span.lb{display:none}
 #tabs a .pill::after{content:attr(data-l)}
@@ -494,6 +495,10 @@ button:active{transform:scale(.96)}
 <body>
 <div id="splash" aria-hidden="true"><div class="bar t"></div><div class="logo">What's<br>Nxt<i></i></div><div class="bar b"></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="t-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M3.4 9.6 2.8 6.4 18.9 3.2l.6 3.2z"/><path d="M8 5.5l2.3 3M13.4 4.4l2.3 3"/></symbol>
+  <symbol id="t-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 15.5h8.5M13.5 13l2.5 2.5-2.5 2.5"/></symbol>
+  <symbol id="t-cat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="13" rx="2.5"/><path d="M8 21h8"/><path d="M10.2 8.4v5.2l4.3-2.6z" fill="currentColor"/></symbol>
+  <symbol id="t-fol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5V14a2 2 0 0 0 0-4z"/><path d="M15 6.5v11" stroke-dasharray="1.6 2.4"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-cat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 3l4 4 4-4"/><path d="M10.5 11.5v5l4-2.5z" fill="currentColor"/></symbol>
@@ -515,10 +520,10 @@ button:active{transform:scale(.96)}
   <div class="strip" aria-hidden="true"></div>
 </header>
 <nav id="tabs" aria-label="Secciones">
-  <a href="#inicio"><span class="pill" data-l="Inicio"><svg><use href="#i-home"/></svg></span><span class="lb">Inicio</span></a>
-  <a href="#calendario"><span class="pill" data-l="Calendario"><svg><use href="#i-cal"/></svg></span><span class="lb">Calendario</span></a>
-  <a href="#catalogo"><span class="pill" data-l="Catálogo"><svg><use href="#i-cat"/></svg></span><span class="lb">Catálogo</span></a>
-  <a href="#siguiendo"><span class="pill" data-l="Siguiendo"><svg><use href="#i-fol"/></svg></span><span class="lb">Siguiendo</span></a>
+  <a href="#inicio"><span class="pill" data-l="Inicio"><svg><use href="#t-home"/></svg></span><span class="lb">Inicio</span></a>
+  <a href="#calendario"><span class="pill" data-l="Calendario"><svg><use href="#t-cal"/></svg></span><span class="lb">Calendario</span></a>
+  <a href="#catalogo"><span class="pill" data-l="Catálogo"><svg><use href="#t-cat"/></svg></span><span class="lb">Catálogo</span></a>
+  <a href="#siguiendo"><span class="pill" data-l="Siguiendo"><svg><use href="#t-fol"/></svg></span><span class="lb">Siguiendo</span></a>
 </nav>
 <main id="main"><div id="ptr" aria-hidden="true"><span><svg width="20" height="20"><use href="#i-ref"/></svg></span></div><div class="wrap">
   <section class="view" id="v-inicio">
@@ -607,7 +612,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.23.4';
+const VERSION='1.24.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1548,6 +1553,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.24.0',items:['Nueva barra inferior con la identidad de la app: iconos de cine (claqueta, calendario con la flecha de «Nxt», pantalla y entrada), textos con la tipografía del logo y la pestaña activa en un cuadro rojo como el icono.']},
  {v:'1.23.4',items:['El título y los iconos de la barra roja ya no se ven borrosos: quedan por debajo del difuminado que pone el iPhone bajo la hora y la batería.']},
  {v:'1.23.3',items:['Las fichas se abren directamente a su tamaño: ya no se quedan un momento abajo mientras cargan.']},
  {v:'1.23.2',items:['Las plataformas ya no salen repetidas con sus variantes (Netflix con anuncios, Movistar Plus+ Ficción Total, canales de Amazon…).','El buscador ya no muestra «temas» sin sentido como «Lady»: solo temas reales (dinosaurios, espadas…).']},
