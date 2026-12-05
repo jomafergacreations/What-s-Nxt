@@ -344,11 +344,16 @@ button:active{transform:scale(.96)}
   <p class="muted">Actualiza para tener las últimas mejoras. Tu lista y tus capítulos vistos se mantienen.</p>
   <div class="row"><button class="ghost" id="updlater">Más tarde</button><button class="pri" id="updgo">Actualizar ahora</button></div>
 </div></div>
+<div class="sheet dialog" id="conf" hidden><div class="scrim"></div><div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="cft">
+  <h3 id="cft"></h3>
+  <p class="muted" id="cfx"></p>
+  <div class="row"><button class="ghost" id="cfno"></button><button class="pri" id="cfyes"></button></div>
+</div></div>
 <div id="toast" hidden role="status"><span id="tmsg"></span><button id="tact" hidden></button></div>
 
 <script>
 {
-const VERSION='1.3.2';
+const VERSION='1.4.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -380,6 +385,12 @@ function toast(msg,act,fn,ms=3500){
   t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,act?6000:ms);
 }
 
+function confirmBox(title,text,yes,no){
+  return new Promise(res=>{const c=$('#conf');$('#cft').textContent=title;$('#cfx').textContent=text;$('#cfyes').textContent=yes;$('#cfno').textContent=no;c.hidden=false;
+    const done=v=>{c.hidden=true;$('#cfyes').onclick=$('#cfno').onclick=c.querySelector('.scrim').onclick=null;res(v)};
+    $('#cfyes').onclick=()=>done(true);$('#cfno').onclick=()=>done(false);c.querySelector('.scrim').onclick=()=>done(false);setTimeout(()=>$('#cfno').focus(),50)});
+}
+const seasonsTxt=l=>{const ss=[...new Set(l.map(x=>x[0]))].sort((a,b)=>a-b);return ss.length===1?'la temporada '+ss[0]:'las temporadas '+ss[0]+' a '+ss[ss.length-1]};
 /* ---------- red ---------- */
 let busy=0;
 const track=async p=>{busy++;document.body.classList.add('loading');try{return await p}finally{if(!--busy)document.body.classList.remove('loading')}};
@@ -652,7 +663,7 @@ function drawSheet(keepScroll){
      let w='';
      if(f.type==='tv'){
        const nx=nxt[0],last=v.eps?[...v.eps].reverse().find(x=>x[2]&&x[2]<=today):null;
-       w+=`<p><b>Estreno original${o?' ('+esc(o)+')':''}:</b> ${nx?`T${nx.s} · E${nx.e} el ${fd(nx.date)}`:'sin fecha anunciada'}. <span class="muted">Es la fecha que usa el calendario.</span></p>`;
+       w+=`<p><b>Estreno original${o?' ('+esc(o)+')':''}:</b> ${nx?`T${nx.s} · E${nx.e} el ${fd(nx.date)}`:(/Finalizada|Cancelada/.test(v.status)?esc(v.status.toLowerCase()):'sin fecha anunciada para el próximo capítulo')}. <span class="muted">Es la fecha que usa el calendario.</span></p>`;
      }else if(v.world)w+=`<p><b>Estreno original${o?' ('+esc(o)+')':''}:</b> ${fd(v.world)}</p>`;
      w+=`<p><b>En España:</b> ${v.provs.length?esc(v.provs.join(', ')):'aún no está en ninguna plataforma de suscripción'}${f.type==='tv'&&v.provs.length?'. <span class="muted">Las plataformas no publican la fecha de cada capítulo en España; suelen subirlos el mismo día o unos días o semanas después.</span>':''}</p>`;
      h+=`<div class="box" style="padding:14px 16px;margin:8px 0 14px"><h3 style="font-size:22px">Dónde y cuándo</h3>${w}</div>`;}
@@ -689,14 +700,20 @@ $('#panel').addEventListener('click',async e=>{
     setSeen(f,[[s,ep]],val);drawSheet(true);
     const nb=$('#panel').querySelector(`[data-ep="${s}-${ep}"]`);nb&&nb.classList.add('pop');
     if(val&&cur.v){const before=aired(cur.v).filter(([a,c])=>(a<s||(a===s&&c<ep))&&!isSeen(f,a,c));
-      if(before.length)toast(`¿Marcar también los ${before.length} anteriores?`,'Marcar',()=>{setSeen(f,before,true);drawSheet(true)})}
+      if(before.length&&await confirmBox('¿Marcar también los anteriores?',`Hay ${before.length} capítulo${before.length>1?'s':''} anterior${before.length>1?'es':''} sin marcar (${seasonsTxt(before)}). ¿Los marcamos como vistos?`,'Sí, marcar todo','Solo este')){setSeen(f,before,true);drawSheet(true);toast(before.length+' capítulos más marcados como vistos','Deshacer',()=>{setSeen(f,before,false);drawSheet(true)})}}
     return;
   }
-  if(b.dataset.sall){const av=cur.eps.filter(x=>x[2]&&x[2]<=today).map(x=>[x[0],x[1]]);setSeen(f,av,b.dataset.sall==='1');drawSheet(true);return}
+  if(b.dataset.sall){
+    const on=b.dataset.sall==='1',av=cur.eps.filter(x=>x[2]&&x[2]<=today).map(x=>[x[0],x[1]]);
+    setSeen(f,av,on);drawSheet(true);
+    if(on&&cur.v){const before=aired(cur.v).filter(([a,c])=>a<cur.season&&!isSeen(f,a,c));
+      if(before.length&&await confirmBox('¿Marcar también las temporadas anteriores?',`Has marcado la temporada ${cur.season}. Quedan ${before.length} capítulos sin marcar en ${seasonsTxt(before)}. ¿Los marcamos todos como vistos?`,'Sí, marcar todo','Solo esta temporada')){
+        setSeen(f,before,true);drawSheet(true);toast(before.length+' capítulos más marcados como vistos','Deshacer',()=>{setSeen(f,before,false);drawSheet(true)})}}
+    return}
   if(b.dataset.mseen){const val=!seenOf(f).movie;setSeen(f,[['movie','']],false);if(val){S.seen[fkey(f)]={movie:1};save()}else{delete S.seen[fkey(f)];save()}drawSheet(true);return}
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet()});
-addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#conf').hidden)$('#cfno').click();else closeSheet()});
 
 /* ---------- acciones globales ---------- */
 document.addEventListener('click',e=>{
