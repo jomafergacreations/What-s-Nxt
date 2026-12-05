@@ -129,6 +129,16 @@ main{grid-area:main;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overfl
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:middle}
 .hello{padding:4px 0 8px}
 .hello h2{font-size:clamp(36px,8vw,52px)}
+.heros{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:12px 0 0;padding-bottom:2px;overscroll-behavior-x:contain}
+.heros::-webkit-scrollbar{display:none}
+.heros>.hero{flex:0 0 100%;scroll-snap-align:start;margin:0}
+.heros>.hero:only-child{flex-basis:100%}
+.heros:has(>.hero+.hero)>.hero{flex-basis:calc(100% - 28px)}
+@media(min-width:900px){.heros:has(>.hero+.hero)>.hero{flex-basis:calc(50% - 6px)}}
+.dots{display:flex;justify-content:center;gap:2px;margin:6px 0 0}
+.dots button,.dots button.on{width:22px;min-height:22px;padding:0;border:0;display:grid;place-items:center;background:none}
+.dots button::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--line);transition:width .25s,background .25s}
+.dots button.on::after{width:20px;border-radius:4px;background:var(--red)}
 .hero{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;background:var(--red);color:#fff;border-radius:16px;padding:16px;margin:12px 0 4px;overflow:hidden;cursor:pointer}
 .hero::before,.hero::after{content:"";position:absolute;left:0;right:0;height:10px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 10px,transparent 10px 18px)}
 .hero::before{top:0}.hero::after{bottom:0}
@@ -445,7 +455,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.8.2';
+const VERSION='1.9.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -693,9 +703,12 @@ function renderAll(){
   else{
     $('#hisum').textContent=[todayN?`Hoy hay ${todayN} estreno${todayN>1?'s':''}`:'Hoy no se estrena nada de lo tuyo',pendN?`${pendN} capítulo${pendN>1?'s':''} pendiente${pendN>1?'s':''} de ver`:'estás al día',week.length?`${week.length} estreno${week.length>1?'s':''} esta semana`:''].filter(Boolean).join(' · ')+'.';
     const at=e=>{const t=parse(e.date);if(e.time){const[h,m]=e.time.split(':').map(Number);t.setHours(h,m)}else t.setHours(23,59);return t};
-    const n=up.find(e=>at(e)>new Date())||up[0];
-    const nv=n&&RES.find(r=>r.v&&fkey(r.f)===fkey(n.f))?.v;
-    $('#h-hero').innerHTML=n?heroHTML(n,nv||{}):'';
+    /* carrusel: el próximo estreno de cada título, por orden de fecha */
+    const nowD=new Date(),seenK=new Set(),HS=[];
+    for(const e of up){const k=fkey(e.f);if(seenK.has(k)||at(e)<=nowD)continue;seenK.add(k);HS.push(e);if(HS.length>=12)break}
+    if(!HS.length&&up[0])HS.push(up[0]);
+    $('#h-hero').innerHTML=HS.length?`<div class="heros" id="heros">${HS.map(e=>heroHTML(e,RES.find(r=>r.v&&fkey(r.f)===fkey(e.f))?.v||{})).join('')}</div>${HS.length>1?`<div class="dots" id="hdots">${HS.map((e,i)=>`<button aria-label="${esc(e.f.name)}" data-hi="${i}" class="${i?'':'on'}"></button>`).join('')}</div>`:''}`:'';
+    if(HS.length>1){const H=$('#heros');H.onscroll=()=>{const i=Math.round(H.scrollLeft/(H.firstElementChild.offsetWidth+12));document.querySelectorAll('#hdots button').forEach((b,j)=>b.classList.toggle('on',j===i))}}
     $('#h-pending').innerHTML=errHTML+(pend.length?`<div class="sec"><h3>Pendiente de ver</h3><span class="muted small">${pendN} sin ver</span></div>`+pend.map(({f,p})=>{const k=fkey(f),nx=p.next;
       return `<div class="ev cc" style="--c:${colOf(f)}" data-open="${esc(k)}">${img(f.poster,'thumb')}<div class="t"><b>${esc(f.name)}</b><span class="muted small">${f.type==='movie'?'Ya disponible':`${p.pending} sin ver · Siguiente: T${nx[0]} · E${nx[1]}`}</span><div class="prog"><i style="width:${p.aired?Math.round(p.seen/p.aired*100):0}%"></i></div></div><button class="chk" data-next="${esc(k)}" aria-label="Marcar como visto">${ico('i-check')}</button></div>`}).join(''):`<div class="sec"><h3>Pendiente de ver</h3></div><p class="muted">Nada pendiente. Estás al día.</p>`);
     $('#h-soon').innerHTML=`<div class="sec"><h3>Próximamente</h3><a class="small" href="#calendario">Ver calendario</a></div>`+(G.length?G.slice(0,8).map(grpHTML).join(''):'<p class="muted">Ninguno de tus títulos tiene fechas anunciadas todavía.</p>');
@@ -711,7 +724,9 @@ const renderCal=renderAll;
 function syncDm(){document.querySelectorAll('.dm').forEach(b=>b.classList.toggle('on',b.dataset.dm===dmode()));const n=$('#dmnote');if(n)n.textContent=dmode()==='es'?'Películas: estreno en España':'Estreno en su país de origen'}
 document.addEventListener('click',e=>{const b=e.target.closest('.dm');if(!b)return;S.dmode=b.dataset.dm;save();syncDm();renderAll();toast(dmode()==='es'?'Fechas de España':'Fechas originales')});
 syncDm();
-setInterval(()=>{const c=document.querySelector('[data-cd]');if(c){const [d,t]=c.dataset.cd.split('|');c.textContent=countdown({date:d,time:t})}},30e3);
+setInterval(()=>{for(const c of document.querySelectorAll('[data-cd]')){const [d,t]=c.dataset.cd.split('|');c.textContent=countdown({date:d,time:t})}},30e3);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hi]');if(!b)return;const H=$('#heros');H.children[+b.dataset.hi]?.scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})});
+addEventListener('keydown',e=>{const H=$('#heros');if(!H||curView()!=='inicio'||!$('#sheet').hidden)return;if(e.key==='ArrowRight')H.scrollBy({left:H.clientWidth,behavior:'smooth'});if(e.key==='ArrowLeft')H.scrollBy({left:-H.clientWidth,behavior:'smooth'})});
 const evHTML=e=>`<div class="ev cc" style="--c:${colOf(e.f)}" data-open="${esc(fkey(e.f))}">${img(e.f.poster,'thumb')}<div class="t"><b>${esc(e.f.name)}</b>${e.time?`<span class="tag hr">${esc(e.time)}</span>`:''}<span class="tag${e.first?' new':''}">${esc(e.first&&e.f.type==='tv'?e.label+' · estreno de temporada':e.label)}</span>${e.tv&&e.origin?`<span class="tag">${esc(e.origin)}</span>`:''}${e.title?`<div class="small">${esc(e.title)}</div>`:''}${e.provs.length?`<div class="muted small">En España: ${esc(e.provs.slice(0,3).join(', '))}</div>`:''}</div></div>`;
 const STOP=new Set(['the','of','a','an','and','la','el','los','las','de','del','y','en','un','una','to','in','on','at','for','with','le','les','du','des','die','der','das','il','lo','gli']);
 function abbr(name){
