@@ -442,6 +442,8 @@ img.fade.ld{opacity:1;filter:none}
 @media(max-width:388px){:root.ani header h1 a::after{display:none}}
 @keyframes anifx{from{opacity:.95;transform:scale(1.4)}to{opacity:0;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.anifx{display:none}}
+/* nombre original del anime en tarjetas y listas */
+.orig{display:block;font-size:12px;line-height:1.3;color:var(--red);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* OVAs y películas de anime */
 .mal{display:grid;gap:10px;margin-top:12px}
 .mi{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;text-decoration:none;padding:8px;border-radius:12px;background:var(--panel)}
@@ -645,7 +647,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.26.3';
+const VERSION='1.27.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1292,11 +1294,14 @@ $('#ics').onclick=()=>{
 };
 
 /* ---------- tarjetas, buscar y catálogo ---------- */
+/* nombre original del anime (romaji y japonés) para poder buscarlo por él */
+function aniOrig(f){if(!S.anime||!aniOf(f))return '';const v=S.cache[fkey(f)]?.v,ro=f.ro||'',jp=f.orig||v?.orig||'';
+  const L=[ro,jp].filter((x,i,a)=>x&&x!==f.name&&a.indexOf(x)===i);return L.length?`<span class="orig">${esc(L.join(' · '))}</span>`:''}
 function card(f,extra=''){
   const k=reg(f);
-  return `<div class="card" data-open="${esc(k)}"><div class="pic">${esc(f.name)}${f.poster?`<img class="fade" src="${esc(f.poster)}" alt="" loading="lazy">`:''}${isF(f)?`<span class="fl" aria-label="Siguiendo">${ico('i-fol',18)}</span>`:''}</div><b>${esc(f.name)}</b><span class="muted small">${esc([f.type==='tv'?'Serie':'Película',f.year].filter(Boolean).join(' · '))}${extra}</span></div>`;
+  return `<div class="card" data-open="${esc(k)}"><div class="pic">${esc(f.name)}${f.poster?`<img class="fade" src="${esc(f.poster)}" alt="" loading="lazy">`:''}${isF(f)?`<span class="fl" aria-label="Siguiendo">${ico('i-fol',18)}</span>`:''}</div><b>${esc(f.name)}</b>${aniOrig(f)}<span class="muted small">${esc([f.type==='tv'?'Serie':'Película',f.year].filter(Boolean).join(' · '))}${extra}</span></div>`;
 }
-const fromTmdb=(r,type)=>({ani:r.genre_ids?isAniR(r):undefined,src:'tmdb',type:type||r.media_type,id:r.id,name:r.name||r.title,year:(r.first_air_date||r.release_date||'').slice(0,4),poster:r.poster_path?IMG+'w342'+r.poster_path:''});
+const fromTmdb=(r,type)=>({ani:r.genre_ids?isAniR(r):undefined,orig:(r.original_name||r.original_title||'')!==(r.name||r.title)?(r.original_name||r.original_title||''):'',src:'tmdb',type:type||r.media_type,id:r.id,name:r.name||r.title,year:(r.first_air_date||r.release_date||'').slice(0,4),poster:r.poster_path?IMG+'w342'+r.poster_path:''});
 let sq=0,stimer;
 async function search(){
   const q=$('#q').value.trim(),my=++sq;
@@ -1305,7 +1310,19 @@ async function search(){
   $('#sinfo').textContent='Buscando…';$('#results').innerHTML=skel(6);
   try{
     let list;
-    if(S.key){const d=await tmdb('/search/multi',{query:q,include_adult:'false'});list=d.results.filter(r=>r.media_type==='tv'||r.media_type==='movie').map(r=>fromTmdb(r))}
+    if(S.key){const d=await tmdb('/search/multi',{query:q,include_adult:'false'});list=d.results.filter(r=>r.media_type==='tv'||r.media_type==='movie').map(r=>fromTmdb(r));
+      /* modo anime: también por nombre original (romaji o japonés) vía AniList, y el anime primero */
+      if(S.anime){try{const A=(await anl(QFIND,{q:q.slice(0,80),f:['TV','TV_SHORT','ONA','MOVIE','OVA']}))?.Page?.media||[];if(my!==sq)return;
+        const nrm=t=>String(t||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+        const tie=(f,a)=>{const o=nrm(f.orig),n=nrm(f.name);return [a.title?.native,a.title?.romaji,a.title?.english].some(t=>{t=nrm(t);return t&&(t===o||t===n)})};
+        for(const a of A.slice(0,4)){let hit=list.find(f=>f.ani&&tie(f,a));
+          if(!hit){const qq=a.title?.english||a.title?.romaji;if(!qq)continue;
+            const d2=await tmdb('/search/'+(a.format==='MOVIE'?'movie':'tv'),{query:qq});if(my!==sq)return;
+            const r2=(d2.results||[]).find(r=>isAniR(r)&&(!a.startDate?.year||String(r.first_air_date||r.release_date||'').startsWith(a.startDate.year)))||(d2.results||[]).find(isAniR);
+            if(r2){hit=fromTmdb(r2,a.format==='MOVIE'?'movie':'tv');if(!list.some(f=>fkey(f)===fkey(hit)))list.push(hit);else hit=list.find(f=>fkey(f)===fkey(hit))}}
+          if(hit&&a.title?.romaji)hit.ro=a.title.romaji}
+      }catch(e){}
+      list.sort((a,b)=>(b.ani?1:0)-(a.ani?1:0))}}
     else{const d=await maze('/search/shows?q='+encodeURIComponent(q));list=d.map(({show:s})=>({src:'tvmaze',type:'tv',id:s.id,name:s.name,year:(s.premiered||'').slice(0,4),poster:s.image?.medium||'',plat:s.webChannel?.name||s.network?.name||''}))}
     if(my!==sq)return;
     $('#sinfo').textContent=list.length?list.length+' resultados'+(S.key?'':' · solo series (añade tu clave de TMDB para películas)'):'Sin resultados para «'+q+'».';
@@ -1402,7 +1419,7 @@ for(const t of ['tv','movie'])$('#t-'+t).onclick=()=>{cat.type=t;$('#t-tv').clas
 /* ---------- siguiendo ---------- */
 function renderFollows(){
   $('#finfo').textContent=myF().length?myF().length+(S.anime?' animes':' títulos'):'';
-  $('#follows').innerHTML=myF().length?myF().map(f=>{const k=reg(f);return `<div class="it cc" style="--c:${colOf(f)}" data-open="${esc(k)}" data-fk="${esc(k)}">${img(f.poster,'ph')}<div><b>${esc(f.name)}</b><div class="muted small st">${f.type==='tv'?'Serie':'Película'}${f.year?' · '+esc(f.year):''}</div><div class="prog" hidden><i style="width:0"></i></div></div><span class="muted" aria-hidden="true">›</span></div>`}).join(''):S.anime?ANIEMPTY:'<div class="box"><h3>Tu lista está vacía</h3><p>Pulsa la lupa para buscar o abre el catálogo y sigue lo que te interese.</p></div>';
+  $('#follows').innerHTML=myF().length?myF().map(f=>{const k=reg(f);return `<div class="it cc" style="--c:${colOf(f)}" data-open="${esc(k)}" data-fk="${esc(k)}">${img(f.poster,'ph')}<div><b>${esc(f.name)}</b>${aniOrig(f)}<div class="muted small st">${f.type==='tv'?'Serie':'Película'}${f.year?' · '+esc(f.year):''}</div><div class="prog" hidden><i style="width:0"></i></div></div><span class="muted" aria-hidden="true">›</span></div>`}).join(''):S.anime?ANIEMPTY:'<div class="box"><h3>Tu lista está vacía</h3><p>Pulsa la lupa para buscar o abre el catálogo y sigue lo que te interese.</p></div>';
   stag($('#follows'));
   for(const f of myF())info(f).then(v=>{
     const el=[...document.querySelectorAll('#follows .it')].find(x=>x.dataset.fk===fkey(f));if(!el)return;
@@ -1511,7 +1528,7 @@ async function loadMal(c){
       const ov=MALC.find(([re])=>re.test([d.title?.romaji,d.title?.english].join(' | ')));
       const cn=ov?(ov[1]?'c':'n'):(has('SEQUEL')||has('PREQUEL'))?'c':(has('SUMMARY')||has('COMPILATION'))?'r':'n';
       const par=E.find(e=>/PARENT|PREQUEL|SOURCE/.test(e.relationType)&&/TV/.test(e.node.format||''))?.node;
-      c.mal={movie:1,id:d.id,c:cn,par:par?malTitle(par):'',src:malTitle(d)};
+      c.mal={movie:1,id:d.id,c:cn,par:par?malTitle(par):'',src:malTitle(d),ro:d.title?.romaji||''};{const F=S.follows.find(x=>fkey(x)===fkey(f));if(F&&c.mal.ro)F.ro=c.mal.ro}
     }else{
       const m=await malFind(f,v,['TV','TV_SHORT','ONA']);if(!m){c.mal={none:1,items:[]};await addSpecials(f,c.mal);if(c.mal.items.length)delete c.mal.none;S.cache[ck]={t:Date.now(),v:c.mal};saveLocal();redraw();return}
       const out=[],seen=new Set([m.id]),q=[m.id];let n=0;c.mal={items:out,busy:1,src:malTitle(m)};redraw();
@@ -1524,7 +1541,8 @@ async function loadMal(c){
           /* relaciones de segundo nivel: OVAs y pelis de las secuelas sin otra consulta */
           if(/^TV/.test(e.node.format||'')&&/SEQUEL|PREQUEL/.test(e.relationType)||MTY[e.node.format])for(const e2 of e.node.relations?.edges||[])if(!/^TV/.test(e2.node.format||''))add(e2.node,e2.relationType)}
         out.sort((a,b)=>(a.y||'9').localeCompare(b.y||'9'));redraw()}
-      c.mal={items:out,src:malTitle(m)};
+      c.mal={items:out,src:malTitle(m),ro:m.title?.romaji||''};
+      {const F=S.follows.find(x=>fkey(x)===fkey(f));if(F&&c.mal.ro)F.ro=c.mal.ro}
     }
     if(f.type==='tv'){await addSpecials(f,c.mal);if(c.mal.none&&c.mal.items?.length)delete c.mal.none}
     S.cache[ck]={t:Date.now(),v:c.mal};saveLocal();
@@ -1567,6 +1585,7 @@ function drawSheet(keepScroll){
      const fa='https://www.filmaffinity.com/es/search.php?stype=title&stext='+encodeURIComponent(v.orig||f.name);
      let fi='';
      if(v.orig&&v.orig!==f.name)fi+=`<div><span class="muted">Título original</span><b>${esc(v.orig)}</b></div>`;
+     {const ro=f.ro||cur.mal?.ro;if(isAni(v)&&ro&&ro!==f.name&&ro!==v.orig)fi+=`<div><span class="muted">Título en romaji</span><b>${esc(ro)}</b></div>`}
      if(v.first)fi+=`<div><span class="muted">${f.type==='tv'?'Primera emisión':'Estreno'}</span><b>${fd(v.first)}</b></div>`;
      if(v.lastAir)fi+=`<div><span class="muted">Último capítulo</span><b>${fd(v.lastAir)}</b></div>`;
      if(f.type==='tv'&&v.ns)fi+=`<div><span class="muted">Temporadas</span><b>${v.ns} · ${v.ne} capítulos</b></div>`;
@@ -1682,6 +1701,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.27.0',items:['En el modo anime, cada anime muestra su nombre original (en romaji y en japonés) en el catálogo, en Siguiendo y en los resultados de búsqueda.','La ficha incluye el título en romaji.','Con el modo anime activo, el buscador encuentra el anime también por su nombre original (por ejemplo, «Kimetsu no Yaiba» o «鬼滅の刃») y lo muestra primero.']},
  {v:'1.26.3',items:['«OVAs y pelis» incluye también los episodios especiales y OVAs que las bases de datos guardan dentro de la propia serie (temporada 0), no solo los que tienen ficha aparte.']},
  {v:'1.26.2',items:['«OVAs y pelis» vuelve a mostrar resultados: ahora los datos vienen de AniList, que encuentra el anime por su título japonés, inglés o español, y carga mucho más rápido.']},
  {v:'1.26.1',items:['Al cambiar de pestaña, las series ya cargadas aparecen todas a la vez: la animación de entrada solo se ve la primera vez.','«Mis plataformas» vuelve a estar a la vista: ahora es el primer botón de la fila de plataformas del catálogo, en lugar del último.']},
