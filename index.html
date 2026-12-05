@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="What's Nxt">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>What's Nxt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,10 +88,65 @@ label{font-weight:700;display:block;margin-bottom:4px}
 @media(max-width:600px){header h1{font-size:32px}.day{grid-template-columns:3.6em minmax(0,1fr);gap:10px}.day .d{font-size:34px}.grid>div{min-height:48px}.grid .e{font-size:0;height:6px;padding:0}.cards{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}.list .it{grid-template-columns:48px minmax(0,1fr)}.list .it>:last-child{grid-column:2}.list img,.list .ph{width:48px;height:72px}}
 @media(max-width:700px){header{padding-bottom:10px}header h1{font-size:30px}nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:2px solid var(--ink);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}nav a{color:var(--ink);text-align:center;font-size:13px;padding:14px 2px;border-radius:0}nav a.on{background:var(--red);color:#fff}main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}.month{top:0}}
 body{-webkit-tap-highlight-color:transparent}
-@media(prefers-reduced-motion:no-preference){.ev,.card{animation:in .3s ease-out both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+/* ---------- animación: lenguaje de cine (corte, película, foco) ---------- */
+.card .pic{position:relative;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.card .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+img{transition:opacity .5s,filter .6s}
+.pic img,.ev img,.list img{opacity:0;filter:blur(6px)}
+img.ld{opacity:1;filter:none}
+.reel{width:64px;height:64px;color:var(--red);margin-bottom:8px}
+.strip{height:6px;background:repeating-linear-gradient(90deg,var(--ink) 0 14px,transparent 14px 22px);opacity:0;transition:opacity .2s;position:absolute;left:0;right:0;bottom:-6px;pointer-events:none}
+.loading .strip{opacity:.85}
+.sk{background:var(--panel);border-radius:4px;position:relative;overflow:hidden}
+.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg) 70%,transparent),transparent);transform:translateX(-100%)}
+.card.skc .pic{background:none}
+.skl{height:14px;margin-top:6px}
+#splash{position:fixed;inset:0;z-index:50;background:var(--red);color:#fff;display:grid;place-items:center;overflow:hidden}
+#splash .bar{position:absolute;left:-60px;right:-60px;height:13vh;max-height:110px;background:#111 repeating-linear-gradient(90deg,transparent 0 22px,#f5f5f0 22px 56px,transparent 56px 80px) center/80px 46% repeat-x}
+#splash .bar.t{top:0}#splash .bar.b{bottom:0}
+#splash .logo{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:clamp(64px,18vw,140px);line-height:.9;text-align:center}
+#splash .logo i{display:block;height:.1em;background:#ffd23f;margin-top:.12em;border-radius:99px;transform-origin:left}
+@media(prefers-reduced-motion:no-preference){
+.view.on{animation:cut .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cut{from{clip-path:inset(0 100% 0 0);opacity:.3}to{clip-path:inset(0 0 0 0);opacity:1}}
+nav a{transition:background .25s,color .25s,transform .2s}
+nav a:active{transform:scale(.94)}
+button{transition:background .2s,color .2s,transform .15s}
+button:active{transform:scale(.96)}
+.card,.day,.list .it,.ev,.provs button{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.card:hover .pic{transform:translateY(-6px) scale(1.02);box-shadow:0 14px 24px -12px rgba(0,0,0,.45)}
+.card:hover .pic::after{transition:transform .8s;transform:translateX(120%)}
+.provs button:hover{transform:translateY(-2px)}
+.loading .strip{animation:roll .6s linear infinite}
+@keyframes roll{to{background-position:22px 0}}
+.sk::after{animation:shimmer 1.2s infinite}
+@keyframes shimmer{to{transform:translateX(100%)}}
+button.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.9);box-shadow:0 0 0 0 rgba(255,210,63,.9)}60%{transform:scale(1.08)}100%{transform:scale(1);box-shadow:0 0 0 14px rgba(255,210,63,0)}}
+.day.today .d::after{content:"";display:inline-block;width:.22em;height:.22em;border-radius:50%;background:var(--red);margin-left:.12em;vertical-align:top;animation:rec 1.4s steps(1) infinite}
+@keyframes rec{50%{opacity:0}}
+.grid.sl{animation:slideL .35s ease-out}.grid.sr{animation:slideR .35s ease-out}
+@keyframes slideL{from{opacity:0;transform:translateX(-24px)}}@keyframes slideR{from{opacity:0;transform:translateX(24px)}}
+.grid .e{transition:transform .15s}.grid .e:hover{transform:scale(1.04)}
+.reel{animation:spin 6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+header h1{animation:flick 1.6s .2s both}
+@keyframes flick{0%,18%,22%,40%{opacity:.25}20%,42%,100%{opacity:1}}
+#splash .bar.t{animation:film 1s linear infinite}#splash .bar.b{animation:film 1s linear infinite reverse}
+@keyframes film{to{transform:translateX(80px)}}
+#splash .logo{animation:focus .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes focus{from{opacity:0;filter:blur(14px);transform:scale(1.25)}}
+#splash .logo i{animation:grow .5s .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+#splash.out{animation:lift .6s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes lift{to{transform:translateY(-100%)}}
+}
+@media(prefers-reduced-motion:reduce){#splash{display:none}}
+
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="bar t"></div><div class="logo">What's<br>Nxt<i></i></div><div class="bar b"></div></div>
 <header>
   <h1>What's Nxt</h1>
   <nav id="nav">
@@ -100,6 +156,7 @@ body{-webkit-tap-highlight-color:transparent}
     <a href="#siguiendo">Siguiendo</a>
     <a href="#ajustes">Ajustes</a>
   </nav>
+  <div class="strip" aria-hidden="true"></div>
 </header>
 <main>
   <section class="view" id="v-calendario">
@@ -172,6 +229,11 @@ const fmt=(s,o)=>parse(s).toLocaleDateString('es-ES',o);
 const fkey=f=>f.src+':'+f.type+':'+f.id;
 const isF=f=>S.follows.some(x=>fkey(x)===fkey(f));
 
+let busy=0;const track=async p=>{busy++;document.body.classList.add('loading');try{return await p}finally{if(!--busy)document.body.classList.remove('loading')}};
+const stag=el=>{[...el.children].forEach((c,i)=>c.style.setProperty('--i',i%16))};
+const skel=n=>Array.from({length:n},()=>'<div class="card skc"><div class="pic sk"></div><div class="sk skl"></div><div class="sk skl" style="width:60%"></div></div>').join('');
+document.addEventListener('load',e=>{if(e.target.tagName==='IMG')e.target.classList.add('ld')},true);
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.classList.add('ld')},true);
 async function tmdb(path,params={}){
   if(!S.key)throw new Error('Falta la clave de TMDB (Ajustes).');
   const u=new URL('https://api.themoviedb.org/3'+path);
@@ -179,12 +241,12 @@ async function tmdb(path,params={}){
   const bearer=S.key.startsWith('eyJ');
   if(!bearer)p.api_key=S.key;
   for(const k in p)u.searchParams.set(k,p[k]);
-  const r=await fetch(u,bearer?{headers:{Authorization:'Bearer '+S.key}}:{});
+  const r=await track(fetch(u,bearer?{headers:{Authorization:'Bearer '+S.key}}:{}));
   if(r.status===401)throw new Error('TMDB rechaza la clave. Revísala en Ajustes.');
   if(!r.ok)throw new Error('TMDB respondió '+r.status);
   return r.json();
 }
-async function maze(path){const r=await fetch('https://api.tvmaze.com'+path);if(!r.ok)throw new Error('TVmaze respondió '+r.status);return r.json()}
+async function maze(path){const r=await track(fetch('https://api.tvmaze.com'+path));if(!r.ok)throw new Error('TVmaze respondió '+r.status);return r.json()}
 
 /* ---------- datos de cada título seguido ---------- */
 const STATUS={'Returning Series':'Renovada, sin fecha aún','Ended':'Finalizada','Canceled':'Cancelada','In Production':'En producción','Planned':'Anunciada','Running':'En emisión, sin fecha aún','To Be Determined':'Sin decidir','In Development':'En desarrollo','Released':'Estrenada','Post Production':'Postproducción','Rumored':'Rumor'};
@@ -233,10 +295,11 @@ async function loadCal(force){
   const info$=$('#calinfo');
   if(!S.follows.length){
     info$.textContent='';
-    $('#upcoming').innerHTML='<div class="empty"><h3>Aún no sigues nada</h3><p>Busca una serie o película, o abre el catálogo de tu plataforma, y pulsa «Seguir». Sus próximos capítulos aparecerán aquí.</p><a href="#buscar">Ir al buscador</a></div>';
+    $('#upcoming').innerHTML='<div class="empty"><svg class="reel" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor"/><g fill="var(--panel)"><circle cx="32" cy="15" r="7"/><circle cx="32" cy="49" r="7"/><circle cx="15" cy="32" r="7"/><circle cx="49" cy="32" r="7"/><circle cx="32" cy="32" r="4"/></g></svg><h3>Aún no sigues nada</h3><p>Busca una serie o película, o abre el catálogo de tu plataforma, y pulsa «Seguir». Sus próximos capítulos aparecerán aquí.</p><a href="#buscar">Ir al buscador</a></div>';
     EV=[];$('#nodate').innerHTML='';drawMonth();return;
   }
   info$.textContent='Consultando '+S.follows.length+' títulos…';
+  if(!EV.length)$('#upcoming').innerHTML=Array.from({length:4},()=>'<div class="day"><div class="sk" style="height:44px"></div><div><div class="sk skl" style="height:20px;width:70%"></div><div class="sk skl" style="width:40%"></div></div></div>').join('');
   const res=await Promise.all(S.follows.map(f=>info(f).then(v=>({f,v}),e=>({f,err:e.message}))));
   EV=[];const nod=[],errs=[];
   for(const {f,v,err} of res){
@@ -251,7 +314,7 @@ async function loadCal(force){
   const by={};for(const e of up.slice(0,120))(by[e.date]=by[e.date]||[]).push(e);
   $('#upcoming').innerHTML=Object.keys(by).length?Object.entries(by).map(([d,es])=>`<div class="day${d===today?' today':''}" id="d-${d}"><div class="d">${parse(d).getDate()}<small>${esc(fmt(d,{weekday:'short',month:'short'}))}</small></div><div>${es.map(evHTML).join('')}</div></div>`).join(''):'<div class="empty">Ninguno de tus títulos tiene fechas anunciadas todavía.</div>';
   $('#nodate').innerHTML=nod.length?'<h3>Sin fecha anunciada</h3>'+nod.map(({f,v})=>`<div class="ev">${pic(f)}<div><b>${esc(f.name)}</b><span class="muted">${esc(v.status||'—')}</span></div></div>`).join(''):'';
-  drawMonth();
+  stag($('#upcoming'));drawMonth();
 }
 const pic=f=>f.poster?`<img src="${esc(f.poster)}" alt="" loading="lazy">`:'<div class="ph"></div>';
 const evHTML=e=>`<div class="ev">${pic(e.f)}<div><b>${esc(e.f.name)}</b><span class="tag${e.first?' new':''}">${esc(e.first&&e.f.type==='tv'?e.label+' · estreno de temporada':e.label)}</span>${e.provs.slice(0,2).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}<div class="muted">${esc(e.title)}</div></div></div>`;
@@ -269,8 +332,9 @@ function drawMonth(){
   $('#grid').innerHTML=h;
 }
 $('#grid').addEventListener('click',e=>{const d=e.target.dataset.d;if(d)document.getElementById('d-'+d)?.scrollIntoView({behavior:'smooth',block:'start'})});
-$('#prev').onclick=()=>{month.setMonth(month.getMonth()-1);drawMonth()};
-$('#next').onclick=()=>{month.setMonth(month.getMonth()+1);drawMonth()};
+const slide=c=>{const g=$('#grid');g.classList.remove('sl','sr');void g.offsetWidth;g.classList.add(c)};
+$('#prev').onclick=()=>{month.setMonth(month.getMonth()-1);drawMonth();slide('sl')};
+$('#next').onclick=()=>{month.setMonth(month.getMonth()+1);drawMonth();slide('sr')};
 $('#refresh').onclick=()=>loadCal(true);
 $('#ics').onclick=()=>{
   const up=EV.filter(e=>e.date>=today);if(!up.length)return;
@@ -292,20 +356,20 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-k]');if(!b)return;
   const k=b.dataset.k,f=ITEMS.get(k);
   if(isF(f)){S.follows=S.follows.filter(x=>fkey(x)!==k);delete S.cache[k]}else S.follows.push(f);
-  save();document.querySelectorAll(`button[data-k="${CSS.escape(k)}"]`).forEach(x=>{x.classList.toggle('on',isF(f));x.textContent=isF(f)?'Siguiendo ✓':'Seguir'});
+  save();document.querySelectorAll(`button[data-k="${CSS.escape(k)}"]`).forEach(x=>{x.classList.toggle('on',isF(f));x.textContent=isF(f)?'Siguiendo ✓':'Seguir';x.classList.remove('pop');if(isF(f)){void x.offsetWidth;x.classList.add('pop')}});
   if(location.hash==='#siguiendo')renderFollows();
 });
 const fromTmdb=(r,type)=>({src:'tmdb',type:type||r.media_type,id:r.id,name:r.name||r.title,year:(r.first_air_date||r.release_date||'').slice(0,4),poster:r.poster_path?IMG+'w342'+r.poster_path:''});
 $('#sform').onsubmit=async e=>{
   e.preventDefault();const q=$('#q').value.trim();if(!q)return;
-  $('#sinfo').textContent='Buscando…';$('#results').innerHTML='';
+  $('#sinfo').textContent='Buscando…';$('#results').innerHTML=skel(6);
   try{
     let list;
     if(S.key){const d=await tmdb('/search/multi',{query:q,include_adult:'false'});list=d.results.filter(r=>r.media_type==='tv'||r.media_type==='movie').map(r=>fromTmdb(r))}
     else{const d=await maze('/search/shows?q='+encodeURIComponent(q));list=d.map(({show:s})=>({src:'tvmaze',type:'tv',id:s.id,name:s.name,year:(s.premiered||'').slice(0,4),poster:s.image?.medium||'',plat:s.webChannel?.name||s.network?.name||''}))}
     $('#sinfo').textContent=list.length?list.length+' resultados'+(S.key?'':' (solo series: añade tu clave de TMDB para buscar también películas)'):'Sin resultados.';
-    $('#results').innerHTML=list.map(f=>card(f,f.plat?' · '+esc(f.plat):'')).join('');
-  }catch(err){$('#sinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
+    $('#results').innerHTML=list.map(f=>card(f,f.plat?' · '+esc(f.plat):'')).join('');stag($('#results'));
+  }catch(err){$('#results').innerHTML='';$('#sinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
 };
 let cat={prov:null,type:'tv',page:1,provs:[]};
 const FEAT=/^(Netflix|Amazon Prime Video|Disney Plus|Apple TV\+?|HBO Max|Max|Crunchyroll|Movistar Plus\+?|SkyShowtime|Filmin|Atresplayer|Paramount Plus|Rakuten TV)$/i;
@@ -316,19 +380,21 @@ async function loadProvs(){
     const all=d.results.sort((a,b)=>(a.display_priorities?.[S.region]??999)-(b.display_priorities?.[S.region]??999));
     cat.provs=all.filter(p=>FEAT.test(p.provider_name)).concat(all.filter(p=>!FEAT.test(p.provider_name)).slice(0,25));
     $('#provs').innerHTML=cat.provs.map(p=>`<button data-p="${p.provider_id}" class="${cat.prov==p.provider_id?'on':''}">${p.logo_path?`<img src="${IMG}w92${esc(p.logo_path)}" alt="">`:''}${esc(p.provider_name)}</button>`).join('');
-    if(!cat.prov&&cat.provs[0])pickProv(cat.provs[0].provider_id);
+    stag($('#provs'));if(!cat.prov&&cat.provs[0])pickProv(cat.provs[0].provider_id);
   }catch(err){$('#catinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
 }
 function pickProv(id){cat.prov=id;cat.page=1;$('#catalog').innerHTML='';document.querySelectorAll('#provs button').forEach(b=>b.classList.toggle('on',b.dataset.p==id));loadCat()}
 async function loadCat(){
+  $('#catalog').insertAdjacentHTML('beforeend',skel(cat.page===1?8:4));
   const sort=$('#sort').value.replace('first_air_date',cat.type==='movie'?'primary_release_date':'first_air_date');
   try{
     const d=await tmdb('/discover/'+cat.type,{watch_region:S.region,with_watch_providers:cat.prov,with_watch_monetization_types:'flatrate|free|ads',sort_by:sort,page:cat.page,'vote_count.gte':sort.startsWith('vote')?50:0});
     const p=cat.provs.find(x=>x.provider_id==cat.prov);
     $('#catinfo').textContent=d.total_results.toLocaleString('es-ES')+(cat.type==='tv'?' series':' películas')+' en '+(p?.provider_name||'')+' ('+$('#region').selectedOptions[0].text+')';
-    $('#catalog').insertAdjacentHTML('beforeend',d.results.map(r=>card(fromTmdb(r,cat.type))).join(''));
+    $('#catalog').querySelectorAll('.skc').forEach(x=>x.remove());const n0=$('#catalog').children.length;
+    $('#catalog').insertAdjacentHTML('beforeend',d.results.map(r=>card(fromTmdb(r,cat.type))).join(''));[...$('#catalog').children].slice(n0).forEach((c,i)=>c.style.setProperty('--i',i%16));
     $('#more').hidden=cat.page>=d.total_pages;
-  }catch(err){$('#catinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
+  }catch(err){$('#catalog').querySelectorAll('.skc').forEach(x=>x.remove());$('#catinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
 }
 $('#provs').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b)pickProv(b.dataset.p)});
 $('#more').onclick=()=>{cat.page++;loadCat()};
@@ -338,7 +404,7 @@ for(const t of ['tv','movie'])$('#t-'+t).onclick=()=>{cat.type=t;$('#t-tv').clas
 /* ---------- siguiendo y ajustes ---------- */
 async function renderFollows(){
   $('#finfo').textContent=S.follows.length?S.follows.length+' títulos':'Todavía no sigues nada.';
-  $('#follows').innerHTML=S.follows.map(f=>{ITEMS.set(fkey(f),f);return `<div class="it" id="f-${esc(fkey(f).replace(/\W/g,'_'))}">${pic(f)}<div><b>${esc(f.name)}</b><div class="muted st">${f.type==='tv'?'Serie':'Película'}${f.year?' · '+esc(f.year):''}</div></div><button data-k="${esc(fkey(f))}" class="on">Dejar de seguir</button></div>`}).join('');
+  $('#follows').innerHTML=S.follows.map(f=>{ITEMS.set(fkey(f),f);return `<div class="it" id="f-${esc(fkey(f).replace(/\W/g,'_'))}">${pic(f)}<div><b>${esc(f.name)}</b><div class="muted st">${f.type==='tv'?'Serie':'Película'}${f.year?' · '+esc(f.year):''}</div></div><button data-k="${esc(fkey(f))}" class="on">Dejar de seguir</button></div>`}).join('');stag($('#follows'));
   for(const f of S.follows)info(f).then(v=>{
     const n=v.events.find(e=>e.date>=today);
     const el=document.querySelector('#f-'+fkey(f).replace(/\W/g,'_')+' .st');
@@ -366,6 +432,9 @@ function route(){
   if(v==='siguiendo')renderFollows();
 }
 addEventListener('hashchange',route);
+{const sp=$('#splash');let seen=false;try{seen=sessionStorage.getItem('wn-splash')}catch(e){}
+ if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches)sp.remove();
+ else{try{sessionStorage.setItem('wn-splash','1')}catch(e){}setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),700)},1400)}}
 route();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
