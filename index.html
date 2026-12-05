@@ -117,13 +117,13 @@ main{grid-area:main;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overfl
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .mhead button{width:44px;padding:0}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.grid>div{background:var(--panel);border-radius:8px;min-height:112px;padding:5px;font-size:13px;overflow:hidden;display:flex;flex-direction:column;gap:3px}
+.grid>div{background:var(--panel);border-radius:8px;min-height:100px;padding:5px;font-size:13px;overflow:hidden;display:flex;flex-direction:column;gap:3px}
 .grid .wd{min-height:0;background:none;text-align:center;font-weight:700;color:var(--soft)}
 .grid .out{opacity:.45}
 .grid .td{box-shadow:inset 0 0 0 2px var(--red)}
 .grid .n{font-weight:700;line-height:1.2}
 .grid .mr{font-size:12px;font-weight:700;color:var(--soft)}
-.grid .e{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;background:var(--c,var(--hi));color:#fff;font-family:"Big Shoulders Display","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.01em;border-radius:4px;padding:1px 5px;font-size:15px;line-height:1.35;font-variant-numeric:tabular-nums;cursor:pointer}
+.grid .e{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;background:var(--c,var(--hi));color:#fff;font-family:"Big Shoulders Display","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.01em;border-radius:4px;padding:0 5px;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums;cursor:pointer}
 .ev,.list .it{position:relative}
 .cc::before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:4px;border-radius:2px;background:var(--c)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:middle}
@@ -281,7 +281,7 @@ header .tools{grid-area:tools;gap:4px;padding-right:max(16px,env(safe-area-inset
 @media(max-width:899px){#tabs a .pill::after{content:none}}
 @media(max-width:860px){.cal{grid-template-columns:minmax(0,1fr)}.month{position:static}}
 @media(max-width:600px){.hero.big{grid-template-columns:76px minmax(0,1fr);gap:12px}.hero.big>.ph,.hero.big>img{width:76px}.seg4{gap:4px}.seg4>div{min-width:0;flex:1}.seg4 b{font-size:28px}.seg4 i{font-size:10px;letter-spacing:.04em}.er{grid-template-columns:5.6em 3em minmax(0,1fr);padding-left:0}.grp .more{margin-left:0}.hero{grid-template-columns:72px minmax(0,1fr)}.hero img,.hero .ph{width:72px}.hero h3{font-size:26px}}
-@media(max-width:600px){.day{grid-template-columns:3.4em minmax(0,1fr);gap:10px}.day .d{font-size:36px}.month .grid{margin-inline:-10px;gap:2px}.grid>div{min-height:104px;padding:3px 2px;gap:2px;border-radius:6px}.grid .e{font-size:13px;padding:2px 1px;letter-spacing:0;border-radius:3px;text-align:center;line-height:1.05}.grid .e b{display:block;font-weight:900}.grid .mr{font-size:10.5px;text-align:center}.mhead{margin-bottom:4px}.cards{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:16px 12px}.list .it{grid-template-columns:48px minmax(0,1fr) auto}.list .it img,.list .it .ph{width:48px;height:72px}.ph-top{grid-template-columns:84px minmax(0,1fr)}.ph-top img,.ph-top .ph{width:84px}.ph-top h2{font-size:28px}}
+@media(max-width:600px){.day{grid-template-columns:3.4em minmax(0,1fr);gap:10px}.day .d{font-size:36px}.month .grid{margin-inline:-10px;gap:2px}.grid>div{min-height:86px;padding:3px 2px;gap:2px;border-radius:6px}.grid .e{font-size:11.5px;padding:1px 1px;letter-spacing:-.01em;border-radius:3px;text-align:center;line-height:1.25}.grid .e b{font-weight:900}.grid .mr{font-size:10.5px;text-align:center}.mhead{margin-bottom:4px}.cards{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:16px 12px}.list .it{grid-template-columns:48px minmax(0,1fr) auto}.list .it img,.list .it .ph{width:48px;height:72px}.ph-top{grid-template-columns:84px minmax(0,1fr)}.ph-top img,.ph-top .ph{width:84px}.ph-top h2{font-size:28px}}
 /* animación: lenguaje de cine (corte, película, foco) */
 @media(prefers-reduced-motion:no-preference){
 .seg4 b.tick{animation:tick .35s cubic-bezier(.2,.9,.25,1)}
@@ -445,7 +445,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.8.1';
+const VERSION='1.8.2';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -726,7 +726,7 @@ function buildAbbr(){
   ABBR=new Map();const used=new Map();
   for(const f of S.follows){let a=abbr(f.name);const base=a;let i=2;while(used.has(a)&&used.get(a)!==fkey(f))a=base+i++;used.set(a,fkey(f));ABBR.set(fkey(f),a)}
 }
-const MAXC=()=>matchMedia('(max-width:600px)').matches?3:4;
+const MAXC=()=>4;
 const chip=e=>{const a=ABBR.get(fkey(e.f))||abbr(e.f.name);const c=e.tv&&e.s!=null?e.s+'x'+pad(e.e):(e.mk==='cine'?'cine':e.mk==='dig'?'VOD':'estreno');return `<b>${esc(a)}</b> ${esc(c)}`};
 function drawMonth(){
   buildAbbr();
