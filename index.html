@@ -285,6 +285,17 @@ button.lnk{border:0;min-height:36px;padding:0;color:var(--red);font-weight:700;m
 .univ{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 6px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-align:left;min-height:60px}
 .univ>svg{color:var(--red);flex:none}.univ>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}.univ .chev{font-size:26px;color:var(--soft);line-height:1}
 .uni{list-style:none;margin:0;padding:0}
+#h-chg:empty{display:none}
+.chgbox{margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:var(--panel);border-left:4px solid var(--red)}
+.chgbox h3{font-size:20px;margin:0}
+.chg-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.chg-it:first-of-type{border-top:0}
+.chg-it .t{display:flex;flex-direction:column;line-height:1.3}
+.chg-it s{opacity:.7}
+.chg-tag{font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.chg-tag.late{background:color-mix(in srgb,#e5383b 18%,transparent);color:#ff6b6b}
+.chg-tag.early{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.x.sm2{position:static;width:30px;height:30px;display:grid;place-items:center}
 .acc{padding:14px 16px;margin:0}
 #sextra:empty{display:none}
 .sx-row{display:flex;gap:10px;overflow-x:auto;margin:4px -16px 4px;padding:4px 16px 8px;scrollbar-width:none}.sx-row::-webkit-scrollbar{display:none}
@@ -491,6 +502,7 @@ button:active{transform:scale(.96)}
 <main id="main"><div id="ptr" aria-hidden="true"><span><svg width="20" height="20"><use href="#i-ref"/></svg></span></div><div class="wrap">
   <section class="view" id="v-inicio">
     <div class="hello"><h2 id="hi">Hola</h2><p class="muted" id="hisum"></p></div>
+    <div id="h-chg"></div>
     <div id="h-hero"></div>
     <div id="h-pending"></div>
     <div id="h-soon"></div>
@@ -576,7 +588,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.22.2';
+const VERSION='1.23.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -924,7 +936,7 @@ $('#panel').addEventListener('click',e=>{if(!UV||cur)return;const b=e.target.clo
   if(b.dataset.uo){const f=ITEMS.get(b.dataset.uo);UV=null;if(f)openSheet(f)}});
 async function info(f,force){
   const ck=fkey(f),c=S.cache[ck];
-  if(!force&&c&&c.v&&c.v.ver===12&&Date.now()-c.t<TTL)return c.v;
+  if(!force&&c&&c.v&&c.v.ver===12&&Date.now()-c.t<(c.v.events?.some(e=>e.date>=today&&e.date<=addDays(today,90))?2*3600e3:TTL))return c.v;
   const v={ver:12,events:[],status:'',provs:[],overview:'',origin:'',country:''};
   if(f.src==='tmdb'&&f.type==='tv'){
     const d=await tmdb('/tv/'+f.id,{append_to_response:'watch/providers,external_ids,keywords'});
@@ -983,6 +995,7 @@ async function info(f,force){
     }
   }
   try{await linkCont(f,v,force)}catch(e){}
+  watchDates(f,v);
   S.cache[ck]={t:Date.now(),v};save();
   return v;
 }
@@ -1018,6 +1031,7 @@ async function loadCal(force){
   if(!loading)loading=Promise.all(S.follows.map(f=>info(f,force).then(v=>({f,v}),e=>({f,err:e.message})))).then(r=>{const mg=new Set(r.filter(x=>x.v?.cont).map(x=>x.v.cont.src+':tv:'+x.v.cont.id));RES=r.filter(x=>!mg.has(fkey(x.f)));loading=null});
   await loading;
   renderAll();
+  if(newChg){const n=newChg;newChg=0;save();toast(n===1?'Un estreno que sigues ha cambiado de fecha':n+' estrenos que sigues han cambiado de fecha','Ver',()=>{location.hash='#inicio';setTimeout(()=>$('#h-chg')?.scrollIntoView({behavior:'smooth'}),300)},4000)}
 }
 const loadAll=loadCal;
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
@@ -1067,10 +1081,32 @@ function pickEvents(f,v){
   const e=dmode()==='es'?(by('cine')||by('dig')||by('orig')):(by('orig')||by('cine')||by('dig'));
   return e?[e]:v.events.slice(0,1);
 }
+/* ---------- cambios de fecha: compara cada estreno con la última fecha conocida ---------- */
+function evKey(e){return e.mk?'m:'+e.mk:e.s!=null?e.s+'-'+e.e:null}
+let newChg=0;
+function watchDates(f,v){
+  const k=fkey(f);if(!S.follows.some(x=>fkey(x)===k))return;
+  const K=S.known||(S.known={}),old=K[k],now={};
+  for(const e of v.events||[]){const ek=evKey(e);if(ek)now[ek]=e.date}
+  if(old){for(const ek in now){const a=old[ek],b=now[ek];
+    if(a&&b&&a!==b&&(a>=today||b>=today)&&!(S.dchgOff||[]).includes(k+'|'+ek+'|'+a+'|'+b)){
+      const e=v.events.find(x=>evKey(x)===ek);
+      (S.dchg||(S.dchg=[])).unshift({id:k+'|'+ek+'|'+a+'|'+b,f:{src:f.src,type:f.type,id:f.id,name:f.name,year:f.year,poster:f.poster},label:f.type==='movie'?(e?.label||'Estreno'):'T'+e.s+' · E'+e.e,from:a,to:b,at:Date.now()});
+      newChg++}}
+    S.dchg=(S.dchg||[]).filter((x,i,arr)=>arr.findIndex(y=>fkey(y.f)===fkey(x.f)&&y.label===x.label)===i).slice(0,30)}
+  K[k]=now;
+}
+function chgHTML(){const L=(S.dchg||[]).filter(x=>x.to>=addDays(today,-7)||x.from>=today);if(!L.length)return '';
+  const fd=d=>esc(fmt(d,{day:'numeric',month:'short',year:d.slice(0,4)!==today.slice(0,4)?'numeric':undefined}));
+  return `<div class="chgbox"><div class="row between"><h3>Cambios de fecha</h3><button class="lnk" data-chgall>Borrar todo</button></div>${L.map(x=>{const late=x.to>x.from,k=reg(x.f),i=S.dchg.indexOf(x);
+    return `<div class="chg-it" data-open="${esc(k)}"><span class="chg-tag ${late?'late':'early'}">${late?'Se retrasa':'Se adelanta'}</span><div class="t"><b>${esc(x.f.name)}</b><span class="muted small">${esc(x.label)}: <s>${fd(x.from)}</s> → <b>${fd(x.to)}</b></span></div><button class="x sm2" data-chgx="${i}" aria-label="Quitar">${ico('i-x',14)}</button></div>`}).join('')}</div>`}
+function drawChg(){const el=$('#h-chg');if(el)el.innerHTML=chgHTML()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-chgx],[data-chgall]');if(!b)return;e.stopPropagation();
+  const off=S.dchgOff||(S.dchgOff=[]);const gone=b.hasAttribute('data-chgall')?S.dchg.splice(0):S.dchg.splice(+b.dataset.chgx,1);for(const x of gone)if(x.id)off.push(x.id);S.dchgOff=off.slice(-200);save();drawChg()},true);
 /* no volver a pintar si nada ha cambiado: evita que la portada de «Lo siguiente» parpadee al cambiar de pestaña */
 let lastRender='';
 function renderAll(force){
-  const sig=JSON.stringify([RES.map(r=>[fkey(r.f),r.err||'',r.v?r.v.events:null,r.v?r.v.status:'']),S.seen,S.dmode||'',today,Math.floor(Date.now()/60000),S.follows.map(fkey)]);
+  const sig=JSON.stringify([RES.map(r=>[fkey(r.f),r.err||'',r.v?r.v.events:null,r.v?r.v.status:'']),S.seen,S.dmode||'',today,Math.floor(Date.now()/60000),S.follows.map(fkey),(S.dchg||[]).length]);
   if(!force&&sig===lastRender)return;lastRender=sig;
   EV=[];const nod=[],errs=[],pend=[];
   for(const {f,v,err} of RES){
@@ -1085,7 +1121,7 @@ function renderAll(force){
   const pendN=pend.reduce((a,x)=>a+x.p.pending,0);
   const errHTML=errs.length?'<p class="err small">'+errs.map(esc).join('<br>')+'</p>':'';
   /* inicio */
-  $('#hi').textContent=greet();
+  $('#hi').textContent=greet();drawChg();
   if(!S.follows.length){$('#hisum').textContent='Bienvenido a What\'s Nxt: tus series y películas, y cuándo se estrena lo siguiente.';$('#h-hero').innerHTML='';$('#h-pending').innerHTML=EMPTY;$('#h-soon').innerHTML=''}
   else{
     $('#hisum').textContent=[todayN?`Hoy hay ${todayN} estreno${todayN>1?'s':''}`:'Hoy no se estrena nada de lo tuyo',pendN?`${pendN} capítulo${pendN>1?'s':''} pendiente${pendN>1?'s':''} de ver`:'estás al día',week.length?`${week.length} estreno${week.length>1?'s':''} esta semana`:''].filter(Boolean).join(' · ')+'.';
@@ -1488,6 +1524,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.23.0',items:['Los próximos estrenos se revisan más a menudo (cada 2 horas) para tener siempre la última fecha.','Si un estreno que sigues se retrasa o se adelanta, te avisa y aparece en «Cambios de fecha» en Inicio.']},
  {v:'1.22.2',items:['Películas: el estreno original es ahora el de cines en su país de origen, no el de premieres o festivales (p. ej. Dune: Parte Tres, 18 de diciembre).']},
  {v:'1.22.1',items:['Al cambiar de pestaña, la tarjeta de «Lo siguiente» ya no parpadea ni se vuelve a cargar.']},
  {v:'1.22.0',items:['Cuentas: inicia sesión en Ajustes → Cuenta para no tener que poner la clave de TMDB.','Tus series, capítulos vistos y plataformas se sincronizan entre móviles.']},
