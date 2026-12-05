@@ -293,6 +293,8 @@ button.lnk{border:0;min-height:36px;padding:0;color:var(--red);font-weight:700;m
 .tabp .cast-grid .cast .ph{width:88px;height:88px}
 .tabp .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:8px 0 12px}
 .tabp .vgrid .vid{width:auto}
+.tabp .cards.rec{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 12px;margin-top:4px}
+.tabp .cards.rec .card b{font-size:14px}
 .hs{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:2px 20px 10px;scrollbar-width:none;overscroll-behavior-x:contain}.hs::-webkit-scrollbar{display:none}
 .vid{flex:none;width:220px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink)}
 .vid .th{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--panel2);margin-bottom:4px}
@@ -521,7 +523,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.18.0';
+const VERSION='1.19.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -1028,26 +1030,27 @@ async function openSheet(f){
 /* extras de la ficha: tráilers, reparto y portada de cada temporada (se cargan al abrirla) */
 async function extras(f,v){
   const ck='x:'+fkey(f),c=S.cache[ck];
-  if(c&&Date.now()-c.t<24*3600e3)return c.v;
-  const x={vids:[],cast:[],sp:{}};
+  if(c&&c.v.rec&&Date.now()-c.t<24*3600e3)return c.v;
+  const x={vids:[],cast:[],sp:{},rec:[]};
+  const recs=(d,type)=>{const a=(d.recommendations?.results||[]).length?d.recommendations.results:(d.similar?.results||[]);return a.filter(r=>r.poster_path).slice(0,18).map(r=>fromTmdb(r,type))};
   const vids=list=>{const rk=t=>(t.type==='Trailer'?0:t.type==='Teaser'?2:4)+(t.official?0:1)+(t.iso_639_1==='es'?0:3);
     return (list||[]).filter(t=>t.site==='YouTube'&&t.key&&/Trailer|Teaser/.test(t.type)).sort((a,b)=>rk(a)-rk(b)||String(b.published_at||'').localeCompare(String(a.published_at||''))).slice(0,4).map(t=>({k:t.key,n:t.name||'Tráiler',l:t.iso_639_1||''}))};
   const vp={include_video_language:'es,en,null'};
   if(f.src==='tmdb'&&f.type==='tv'){
-    const d=await tmdb('/tv/'+f.id,{append_to_response:'videos,aggregate_credits',...vp});
-    x.vids=vids(d.videos?.results);
+    const d=await tmdb('/tv/'+f.id,{append_to_response:'videos,aggregate_credits,recommendations,similar',...vp});
+    x.vids=vids(d.videos?.results);x.rec=recs(d,'tv');
     x.cast=(d.aggregate_credits?.cast||[]).slice(0,20).map(p=>({n:p.name,c:(p.roles||[])[0]?.character||'',i:p.profile_path?IMG+'w185'+p.profile_path:'',e:p.total_episode_count||0}));
     for(const se of d.seasons||[])if(se.poster_path)x.sp[se.season_number]=IMG+'w342'+se.poster_path;
   }else if(f.src==='tmdb'){
-    const d=await tmdb('/movie/'+f.id,{append_to_response:'videos,credits',...vp});
-    x.vids=vids(d.videos?.results);
+    const d=await tmdb('/movie/'+f.id,{append_to_response:'videos,credits,recommendations,similar',...vp});
+    x.vids=vids(d.videos?.results);x.rec=recs(d,'movie');
     x.cast=(d.credits?.cast||[]).slice(0,20).map(p=>({n:p.name,c:p.character||'',i:p.profile_path?IMG+'w185'+p.profile_path:''}));
   }else{
     const d=await maze('/shows/'+f.id+'?embed[]=cast&embed[]=seasons');
     x.cast=(d._embedded?.cast||[]).slice(0,20).map(p=>({n:p.person?.name||'',c:p.character?.name||'',i:p.character?.image?.medium||p.person?.image?.medium||''}));
     for(const se of d._embedded?.seasons||[])if(se.image?.medium)x.sp[se.number]=se.image.medium;
     if(S.key&&v?.imdb){try{const fd=await tmdb('/find/'+v.imdb,{external_source:'imdb_id'});const t=fd.tv_results?.[0];
-      if(t){const vd=await tmdb('/tv/'+t.id+'/videos',vp);x.vids=vids(vd.results);if(!Object.keys(x.sp).length){const dd=await tmdb('/tv/'+t.id);for(const se of dd.seasons||[])if(se.poster_path)x.sp[se.season_number]=IMG+'w342'+se.poster_path}}}catch(e){}}
+      if(t){const vd=await tmdb('/tv/'+t.id,{append_to_response:'videos,recommendations,similar',...vp});x.vids=vids(vd.videos?.results);x.rec=recs(vd,'tv');if(!Object.keys(x.sp).length){const dd=await tmdb('/tv/'+t.id);for(const se of dd.seasons||[])if(se.poster_path)x.sp[se.season_number]=IMG+'w342'+se.poster_path}}}catch(e){}}
   }
   if(v?.cont){try{const y=await extras({src:v.cont.src,type:'tv',id:v.cont.id,name:v.cont.name},null);
     for(const k in y.sp)x.sp[+k+v.cont.off]=y.sp[k];if(!x.sp[v.cont.off+1]&&v.cont.poster)x.sp[v.cont.off+1]=v.cont.poster;
@@ -1097,7 +1100,11 @@ function drawSheet(keepScroll){
      {const B=f.type==='tv'&&contFrom(f,v);if(B)w+=`<p><b>Es la continuación de «${esc(B.es)}».</b> <span class="muted">Si sigues «${esc(B.es)}», ya la tienes unida allí como una temporada más.</span></p>`}
      w+=`<p><b>En España:</b> ${v.provs.length?esc(v.provs.join(', ')):'aún no está en ninguna plataforma de suscripción'}${f.type==='tv'&&v.provs.length?'. <span class="muted">Las plataformas no publican la fecha de cada capítulo en España; suelen subirlos el mismo día o unos días o semanas después.</span>':''}</p>`;
      h+=`<div class="box" style="padding:14px 16px;margin:8px 0 14px"><h3 style="font-size:22px">Dónde y cuándo</h3>${w}</div>`;}
-    let TR='',CA='',EP='';
+    let TR='',CA='',EP='',RC='';
+    {const x=cur.x;RC=`<h3 class="sec">Similares a «${esc(f.name)}»</h3>`;
+     if(!x)RC+=`<div class="cards rec">${skel(4)}</div>`;
+     else if(x.rec?.length){const own=fkey(f);RC+=`<div class="cards rec">${x.rec.filter(g=>fkey(g)!==own).map(g=>card(g)).join('')}</div>`}
+     else RC+=`<p class="muted small">${S.key?'TMDB no tiene sugerencias para este título.':'Las sugerencias vienen de TMDB: añade tu clave en Ajustes para verlas.'}</p>`;}
     {const x=cur.x,yt='https://www.youtube.com/results?search_query='+encodeURIComponent((v.orig||f.name)+' '+(f.year||'')+' official trailer');
      const LG={es:'Español',en:'Inglés'};
           if(!x)TR+=`<div class="vgrid"><div class="vid sk" style="height:180px"></div><div class="vid sk" style="height:180px"></div></div>`;
@@ -1119,9 +1126,9 @@ function drawSheet(keepScroll){
           return `<div class="ep${sn?' seen':''}${!air?' fut':''}"><span class="no">${e}</span><div class="tt"><b>${esc(name||'Episodio '+e)}</b><div class="muted small">${d?(air?'':'Se emite el ')+esc(fmt(d,{weekday:air?undefined:'long',day:'numeric',month:'short',year:'numeric'})):'Sin fecha'}</div></div>${air?`<button class="chk${sn?' on':''}" data-ep="${s}-${e}" aria-label="${sn?'Quitar visto':'Marcar visto'}">${ico('i-check')}</button>`:''}</div>`}).join('');
       }
     }
-    const tabs=(f.type==='tv'?[['eps','Capítulos']]:[]).concat([['cast','Reparto'],['vids','Tráilers']]);
+    const tabs=(f.type==='tv'?[['eps','Capítulos']]:[]).concat([['cast','Reparto'],['vids','Tráilers'],['rec','Similares']]);
     if(!tabs.some(t=>t[0]===cur.tab))cur.tab=tabs[0][0];
-    h+=`<div class="ftabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${cur.tab===k}" class="${cur.tab===k?'on':''}">${l}</button>`).join('')}</div><div class="tabp">${cur.tab==='eps'?EP:cur.tab==='cast'?CA:TR}</div>`;
+    h+=`<div class="ftabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${cur.tab===k}" class="${cur.tab===k?'on':''}">${l}</button>`).join('')}</div><div class="tabp">${cur.tab==='eps'?EP:cur.tab==='cast'?CA:cur.tab==='vids'?TR:RC}</div>`;
   }
   h+='</div>';
   P.innerHTML=h;
@@ -1184,6 +1191,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.19.0',items:['Nueva pestaña «Similares» en cada ficha: sugerencias parecidas a la serie o película que estás viendo. Toca una para abrir su ficha.']},
  {v:'1.18.0',items:['Fichas con pestañas: Capítulos, Reparto y Tráilers.']},
  {v:'1.17.0',items:['Series que continúan con otro nombre se unen en una sola: «Entrevista con el vampiro» incluye «The Vampire Lestat» como temporada 3.']},
  {v:'1.16.0',items:['Tráilers oficiales en cada serie y película (se abren en YouTube).','Reparto con foto y personaje.','Cada temporada con su portada, como en TMDB.']},
