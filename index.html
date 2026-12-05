@@ -899,7 +899,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.43.0';
+const VERSION='1.43.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2338,6 +2338,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.43.1',items:['Videojuegos: se ocultan por completo los juegos eróticos o pornográficos.']},
  {v:'1.43.0',items:['Videojuegos: solo salen juegos conocidos (los poco populares se ocultan en Lanzamientos, Explorar y el buscador).','Cada ficha de juego tiene un apartado «Guías»: guía en español, vídeo guía, wiki y cuánto dura.']},
  {v:'1.42.0',items:['Videojuegos: en la ficha de un juego de tu colección eliges en qué plataforma lo juegas, y se ve en sus tarjetas («En PlayStation 5»).','Búsqueda de juegos más ágil: cancela la búsqueda anterior al seguir escribiendo y pide menos resultados.']},
  {v:'1.41.0',items:['Cambiar de mundo es más fácil: toca el logo de arriba (pone debajo en qué mundo estás) y elige Series y pelis, Libros o Videojuegos. Ya no se cambia deslizando, para que no salte al bajar las notificaciones.','Libros: si Google Books está saturado, la app busca sola en Open Library.']},
@@ -2723,21 +2724,25 @@ const GGEN=[['','Todos'],['action','Acción'],['adventure','Aventura'],['role-pl
 const GSORT=[['-added','Más populares'],['-rating','Mejor valorados'],['-released','Más recientes'],['-metacritic','Metacritic']];
 const GM=new Map();
 const GGT={Action:'Acción',Adventure:'Aventura',RPG:'Rol',Shooter:'Disparos',Puzzle:'Puzles',Racing:'Carreras',Sports:'Deportes',Strategy:'Estrategia',Simulation:'Simulación',Fighting:'Lucha',Indie:'Indie',Family:'Familiar',Platformer:'Plataformas',Arcade:'Arcade',Casual:'Casual','Massively Multiplayer':'Multijugador masivo','Board Games':'Juegos de mesa',Card:'Cartas',Educational:'Educativo'};
-const fromRW=g=>({ad:g.added||0,id:String(g.id),t:g.name||'',c:g.background_image||'',d:g.released||'',y:(g.released||'').slice(0,4),tba:!!g.tba,pl:(g.parent_platforms||[]).map(p=>p.platform.name),gen:(g.genres||[]).map(x=>GGT[x.name]||x.name),r:g.rating||0,mc:g.metacritic||0,pt:g.playtime||0});
+/* fuera cualquier juego erótico o pornográfico (petición del usuario): clasificación «Adults Only» de ESRB, etiquetas de RAWG y título */
+const NSFWT=new Set(['nsfw','sexual-content','nudity','hentai','erotic','erotica','porn','pornographic','adult','adults-only','eroge','sex','sexy','lewd','fanservice','ecchi','strip','stripping','dating-sim-adult','mature-sexual-content','18','18-plus']);
+const NSFWR=/\b(hentai|porn|porno|xxx|sex|sexy|erotic|eroge|nsfw|lewd|strip ?poker|nude|nudity|waifu|ecchi|futanari|milf|harem)\b/i;
+const nsfw=g=>g.esrb_rating?.slug==='adults-only'||(g.tags||[]).some(t=>NSFWT.has(t.slug))||NSFWR.test(g.name||'')||NSFWR.test(g.slug||'');
+const fromRW=g=>({x:nsfw(g),ad:g.added||0,id:String(g.id),t:g.name||'',c:g.background_image||'',d:g.released||'',y:(g.released||'').slice(0,4),tba:!!g.tba,pl:(g.parent_platforms||[]).map(p=>p.platform.name),gen:(g.genres||[]).map(x=>GGT[x.name]||x.name),r:g.rating||0,mc:g.metacritic||0,pt:g.playtime||0});
 const gReg=g=>{const o=GM.get(g.id);GM.set(g.id,o?{...o,...Object.fromEntries(Object.entries(g).filter(([,x])=>x!==''&&x!==0&&!(Array.isArray(x)&&!x.length)))}:g);return g.id};
 async function rw(path,params={},ttl=6*36e5,signal){if(!S.rawg)throw new Error('Falta tu clave de RAWG.');
   const u=new URL(RW+path);const p={page_size:20,...params};for(const k in p)if(p[k]!==''&&p[k]!==undefined)u.searchParams.set(k,p[k]);
-  const ck='rw2:'+path+'?'+u.searchParams.toString(),c=S.cache[ck];if(c&&Date.now()-c.t<ttl)return c.v;
+  const ck='rw3:'+path+'?'+u.searchParams.toString(),c=S.cache[ck];if(c&&Date.now()-c.t<ttl)return c.v;
   u.searchParams.set('key',S.rawg);
   let r;try{r=await track(fetch(u,signal?{signal}:undefined))}catch(e){if(e.name==='AbortError')throw e;throw new Error('Sin conexión con RAWG.')}
   if(r.status===401||r.status===403)throw new Error('RAWG no acepta la clave. Revísala en Videojuegos → Inicio.');
   if(!r.ok)throw new Error('RAWG respondió '+r.status);
   const d=await r.json();
-  for(const k in S.cache)if(k.startsWith('rw:')||(k.startsWith('rw2:')&&Date.now()-S.cache[k].t>ttl))delete S.cache[k];
+  for(const k in S.cache)if(k.startsWith('rw:')||k.startsWith('rw2:')||(k.startsWith('rw3:')&&Date.now()-S.cache[k].t>ttl))delete S.cache[k];
   const v=d.results?{n:d.count||0,next:!!d.next,items:d.results.map(fromRW)}:d;
   if(d.results)S.cache[ck]={t:Date.now(),v};saveLocal();return v}
 /* solo juegos conocidos (petición del usuario: que todos tengan guía): «added» = jugadores de RAWG que lo tienen en su lista */
-const known=g=>(g.ad||0)>=(g.d&&g.d>today?40:300);
+const known=g=>!g.x&&(g.ad||0)>=(g.d&&g.d>today?40:300);
 const myG=st=>Object.values(S.games).filter(g=>g.st&&(!st||g.st===st)).sort((a,b)=>(b.at||0)-(a.at||0));
 const platQ=()=>S.gplat.length?S.gplat.join(','):'';
 const gDate=g=>g.d?(g.d.length===10?fmt(g.d,{day:'numeric',month:'short',year:'numeric'}):g.y):(g.tba?'Sin fecha':'');
@@ -2812,6 +2817,7 @@ let GCUR=null;const gOpen=id=>GCUR===id&&!$('#sheet').hidden&&$('#panel').classL
 async function openGame(id){const g0=GM.get(id)||S.games[id];if(!g0)return;GCUR=id;
   cur=null;$('#panel').className='panel tall gmp';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawGame();$('#panel').scrollTop=0;
   if(!g0.full&&S.rawg){try{const [d,ss]=await Promise.all([rw('/games/'+id,{},864e5),rw('/games/'+id+'/screenshots',{page_size:8},864e5).catch(()=>({items:[]}))]);
+    if(nsfw(d)){closeSheet();toast('Ese juego no está disponible en What\'s Nxt');return}
     const g={...fromRW(d),desc:d.description_raw||'',dev:(d.developers||[]).map(x=>x.name),pub:(d.publishers||[]).map(x=>x.name),web:d.website||'',pla:(d.platforms||[]).map(p=>p.platform.name),full:true,shots:(ss.results||[]).map(x=>x.image).slice(0,8)};
     gReg(g);if(gOpen(id))drawGame(true)}catch(e){}}}
 function drawGame(keep){const id=GCUR,g={...(S.games[id]||{}),...(GM.get(id)||{})},m=S.games[id],P=$('#panel'),top=P.scrollTop;
