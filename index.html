@@ -29,7 +29,7 @@
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Dela+Gothic+One&family=Figtree:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Dela+Gothic+One&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday: una guía de programación que se consulta cada día
    IDEA la parrilla de una revista de televisión y una sala de cine: fechas grandes, película, foco
@@ -518,113 +518,6 @@ img.fade.ld{opacity:1;filter:none}
 .rseen svg{color:var(--ok)}
 .rres.wait{opacity:.35}
 @media(prefers-reduced-motion:reduce){.rndbtn::before,.rdice{animation:none}}
-/* ===== mundos ===== */
-.wchev{width:.5em;height:.5em;margin-left:.12em;opacity:.85;flex:none}
-header h1 a{position:relative}
-.wlab{position:absolute;left:calc(max(16px,env(safe-area-inset-left,0px)) + 1.15em);bottom:4px;font:700 10.5px/1 Figtree,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:rgb(255 255 255/.85);pointer-events:none}
-header h1{font-size:30px}
-header{padding-bottom:16px}
-body.sch .wlab{display:none}
-@media(min-width:900px){.wlab{display:none}header{padding-bottom:0}}
-.wlist{display:grid;gap:12px;padding-top:12px;padding-bottom:24px}
-.wcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;min-height:88px;padding:14px 16px;border:0;border-radius:18px;color:#fff;text-align:left;white-space:normal}
-.wcard b{display:block;font-size:20px;line-height:1.1}.wcard .small{display:block;margin-top:4px;color:rgb(255 255 255/.85);font-weight:500}
-.wcard .wic{display:grid;place-items:center;width:54px;height:54px;border-radius:14px;background:rgb(255 255 255/.18)}
-.wcard .wnow{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;color:#111}
-.wlist .wc-av{background:linear-gradient(135deg,#e8341c,#a3200f)}.wc-av b{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:26px;text-transform:uppercase}
-.wlist .wc-book{background:linear-gradient(135deg,#2f6b4f,#1d4634)}.wc-book b{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:22px}
-.wlist .wc-game{background:linear-gradient(110deg,#6d28d9,#4c1d95 60%,#0e7490)}.wc-game b{font-family:"Chakra Petch",system-ui,sans-serif;text-transform:uppercase;font-size:21px}
-.wlist .wcard.on{color:#fff;border:0;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
-.wcard:active{transform:scale(.98)}
-#wflash{position:fixed;left:50%;top:calc(74px + var(--edge,0px) + env(safe-area-inset-top,0px));z-index:30;display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 16px/1 Figtree,system-ui,sans-serif;pointer-events:none;opacity:0;transform:translateX(-50%)}
-#wflash.go.l{animation:wfl 1.5s cubic-bezier(.2,.9,.25,1) both}#wflash.go.r{animation:wfr 1.5s cubic-bezier(.2,.9,.25,1) both}
-@keyframes wfl{0%{opacity:0;transform:translateX(10%)}15%,75%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-50%) translateY(-6px)}}
-@keyframes wfr{0%{opacity:0;transform:translateX(-110%)}15%,75%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-50%) translateY(-6px)}}
-header.wsl h1,header.wsl .tools{animation:whl .45s cubic-bezier(.2,.9,.25,1)}header.wsr h1,header.wsr .tools{animation:whr .45s cubic-bezier(.2,.9,.25,1)}
-@keyframes whl{from{transform:translateX(36px);opacity:0}}@keyframes whr{from{transform:translateX(-36px);opacity:0}}
-header.wbump h1{animation:wbump .35s}@keyframes wbump{30%{transform:translateX(-8px)}60%{transform:translateX(5px)}}
-header{transition:background-color .4s}
-#tabs a.on .pill{box-shadow:0 4px 12px -4px color-mix(in srgb,var(--red) 60%,transparent)}
-:root.w-book,:root.w-game{--hi:color-mix(in srgb,var(--red) 22%,transparent)}
-:root.w-book .anitg,:root.w-game .anitg{display:none}
-:root.w-book{--red:#2f6b4f;--yel:#e9c46a;--bg:light-dark(#fbf8f1,#13120f);--panel:light-dark(#f2ede2,#1d1b17);--panel2:light-dark(#e6dfcf,#2a2722);--line:light-dark(#e3dccd,#302c26);background:#2f6b4f}
-:root.w-book header{background:linear-gradient(180deg,#2f6b4f,#285c44)}
-:root.w-book main h2,:root.w-book main h3,:root.w-book .panel h2,:root.w-book .panel h3{font-family:Fraunces,Georgia,serif;font-weight:800;letter-spacing:-.015em}
-:root.w-book main h2{font-size:clamp(32px,7vw,44px)}
-:root.w-book #tabs a{font-family:Fraunces,Georgia,serif;font-weight:600;text-transform:none;letter-spacing:0;font-size:12.5px}
-:root.w-game{--red:#6d28d9;--yel:#22d3ee;--bg:light-dark(#f7f5ff,#0d0b14);--panel:light-dark(#efeafd,#17131f);--panel2:light-dark(#e2dafb,#231c30);--line:light-dark(#e0d8f7,#2b2238);background:#6d28d9}
-:root.w-game header{background:linear-gradient(100deg,#6d28d9,#4c1d95 60%,#0e7490)}
-:root.w-game main h2,:root.w-game main h3,:root.w-game .panel h2,:root.w-game .panel h3{font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.01em}
-:root.w-game #tabs a{font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700}
-:root.w-book{--acc:light-dark(#2f6b4f,#86c9a5)}:root.w-game{--acc:light-dark(#6d28d9,#b69cff)}
-:root.w-book #tabs a.on .lb,:root.w-game #tabs a.on .lb,:root.w-book main .lnk,:root.w-book .panel .lnk,:root.w-game main .lnk,:root.w-game .panel .lnk,:root.w-book main a:not(:has(button)),.lsoon{color:var(--acc,var(--red))}
-.lh{font-size:22px;margin:24px 0 10px}
-.lread{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;padding:14px;border-radius:16px;background:var(--panel);margin-bottom:12px;cursor:pointer}
-.lread img,.lread .ph{width:84px;aspect-ratio:2/3;object-fit:cover;border-radius:3px 8px 8px 3px;background:var(--panel2);box-shadow:0 8px 18px -10px rgb(0 0 0/.6)}
-.lread b{display:block;font-size:17px;line-height:1.2}
-.lbar{height:8px;border-radius:4px;background:var(--panel2);margin:10px 0 4px;overflow:hidden}.lbar i{display:block;height:100%;background:var(--red);border-radius:4px;transition:width .4s}
-.lpg{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.lrow{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory;scrollbar-width:none}.lrow .card{flex:0 0 118px;scroll-snap-align:start}
-.lempty{text-align:center}.lempty svg{color:var(--red)}.lempty .row{justify-content:center}
-.lgen{display:flex;gap:8px;overflow-x:auto;margin:12px 0 4px;padding-bottom:4px;scrollbar-width:none}
-.lgen button{flex:none;min-height:38px;border-radius:999px;border:1.5px solid var(--line);padding:0 14px;font-weight:600}
-.lgen button.on{background:var(--red);border-color:var(--red);color:#fff}
-.lsearch{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:52px;border-radius:14px;background:var(--panel);margin:12px 0 8px;border:2px solid var(--line)}
-.lsearch:focus-within{border-color:var(--red)}
-.lsearch input{flex:1;border:0;background:none;padding:0;min-height:48px;font-size:17px;color:var(--ink)}
-.lsearch svg{width:20px;height:20px;color:var(--soft);flex:none}
-.card.bk .pic{border-radius:3px 10px 10px 3px;box-shadow:inset 5px 0 0 rgb(0 0 0/.14),0 10px 20px -14px rgb(0 0 0/.7)}
-.card .pic .fl.bst-read{background:var(--ok)}.card .pic .fl.bst-want{background:#c98a12}
-.bkp .bktop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:40px 20px 12px}
-.bkp .bktop .ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:3px 12px 12px 3px;background:var(--panel2);box-shadow:inset 6px 0 0 rgb(0 0 0/.15),0 18px 30px -14px rgb(0 0 0/.6)}
-.bkp .bktop h2{font-size:25px;line-height:1.1}
-.bst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
-.bst button{min-height:48px;padding:0 6px;font-size:14px;border-radius:12px;border:1.5px solid var(--line);white-space:normal;line-height:1.1}
-.bst button.on{background:var(--red);border-color:var(--red);color:#fff}
-.bpg{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
-.bpg input{width:96px;min-height:42px;text-align:center;font-size:17px;padding:0 8px}
-.bkrate{margin:8px 0 6px;font-size:15px}.bkrate span[aria-hidden]{color:#e0a800;letter-spacing:1px}.bkrate b{font-size:18px}
-.bsbub{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin:0 0 10px;padding:0 14px;border:0;border-radius:999px;background:color-mix(in srgb,var(--red) 14%,var(--panel));color:var(--ink);justify-content:flex-start;white-space:normal;text-align:left}
-.bsbub svg{color:var(--acc,var(--red));flex:none}.bsbub>span:nth-child(2){flex:1}.bsbub .small{color:var(--soft)}
-.bssc{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;min-height:76px;padding:12px 16px;border:0;border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--red),color-mix(in srgb,var(--red) 55%,#000));text-align:left;white-space:normal}
-.bssc b{display:block;font-family:Fraunces,Georgia,serif;font-size:20px;line-height:1.15}.bssc .small{display:block;color:rgb(255 255 255/.85);font-weight:500}.bssc .chev{font-size:30px;background:none;color:#fff;width:auto;height:auto}
-.bslist{display:grid;gap:8px;margin:12px 0 24px}
-.bsi{display:grid;grid-template-columns:28px 52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--panel);cursor:pointer}
-.bsi.wait{opacity:.5}
-.bsn{font:800 18px/1 Fraunces,Georgia,serif;color:var(--acc,var(--red));text-align:center}
-.bsc{width:52px;aspect-ratio:2/3;border-radius:2px 6px 6px 2px;background:var(--panel2) center/cover no-repeat;box-shadow:inset 3px 0 0 rgb(0 0 0/.15)}
-.bsi b{display:block;line-height:1.2}.bsi .chev{color:var(--soft);font-size:22px;background:none;width:auto;height:auto}
-.gbk{margin:4px 0 10px;padding:10px 14px;border-radius:12px;background:var(--panel)}.gbk summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--acc,var(--red))}.gbk form{margin-top:8px}
-.bdesc{font-size:15px;line-height:1.55;color:var(--ink)}
-.card.gm .pic{aspect-ratio:3/2;border-radius:12px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
-.card .pic .mc{position:absolute;left:8px;bottom:8px;min-width:30px;height:26px;padding:0 6px;border-radius:6px;background:#f5a524;color:#111;font:700 14px/26px "Chakra Petch",system-ui,sans-serif;text-align:center}
-.mc.hi{background:#22c55e!important;color:#06240f!important}.mc.lo{background:#ef4444!important;color:#fff!important}
-.card .pic .fl.gst-done{background:var(--ok)}.card .pic .fl.gst-want{background:#0e7490}
-.jrow .card{flex-basis:200px}
-.jup{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:14px;background:var(--panel);margin-bottom:8px;cursor:pointer}
-.jup img,.jup>span:first-child{width:96px;aspect-ratio:3/2;object-fit:cover;border-radius:8px;background:var(--panel2)}
-.jup b{display:block;line-height:1.2}
-.jdays{display:grid;justify-items:center;padding:6px 10px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
-.jdays b{font:700 22px/1 "Chakra Petch",system-ui,sans-serif}
-.jmon{text-transform:capitalize}
-.gmp .gmhero{position:relative;min-height:260px;display:flex;align-items:flex-end;background:var(--panel2) center/cover no-repeat;border-radius:inherit}
-.gmp .gmhero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(0 0 0/.15),rgb(0 0 0/.25) 40%,var(--bg) 100%)}
-.gmp .gmhero .grab{display:none}
-.gmp .gmhero .x{position:absolute;top:12px;right:14px;z-index:3}
-.gmt{position:relative;z-index:1;padding:0 20px 8px;width:100%}
-.gmt h2{font-size:30px;line-height:1.05;text-shadow:0 2px 12px rgb(0 0 0/.35)}
-.gmscore{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px}
-.gmscore .mc{position:static;display:inline-block;min-width:34px;height:30px;padding:0 6px;border-radius:7px;background:#f5a524;color:#111;font:700 16px/30px "Chakra Petch",system-ui,sans-serif;text-align:center}
-.gmr{font-weight:700}
-.gmfacts{margin:6px 0 4px}
-.gguide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
-.gguide a{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;border-radius:12px;background:var(--panel);color:var(--ink)!important;text-decoration:none;font-weight:700}
-.gguide a span{color:var(--acc,var(--red))}
-.gplay{margin:2px 0 8px}.gplay .lgen{margin-top:6px;flex-wrap:wrap}
-.gshots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
-.gshots img{flex:0 0 78%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;scroll-snap-align:start;background:var(--panel2)}
-:root.w-game .lgen button.on,:root.w-game .bst button.on{box-shadow:0 0 0 1px var(--red),0 0 14px -2px color-mix(in srgb,var(--red) 70%,transparent)}
-.jsoon{text-align:left}.jsoon>svg{color:var(--red)}
 .stbtn{display:none}
 :root.ani .stbtn{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;min-height:64px;margin:6px 0 14px;padding:10px 16px;text-align:left;white-space:normal;border:0;border-radius:16px;color:#fff;background:linear-gradient(115deg,#ff2e88,#b23bff 70%,#5a4bff)}
 :root.ani .stbtn>span:first-child{font-size:24px}
@@ -740,16 +633,9 @@ button:active{transform:scale(.96)}
   <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-ref" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></symbol>
   <symbol id="i-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="b-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></symbol>
-  <symbol id="b-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><path d="M12 11.5l1 2.2 2.3.3-1.7 1.6.5 2.3-2.1-1.2-2.1 1.2.5-2.3-1.7-1.6 2.3-.3z" fill="currentColor" stroke-width="1"/></symbol>
-  <symbol id="b-exp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></symbol>
-  <symbol id="b-lib" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h3.5v15H4zM9 4h3.5v15H9z"/><path d="M14.2 5.2l3.3-1 3.9 14.2-3.3 1z"/><path d="M2.5 20.5h19"/></symbol>
-  <symbol id="g-pad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a4.5 4.5 0 0 1 4.4 5.5l-1 4.4a2.3 2.3 0 0 1-4 .9L14.6 16H9.4l-1.8 1.8a2.3 2.3 0 0 1-4-.9l-1-4.4A4.5 4.5 0 0 1 7 7z"/><path d="M7.5 10v4M5.5 12h4"/><circle cx="16" cy="11" r=".9" fill="currentColor"/><circle cx="17.8" cy="13" r=".9" fill="currentColor"/></symbol>
-  <symbol id="g-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M10 13.2v4.2l3.6-2.1z" fill="currentColor"/></symbol>
-  <symbol id="g-col" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v6H6z"/><path d="M4 9.5h16v11H4z"/><path d="M9 3.5v3M12 3.5v3M15 3.5v3M9 14h6"/></symbol>
 </svg>
 <header>
-  <h1><a href="#inicio" id="wbtn" aria-haspopup="dialog" aria-label="What's Nxt. Cambiar de mundo"><svg class="lg" viewBox="0 0 200 200" aria-hidden="true"><path d="M52 52l72 48-72 48z" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/><rect x="132" y="52" width="18" height="96" rx="4" fill="currentColor"/></svg>What's Nxt<svg class="wchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="wlab" id="wlab" aria-hidden="true">Series y pelis</span></h1>
+  <h1><a href="#inicio"><svg class="lg" viewBox="0 0 200 200" aria-hidden="true"><path d="M52 52l72 48-72 48z" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/><rect x="132" y="52" width="18" height="96" rx="4" fill="currentColor"/></svg>What's Nxt</a></h1>
   <div class="hsearch"><button type="button" class="ib hback" id="hback" aria-label="Cerrar búsqueda"><svg><use href="#i-back"/></svg></button><form id="sform" class="searchbar hbar" role="search"><svg><use href="#i-search"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Series y películas" autocomplete="off"><button type="button" class="clr" id="qclr" aria-label="Borrar búsqueda" hidden><svg><use href="#i-x"/></svg></button></form></div>
   <div class="tools">
     <button type="button" class="anitg" id="tb-anime" aria-pressed="false" aria-label="Modo anime">Anime</button>
@@ -758,7 +644,6 @@ button:active{transform:scale(.96)}
   </div>
   <div class="strip" aria-hidden="true"></div>
 </header>
-<div id="wflash" aria-live="polite"></div>
 <nav id="tabs" aria-label="Secciones">
   <a href="#inicio"><span class="pill" data-l="Inicio"><svg><use href="#t-home"/></svg></span><span class="lb">Inicio</span></a>
   <a href="#calendario"><span class="pill" data-l="Calendario"><svg><use href="#t-cal"/></svg></span><span class="lb">Calendario</span></a>
@@ -815,64 +700,6 @@ button:active{transform:scale(.96)}
     <div class="cards" id="results"></div>
   </section>
 
-  <section class="view" id="v-l-inicio">
-    <div class="hello"><h2 id="lhi">¿Qué lees hoy?</h2><p class="muted" id="lsum"></p></div>
-    <div id="l-reading"></div>
-    <div id="l-next"></div>
-    <div id="l-auth"></div>
-  </section>
-  <section class="view" id="v-l-novedades">
-    <h2>Novedades</h2>
-    <p class="muted small">Libros recientes y próximos en español. Elige un género.</p>
-    <div class="lgen" id="lgen"></div>
-    <div class="cards" id="lnew"></div>
-    <div class="row" style="justify-content:center;margin-top:24px"><button id="lmore" hidden>Cargar más</button></div>
-  </section>
-  <section class="view" id="v-l-explorar">
-    <h2>Explorar</h2>
-    <form id="lsform" class="lsearch" role="search"><svg><use href="#i-search"/></svg><input id="lq" type="search" placeholder="Título, autor o ISBN" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
-    <p class="muted small" id="linfo">Busca por título, autor o ISBN.</p>
-    <details class="gbk" id="gbk"><summary>¿Te salen títulos en inglés? Usa tu propia clave de Google Books</summary>
-      <p class="small">Sin clave, Google Books se queda sin cupo casi todos los días y la app tira de Open Library, que tiene menos ediciones en castellano. Con tu clave gratuita los resultados son mucho mejores:</p>
-      <ol class="small"><li>Entra en console.cloud.google.com con tu cuenta de Google y crea un proyecto.</li><li>En «APIs y servicios» → «Biblioteca», busca «Books API» y pulsa «Habilitar».</li><li>En «Credenciales» → «Crear credenciales» → «Clave de API».</li><li>Pégala aquí. Se guarda solo en este dispositivo.</li></ol>
-      <form id="gbkf" class="row" style="flex-wrap:nowrap"><input id="gbkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Clave de Google Books"><button class="pri">Guardar</button></form></details>
-    <div class="cards" id="lres"></div>
-  </section>
-  <section class="view" id="v-l-biblioteca">
-    <h2>Mi estantería</h2>
-    <div class="seg" id="lseg" style="margin:10px 0 4px"></div>
-    <div class="cards" id="llib"></div>
-  </section>
-  <section class="view" id="v-j-inicio">
-    <div class="hello"><h2 id="jhi">Videojuegos</h2><p class="muted" id="jsum">Los juegos que sigues, a qué estás jugando y los próximos lanzamientos.</p></div>
-    <div class="box jsoon" id="jsetup"><svg width="60" height="60"><use href="#g-pad"/></svg><h3>Falta un paso</h3>
-      <p>Los datos de videojuegos vienen de RAWG, que pide una clave gratuita:</p>
-      <ol class="small"><li>Crea una cuenta en rawg.io.</li><li>Entra en rawg.io/apidocs y pulsa «Get API key».</li><li>Pégala aquí. Se guarda solo en este dispositivo.</li></ol>
-      <form id="jkeyf" class="row" style="flex-wrap:nowrap"><input id="jkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Clave de RAWG"><button class="pri">Guardar</button></form></div>
-    <div id="jhome" hidden><div id="j-playing"></div><div id="j-up"></div><div id="j-next"></div></div>
-    <p style="margin-top:28px"><button class="lnk small" id="jkeyedit" hidden>Cambiar la clave de RAWG</button></p>
-  </section>
-  <section class="view" id="v-j-lanz">
-    <h2>Lanzamientos</h2>
-    <p class="muted small">Lo que sale en los próximos meses. Elige tus plataformas.</p>
-    <div class="lgen" id="jplat"></div>
-    <div id="jlanz"></div>
-    <div class="row" style="justify-content:center;margin-top:24px"><button id="jlmore" hidden>Cargar más</button></div>
-  </section>
-  <section class="view" id="v-j-explorar">
-    <h2>Explorar</h2>
-    <form id="jsform" class="lsearch" role="search"><svg><use href="#i-search"/></svg><input id="jq" type="search" placeholder="Busca un juego" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
-    <div id="jfilt"><div class="lgen" id="jplat2"></div><div class="lgen" id="jgen"></div><div class="row" style="margin:6px 0"><select id="jsort" style="width:auto;min-height:40px;padding:6px 12px" aria-label="Ordenar"></select></div></div>
-    <p class="muted small" id="jinfo"></p>
-    <div class="cards" id="jres"></div>
-    <div class="row" style="justify-content:center;margin-top:24px"><button id="jemore" hidden>Cargar más</button></div>
-  </section>
-  <section class="view" id="v-j-coleccion">
-    <h2>Mi colección</h2>
-    <div class="seg" id="jseg" style="margin:10px 0 4px"></div>
-    <div class="cards" id="jlib"></div>
-  </section>
-
   <section class="view" id="v-siguiendo">
     <h2>Siguiendo</h2>
     <p class="muted small" id="finfo"></p>
@@ -914,7 +741,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.46.0';
+const VERSION='1.47.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1665,7 +1492,6 @@ $('#refresh').onclick=async()=>{const b=$('#refresh');if(b.disabled)return;b.dis
 /* tirar hacia abajo para actualizar (Inicio, Calendario, Catálogo, Siguiendo) */
 async function pullRefresh(){const v=curView();
   if(v==='inicio'||v==='calendario'||v==='siguiendo'){await loadCal(true);if(v==='siguiendo')renderFollows()}
-  else if(v==='l-novedades')await loadLNew(true);else if(v.startsWith('l-'))lRoute(v);else if(v==='j-lanz')await loadJLanz(true);else if(v==='j-explorar')await loadJExp(true);else if(v.startsWith('j-'))jRoute(v);
   else if(v==='catalogo'){if(S.key&&(S.myprovs||[]).length){cat.prov=S.myprovs.join('|');cat.page=1;$('#catalog').innerHTML='';await loadCat()}else await loadProvs()}}
 {const M=$('#main'),R=$('#ptr'),SP=R.querySelector('span'),TH=70;let y0=null,x0=0,d=0,on=false,busy=false;
  const set=(p,o,rot)=>{SP.style.setProperty('--p',p+'px');SP.style.setProperty('--o',o);SP.style.setProperty('--r',rot+'deg')};
@@ -2300,7 +2126,7 @@ function closeSheet(){
   sh.classList.add('closing');setTimeout(()=>{sh.hidden=true;sh.classList.remove('closing')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:200);
   cur=null;UV=null;refreshView();
 }
-function refreshView(){const v=curView();if(v.startsWith('l-')){lRefresh(v);return}if(v.startsWith('j-')){jRefresh(v);return}if((v==='calendario'||v==='inicio')&&RES.length)renderAll();if(v==='siguiendo')renderFollows();if(v==='buscar'||v==='catalogo')document.querySelectorAll('.card[data-open]').forEach(c=>{const f=ITEMS.get(c.dataset.open);const has=c.querySelector('.fl');if(f&&isF(f)&&!has)c.querySelector('.pic').insertAdjacentHTML('beforeend',`<span class="fl pop">${ico('i-fol',18)}</span>`);if(f&&!isF(f)&&has)has.remove()})}
+function refreshView(){const v=curView();if((v==='calendario'||v==='inicio')&&RES.length)renderAll();if(v==='siguiendo')renderFollows();if(v==='buscar'||v==='catalogo')document.querySelectorAll('.card[data-open]').forEach(c=>{const f=ITEMS.get(c.dataset.open);const has=c.querySelector('.fl');if(f&&isF(f)&&!has)c.querySelector('.pic').insertAdjacentHTML('beforeend',`<span class="fl pop">${ico('i-fol',18)}</span>`);if(f&&!isF(f)&&has)has.remove()})}
 $('#panel').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!cur)return;const f=cur.f;
   if(b.hasAttribute('data-syn')){cur.syn=!cur.syn;const sy=$('#panel .syn');sy.classList.toggle('open',cur.syn);b.textContent=cur.syn?'Ver menos':'Leer sinopsis completa';return}
@@ -2353,16 +2179,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
- {v:'1.46.0',items:['Libros: cuando Google Books no está disponible, Open Library muestra ahora el título y la portada de la edición en castellano y solo busca libros que tengan edición en español.','Opción de usar tu propia clave gratuita de Google Books (en Explorar) para tener los mejores resultados en castellano.']},
- {v:'1.45.1',items:['Videojuegos: vuelven las grandes producciones (GTA VI, Cyberpunk…). Solo se ocultan los juegos eróticos pequeños y con muy pocos jugadores.']},
- {v:'1.45.0',items:['Libros: el buscador y las listas de autores muestran primero las ediciones en castellano.','Sagas de libros: si un libro pertenece a una saga (Harry Potter, Tierra Media, Canción de hielo y fuego, Dune, Narnia, The Witcher, Reina Roja, Kingsbridge…), su ficha lo indica y puedes ver todos en orden de publicación o cronológico. También salen al buscar el nombre de la saga.']},
- {v:'1.44.0',items:['Videojuegos más rápido: lo que ya has visto se abre al instante y se actualiza por detrás, y al entrar en Videojuegos se precargan Lanzamientos y Explorar.']},
- {v:'1.43.1',items:['Videojuegos: se ocultan por completo los juegos eróticos o pornográficos.']},
- {v:'1.43.0',items:['Videojuegos: solo salen juegos conocidos (los poco populares se ocultan en Lanzamientos, Explorar y el buscador).','Cada ficha de juego tiene un apartado «Guías»: guía en español, vídeo guía, wiki y cuánto dura.']},
- {v:'1.42.0',items:['Videojuegos: en la ficha de un juego de tu colección eliges en qué plataforma lo juegas, y se ve en sus tarjetas («En PlayStation 5»).','Búsqueda de juegos más ágil: cancela la búsqueda anterior al seguir escribiendo y pide menos resultados.']},
- {v:'1.41.0',items:['Cambiar de mundo es más fácil: toca el logo de arriba (pone debajo en qué mundo estás) y elige Series y pelis, Libros o Videojuegos. Ya no se cambia deslizando, para que no salte al bajar las notificaciones.','Libros: si Google Books está saturado, la app busca sola en Open Library.']},
- {v:'1.40.0',items:['Videojuegos ya funciona (con tu clave de RAWG): Inicio con lo que juegas y la cuenta atrás de tus próximos lanzamientos, Lanzamientos por mes y plataforma, Explorar por género y puntuación, y tu Colección (Jugando, Pendientes, Completados).']},
- {v:'1.39.0',items:['Nuevo: What\'s Nxt ahora tiene tres mundos. Toca el logo de arriba para pasar de Series y pelis a Libros y Videojuegos.','Libros: tu estantería (Leyendo, Quiero leer, Leídos) con la página por la que vas, novedades por género, buscador por título, autor o ISBN y lo último de tus autores.','Videojuegos llega en la próxima versión: ya puedes guardar tu clave de RAWG.']},
+ {v:'1.47.0',items:['What\'s Nxt vuelve a centrarse solo en series y películas. Libros y Videojuegos pasan a ser una app aparte que haremos más adelante (lo que guardaste allí sigue en tu móvil, no se ha borrado).']},
  {v:'1.38.0',items:['Ruleta «¿Qué vemos hoy?»: nuevo botón «Ya la he visto». La marca como vista en tu cuenta y elige otra; lo que ya has visto no vuelve a salir.']},
  {v:'1.37.0',items:['Nuevo en Inicio: «¿No sabes qué ver?». Pulsa el botón y una ruleta te elige una serie o película bien valorada de tus plataformas. Puedes pedir solo series o solo películas, tirar otra vez o abrir su ficha.']},
  {v:'1.36.0',items:['Nuevos filtros en el catálogo: «Basado en» hechos reales o en libros (dentro de Filtrar y ordenar).']},
@@ -2480,7 +2297,7 @@ async function authToken(){if(!AU)return null;
   try{setSession(await authApi('token?grant_type=refresh_token',{refresh_token:AU.rt}));return AU.at}catch(e){return null}}
 async function logout(){const t=AU?.at;AU=null;saveAU();if(S.key===PROXY){S.key='';cat.key=null}delete S.syncAt;saveLocal();drawAcct();try{if(t)await authApi('logout',{},t)}catch(e){}toast('Sesión cerrada. Tus series siguen en este móvil.')}
 /* sincronización: series seguidas, vistos y preferencias (nunca la clave de TMDB) */
-const SYNCF=['follows','unf','seen','myprovs','shownprovs','dmode','region','books','games','gplat'];
+const SYNCF=['follows','unf','seen','myprovs','shownprovs','dmode','region'];
 const syncData=()=>Object.fromEntries(SYNCF.filter(k=>S[k]!==undefined).map(k=>[k,S[k]]));
 var lastSent='',syncT=null,syncing=false;
 function syncSoon(){if(!AU||!supaOn())return;const j=JSON.stringify(syncData());if(j===lastSent)return;clearTimeout(syncT);syncT=setTimeout(pushSync,1500)}
@@ -2500,9 +2317,6 @@ function mergeInto(d,remotePrefs){
   const m=new Map();for(const f of [...(d.follows||[]),...S.follows]){if(!f||!f.src)continue;const k=fkey(f),o=m.get(k);if(!o||(f.at||0)>=(o.at||0))m.set(k,f)}
   S.follows=[...m.values()].filter(f=>!((unf[fkey(f)]||0)>(f.at||0)));S.unf=unf;
   for(const k in d.seen||{})S.seen[k]={...(d.seen[k]||{}),...(S.seen[k]||{})};
-  S.books=S.books||{};for(const k in d.books||{}){const a=d.books[k],b=S.books[k];if(a&&(!b||(a.at||0)>(b.at||0)))S.books[k]=a}
-  S.games=S.games||{};for(const k in d.games||{}){const a=d.games[k],b=S.games[k];if(a&&(!b||(a.at||0)>(b.at||0)))S.games[k]=a}
-  if(d.gplat&&(remotePrefs||!S.gplat?.length))S.gplat=d.gplat;
   for(const k of ['myprovs','shownprovs','dmode','region'])if(d[k]!==undefined&&(remotePrefs||S[k]===undefined))S[k]=d[k]}
 async function pullSync(first){if(!AU||!supaOn())return;
   try{const rows=await rest('GET','?select=data,updated_at&user_id=eq.'+encodeURIComponent(AU.uid));const row=rows[0];
@@ -2547,15 +2361,12 @@ if(AU&&supaOn())pullSync(!S.syncAt);
 /* ---------- navegación ---------- */
 let lastNonSearch='#inicio';
 /* la lupa abre el buscador dentro de la barra roja; el foco en el mismo toque para que iOS saque el teclado */
-$('#tb-buscar').addEventListener('click',e=>{e.preventDefault();
-  if(S.world==='book'){if(location.hash!=='#l-explorar'){location.hash='#l-explorar';route()}$('#lq').focus();return}
-  if(S.world==='game'){if(location.hash!=='#j-explorar'){location.hash='#j-explorar';route()}$('#jq').focus();return}document.body.classList.add('sch');$('#q').focus();if(location.hash!=='#buscar')location.hash='#buscar'});
+$('#tb-buscar').addEventListener('click',e=>{e.preventDefault();document.body.classList.add('sch');$('#q').focus();if(location.hash!=='#buscar')location.hash='#buscar'});
 $('#hback').onclick=()=>{$('#q').blur();location.hash=lastNonSearch&&lastNonSearch!=='#buscar'?lastNonSearch:'#inicio'};
-const VIEWS=['inicio','calendario','catalogo','buscar','siguiendo','ajustes','l-inicio','l-novedades','l-explorar','l-biblioteca','j-inicio','j-lanz','j-explorar','j-coleccion'];
-const curView=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):({book:'l-inicio',game:'j-inicio'}[S.world]||'inicio');
+const VIEWS=['inicio','calendario','catalogo','buscar','siguiendo','ajustes'];
+const curView=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
 function route(){
   const v=curView();closeSheet();
-  {const w=worldOf(v);if(w&&w!==(S.world||'av')){S.world=w;saveLocal();applyWorld()}}
   VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));
   $('#tb-buscar').classList.toggle('on',v==='buscar');document.body.classList.toggle('sch',v==='buscar');if(v==='buscar')lastNonSearch=lastNonSearch||'#inicio';else lastNonSearch='#'+v;$('#tb-ajustes').classList.toggle('on',v==='ajustes');
@@ -2564,380 +2375,15 @@ function route(){
   if(v==='catalogo'&&cat.key!==S.key+S.region+(S.anime?'a':''))loadProvs();
   if(v==='catalogo'&&!S.key)loadProvs();
   if(v==='siguiendo')renderFollows();
-  if(v.startsWith('l-'))lRoute(v);if(v.startsWith('j-'))jRoute(v);
   if(v==='buscar'&&!$('#q').value&&document.activeElement!==$('#q'))setTimeout(()=>$('#q').focus(),50);
 }
 addEventListener('hashchange',route);
 /* la entrada escalonada de tarjetas solo una vez: al volver a una pestaña ya no se repite (antes unas aparecían antes que otras) */
 document.addEventListener('animationend',e=>{if(e.animationName==='rise')e.target.classList.add('in')});
-/* ================= MUNDOS: Series y pelis · Libros · Videojuegos =================
-   Se cambia deslizando la barra superior (decisión del usuario) o tocando los puntos. S.world solo vive en el dispositivo. */
-const WORLDS=[['av','Series y pelis','#inicio','#e8341c'],['book','Libros','#l-inicio','#2f6b4f'],['game','Videojuegos','#j-inicio','#6d28d9']];
-const TABS={
-  av:[['#inicio','t-home','Inicio'],['#calendario','t-cal','Calendario'],['#catalogo','t-cat','Catálogo'],['#siguiendo','t-fol','Siguiendo']],
-  book:[['#l-inicio','b-home','Inicio'],['#l-novedades','b-new','Novedades'],['#l-explorar','b-exp','Explorar'],['#l-biblioteca','b-lib','Estantería']],
-  game:[['#j-inicio','g-pad','Inicio'],['#j-lanz','g-cal','Lanzamientos'],['#j-explorar','b-exp','Explorar'],['#j-coleccion','g-col','Colección']]};
-const worldOf=v=>v.startsWith('l-')?'book':v.startsWith('j-')?'game':(v==='ajustes'||v==='buscar')?null:'av';
-const wHome=()=>(WORLDS.find(w=>w[0]===S.world)||WORLDS[0])[2];
-function drawTabs(){const T=TABS[S.world]||TABS.av,v=curView();
-  $('#tabs').style.gridTemplateColumns=`repeat(${T.length},minmax(0,1fr))`;
-  $('#tabs').innerHTML=T.map(([h,i,l])=>`<a href="${h}"${h==='#'+v?' class="on"':''}><span class="pill" data-l="${l}"><svg><use href="#${i}"/></svg></span><span class="lb">${l}</span></a>`).join('')}
-function applyWorld(){const r=document.documentElement,w=S.world||'av';
-  r.classList.toggle('w-book',w==='book');r.classList.toggle('w-game',w==='game');
-  $('#wlab').textContent=(WORLDS.find(x=>x[0]===w)||WORLDS[0])[1];drawTabs();applyAni()}
-function setWorld(w,dir){if(!WORLDS.some(x=>x[0]===w))return;const ch=w!==(S.world||'av');S.world=w;saveLocal();applyWorld();
-  if(ch){const W=WORLDS.find(x=>x[0]===w),fl=$('#wflash');fl.innerHTML=`<svg width="22" height="22"><use href="#${TABS[w][0][1]}"/></svg>${W[1]}`;
-    fl.classList.remove('go','l','r');void fl.offsetWidth;fl.classList.add('go',dir<0?'r':'l');
-    const h=document.querySelector('header');h.classList.remove('wsl','wsr');void h.offsetWidth;h.classList.add(dir<0?'wsr':'wsl')}
-  if(worldOf(curView())!==w)location.hash=wHome()}
-/* selector de mundos: se abre tocando el logo (antes era deslizar la barra; el usuario lo pidió más sencillo, porque al bajar notificaciones lo activaba sin querer) */
-const WDESC={av:'Estrenos, calendario y el catálogo de tus plataformas',book:'Lo que lees, tu lista y las novedades',game:'A qué juegas y la cuenta atrás de los lanzamientos'};
-function worldSheet(){cur=null;const P=$('#panel');P.className='panel wsheet';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
-  P.innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>¿Qué te apetece?</h2><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
-   <div class="pbody wlist">${WORLDS.map(([k,l])=>`<button class="wcard wc-${k}${(S.world||'av')===k?' on':''}" data-wpick="${k}"><span class="wic"><svg width="30" height="30"><use href="#${TABS[k][0][1]}"/></svg></span><span><b>${l}</b><span class="small">${WDESC[k]}</span></span>${(S.world||'av')===k?`<span class="wnow">${ico('i-check',18)}</span>`:''}</button>`).join('')}</div>`}
-$('#wbtn').addEventListener('click',e=>{e.preventDefault();worldSheet()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-wpick]');if(!b)return;const w=b.dataset.wpick,i=WORLDS.findIndex(x=>x[0]===w),c=WORLDS.findIndex(x=>x[0]===(S.world||'av'));
-  closeSheet();if(w===(S.world||'av')){location.hash=wHome();return}setWorld(w,i<c?-1:1);if(location.hash!==wHome())location.hash=wHome()});
-
-/* ================= LIBROS (Google Books, sin clave) =================
-   S.books = {id:{id,t,a,c,y,p,st:'want'|'reading'|'read'|'' (''=quitado, para sincronizar),pg,at,fin}} */
-S.books=S.books||{};
-const GB='https://www.googleapis.com/books/v1/volumes';
-const LST={want:'Quiero leerlo',reading:'Leyendo',read:'Leído'};
-const LGEN=[['','Lo más nuevo'],['fiction','Novela'],['fantasy','Fantasía'],['science fiction','Ciencia ficción'],['thriller','Thriller'],['mystery','Misterio'],['romance','Romántica'],['horror','Terror'],['historical fiction','Histórica'],['young adult','Juvenil'],['biography','Biografías'],['comics','Cómic'],['history','Historia'],['self-help','Desarrollo personal']];
-const BK=new Map();
-/* Google Books da las categorías en inglés («Fiction / Fantasy / Epic»): se traduce la parte más concreta conocida */
-const BCAT={fiction:'Ficción','juvenile fiction':'Infantil y juvenil','young adult fiction':'Juvenil',fantasy:'Fantasía','science fiction':'Ciencia ficción',thrillers:'Thriller',thriller:'Thriller',mystery:'Misterio','mystery & detective':'Novela negra',romance:'Romántica',horror:'Terror',historical:'Histórica','biography & autobiography':'Biografía',history:'Historia','self-help':'Desarrollo personal',philosophy:'Filosofía',poetry:'Poesía','comics & graphic novels':'Cómic',manga:'Manga',cooking:'Cocina','business & economics':'Economía y empresa',science:'Ciencia',psychology:'Psicología',religion:'Religión',travel:'Viajes',art:'Arte',music:'Música','literary criticism':'Crítica literaria','literary collections':'Antologías',drama:'Teatro','true crime':'Crímenes reales',humor:'Humor',education:'Educación','health & fitness':'Salud','political science':'Política','social science':'Ciencias sociales','sports & recreation':'Deportes',nature:'Naturaleza',epic:'Fantasía épica',literary:'Literaria',general:''};
-const bCat=c=>{if(!c)return '';const P=c.split('/').map(x=>x.trim().toLowerCase());for(let i=P.length-1;i>=0;i--){const t=BCAT[P[i]];if(t)return t}return c.split('/')[0].trim()};
-const gbCover=v=>{const u=v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail||'';return u?u.replace(/^http:/,'https:').replace('&edge=curl',''):''};
-const fromGB=it=>{const v=it.volumeInfo||{};return{id:it.id,t:v.title+(v.subtitle&&v.title.length<40?': '+v.subtitle:''),a:v.authors||[],c:gbCover(v),y:(v.publishedDate||'').slice(0,4),d:v.publishedDate||'',p:v.pageCount||0,cat:(v.categories||[])[0]||'',pub:v.publisher||'',desc:v.description||'',r:v.averageRating||0,rn:v.ratingsCount||0,lang:v.language||''}};
-const bReg=b=>{const o=BK.get(b.id);BK.set(b.id,o?{...o,...Object.fromEntries(Object.entries(b).filter(([,x])=>x!==''&&x!==0&&!(Array.isArray(x)&&!x.length)))}:b);return b.id};
-async function gbG(params,ttl=864e5){const u=new URL(GB);const p={maxResults:20,printType:'books',...params};for(const k in p)u.searchParams.set(k,p[k]);
-  const ck='gb:'+u.search,c=S.cache[ck];if(c&&Date.now()-c.t<ttl)return c.v;if(S.gbkey)u.searchParams.set('key',S.gbkey);
-  let r;try{r=await track(fetch(u))}catch(e){const er=new Error('Sin conexión con Google Books.');er.busy=true;throw er}
-  if(r.status===429||r.status>=500){const e=new Error('Google Books está saturado.');e.busy=true;throw e}
-  if(!r.ok)throw new Error('Google Books respondió '+r.status);
-  const d=await r.json(),v={n:d.totalItems||0,items:(d.items||[]).map(fromGB)};
-  for(const k in S.cache)if(k.startsWith('gb:')&&Date.now()-S.cache[k].t>ttl)delete S.cache[k];
-  S.cache[ck]={t:Date.now(),v:{n:v.n,items:v.items.map(b=>({...b,desc:b.desc.slice(0,600)}))}};saveLocal();return v}
-/* Open Library (sin clave): respaldo cuando Google Books se satura (le pasa a menudo sin clave). Tras un fallo, 10 min directo a Open Library. */
-const OLF='key,title,subtitle,author_name,first_publish_year,cover_i,number_of_pages_median,subject,ratings_average,ratings_count,publisher,language,editions,editions.key,editions.title,editions.subtitle,editions.language,editions.cover_i,editions.publisher,editions.number_of_pages';
-/* Open Library agrupa por «obra» (título original, a menudo en inglés). Con lang=es devuelve en editions la mejor edición en castellano: se usa su título y portada */
-const fromOL=d=>{const e=(d.editions?.docs||[])[0],es=!!e&&(e.language||[]).includes('spa'),T=es&&e.title?e.title:(d.title||''),ST=es?e.subtitle:d.subtitle;
-  return {id:'ol:'+String(d.key||'').split('/').pop(),t:T+(ST&&T.length<40?': '+ST:''),a:d.author_name||[],c:(es&&e.cover_i)?'https://covers.openlibrary.org/b/id/'+e.cover_i+'-M.jpg':d.cover_i?'https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg':'',y:d.first_publish_year?String(d.first_publish_year):'',d:d.first_publish_year?String(d.first_publish_year):'',p:(es&&e.number_of_pages)||d.number_of_pages_median||0,cat:(d.subject||[])[0]||'',pub:(es&&(e.publisher||[])[0])||(d.publisher||[])[0]||'',desc:'',r:d.ratings_average||0,rn:d.ratings_count||0,lang:es?'es':((d.language||[]).includes('spa')?'es?':'')}};
-async function olSearch(params,ttl){const u=new URL('https://openlibrary.org/search.json');let q=String(params.q||'');const P={fields:OLF,limit:params.maxResults||20,lang:'es'};
-  let m;if((m=q.match(/^inauthor:"(.+)"$/)))P.author=m[1];else if((m=q.match(/^subject:"?([^"]+)"?$/)))P.q='subject:"'+m[1]+'"';else if((m=q.match(/^isbn:(\d+)$/)))P.isbn=m[1];else P.q=q;
-  if(params.langRestrict==='es')P.q=(P.q?P.q+' ':'')+'language:spa';
-  if(params.orderBy==='newest')P.sort='new';if(params.startIndex)P.page=Math.floor(params.startIndex/(P.limit))+1;
-  for(const k in P)u.searchParams.set(k,P[k]);
-  const ck='ol2:'+u.search,c=S.cache[ck];if(c&&Date.now()-c.t<ttl)return c.v;
-  let r;try{r=await track(fetch(u))}catch(e){throw new Error('Sin conexión con Google Books ni con Open Library.')}
-  if(!r.ok)throw new Error('Google Books y Open Library no responden ahora mismo. Prueba en un rato.');
-  const d=await r.json(),v={n:d.numFound||0,items:(d.docs||[]).map(fromOL),src:'ol'};
-  for(const k in S.cache)if(k.startsWith('ol:?')||(k.startsWith('ol2:')&&Date.now()-S.cache[k].t>ttl))delete S.cache[k];
-  S.cache[ck]={t:Date.now(),v};saveLocal();return v}
-let gbDown=0;
-async function gb(params,ttl=864e5){
-  if(Date.now()-gbDown>10*6e4){try{return await gbG(params,ttl)}catch(e){if(!e.busy)throw e;gbDown=Date.now()}}
-  return olSearch(params,ttl)}
-const myB=st=>Object.values(S.books).filter(b=>b.st&&(!st||b.st===st)).sort((a,b)=>(b.at||0)-(a.at||0));
-function bcard(b,extra=''){bReg(b);const m=S.books[b.id]?.st;
-  return `<div class="card bk" data-bk="${esc(b.id)}"><div class="pic">${esc(b.t)}${b.c?`<img class="fade${LOADED.has(b.c)?' ld':''}" src="${esc(b.c)}" alt="" loading="lazy">`:''}${m?`<span class="fl bst-${m}" aria-label="${LST[m]}">${ico(m==='read'?'i-check':'b-lib',16)}</span>`:''}</div><b>${esc(b.t)}</b><span class="muted small">${esc([b.a.slice(0,2).join(', '),b.y].filter(Boolean).join(' · '))}${extra}</span></div>`}
-const cleanB=L=>{const s=new Set();return L.filter(b=>{const k=(b.t+'|'+(b.a[0]||'')).toLowerCase();if(s.has(k)||!b.t)return false;s.add(k);return true})};
-function setBook(b,st){const o=S.books[b.id]||{};
-  S.books[b.id]={id:b.id,t:b.t,a:b.a,c:b.c||o.c||'',y:b.y,p:b.p||o.p||0,st,pg:st==='read'?(b.p||o.pg||0):(o.pg||0),at:Date.now(),fin:st==='read'?(o.fin||ymd(new Date())):''};
-  save()}
-/* --- Inicio --- */
-async function drawLHome(){
-  const R=myB('reading'),W=myB('want'),D=myB('read'),y=String(new Date().getFullYear()),dy=D.filter(b=>(b.fin||'').startsWith(y)).length;
-  const h=new Date().getHours();$('#lhi').textContent=h<6?'¿Una página más?':h<14?'¿Qué lees hoy?':h<21?'Hora de leer':'Lectura de noche';
-  $('#lsum').textContent=Object.keys(myB()).length?`${dy} ${dy===1?'libro leído':'libros leídos'} en ${y} · ${W.length} en tu lista`:'Tu estantería de libros: lo que lees, lo que quieres leer y lo que ya has leído.';
-  $('#l-reading').innerHTML=R.length?`<h3 class="lh">Leyendo ahora</h3>`+R.map(b=>{const pc=b.p?Math.min(100,Math.round((b.pg||0)/b.p*100)):0;
-    return `<div class="lread" data-bk="${esc(b.id)}">${b.c?`<img src="${esc(b.c)}" alt="">`:'<span class="ph"></span>'}<div><b>${esc(b.t)}</b><span class="muted small">${esc(b.a.join(', '))}</span>
-      <div class="lbar"><i style="width:${pc}%"></i></div><span class="small">${b.p?`Página ${b.pg||0} de ${b.p} · ${pc}%`:'Sin número de páginas'}</span>
-      <div class="lpg"><button class="sm" data-lpg="-10" data-id="${esc(b.id)}">−10</button><button class="sm" data-lpg="10" data-id="${esc(b.id)}">+10</button><button class="sm pri" data-lfin="${esc(b.id)}">${ico('i-check',16)}Terminado</button></div></div></div>`}).join(''):
-    (Object.keys(myB()).length?'':`<div class="box lempty"><svg width="54" height="54"><use href="#b-lib"/></svg><h3>Tu estantería está vacía</h3><p>Busca un libro o mira las novedades y pulsa «Quiero leerlo» o «Leyendo».</p><div class="row"><a href="#l-explorar"><button class="pri">Buscar libros</button></a><a href="#l-novedades"><button>Ver novedades</button></a></div></div>`);
-  $('#l-next').innerHTML=W.length?`<h3 class="lh">Siguiente en tu lista</h3><div class="lrow">${W.slice(0,12).map(b=>bcard(b)).join('')}</div>`:'';
-  /* novedades de los autores que lees */
-  const au=[...new Set(myB().flatMap(b=>b.a.slice(0,1)))].slice(0,5);const el=$('#l-auth');
-  if(!au.length){el.innerHTML='';return}
-  if(!el.innerHTML)el.innerHTML=`<h3 class="lh">De tus autores</h3><div class="cards">${skel(4)}</div>`;
-  try{const lim=ymd(new Date(Date.now()-400*864e5)),mine=new Set(Object.keys(S.books));
-    const L=(await Promise.all(au.map(a=>gb({q:'inauthor:"'+a+'"',orderBy:'newest',maxResults:10,langRestrict:'es'}).catch(()=>({items:[]}))))).flatMap(x=>x.items)
-      .filter(b=>b.c&&b.d&&b.d>=lim&&!mine.has(b.id)).sort((a,b)=>b.d.localeCompare(a.d));
-    const C=cleanB(L).slice(0,8);
-    el.innerHTML=C.length?`<h3 class="lh">De tus autores</h3><p class="muted small" style="margin-top:-6px">Lo último de ${esc(au.slice(0,3).join(', '))}${au.length>3?' y más':''}.</p><div class="cards">${C.map(b=>bcard(b,b.d>today?` · <b class="lsoon">${b.d.length===10?'Sale el '+esc(fmt(b.d,{day:'numeric',month:'short'})):'Próximamente'}</b>`:'')).join('')}</div>`:'';
-  }catch(e){el.innerHTML=''}}
-/* --- Novedades --- */
-const LN={g:'',page:0,busy:false};
-function drawLGen(){$('#lgen').innerHTML=LGEN.map(([v,l])=>`<button class="${LN.g===v?'on':''}" data-lg="${esc(v)}">${esc(l)}</button>`).join('')}
-async function loadLNew(reset){if(LN.busy)return;LN.busy=true;if(reset){LN.page=0;$('#lnew').innerHTML=''}
-  $('#lnew').insertAdjacentHTML('beforeend',skel(LN.page?4:8).replaceAll('class="card"','class="card skc"'));
-  try{const q=LN.g?'subject:"'+LN.g+'"':'subject:fiction';
-    const d=await gb({q,orderBy:'newest',langRestrict:'es',startIndex:LN.page*20,maxResults:20},6*36e5);
-    $('#lnew').querySelectorAll('.skc').forEach(x=>x.remove());
-    const L=cleanB(d.items.filter(b=>b.c&&b.d&&b.d<=addDays(today,120)));
-    $('#lnew').insertAdjacentHTML('beforeend',L.map(b=>bcard(b,b.d>today?' · <b class="lsoon">Próximamente</b>':'')).join('')||(LN.page?'':'<p class="muted">No hay novedades con portada en este género. Prueba con otro.</p>'));
-    LN.page++;$('#lmore').hidden=d.items.length<20||LN.page>=8;
-  }catch(err){$('#lnew').querySelectorAll('.skc').forEach(x=>x.remove());$('#lnew').insertAdjacentHTML('beforeend','<p class="err">'+esc(err.message)+'</p>')}
-  LN.busy=false}
-$('#lgen').addEventListener('click',e=>{const b=e.target.closest('[data-lg]');if(!b)return;LN.g=b.dataset.lg;drawLGen();loadLNew(true)});
-$('#lmore').onclick=()=>loadLNew();
-/* --- Explorar --- */
-let lsT=0,lsSeq=0;
-async function lSearch(q){const my=++lsSeq;q=q.trim();if(!q){$('#lres').innerHTML='';$('#linfo').textContent='Busca por título, autor o ISBN.';return}
-  $('#linfo').textContent='Buscando…';$('#lres').innerHTML=skel(6);
-  const SG=sagaSearch(q);
-  try{const isbn=/^[\d-]{10,17}$/.test(q)?'isbn:'+q.replace(/-/g,''):q;
-    /* castellano primero (petición del usuario); si hay pocos, se completa con otros idiomas */
-    const d=await gb({q:isbn,maxResults:30,...(isbn===q?{langRestrict:'es'}:{})});if(my!==lsSeq)return;
-    let L=d.items;if(isbn===q&&L.length<8){try{const d2=await gb({q,maxResults:20});if(my!==lsSeq)return;L=L.concat(d2.items.filter(x=>!L.some(y=>y.id===x.id)))}catch(e){}}
-    const lw=x=>(x.lang==='es'?4:x.lang==='es?'?2:0)+(x.c?1:0);L=cleanB(L).sort((a,b)=>lw(b)-lw(a));
-    $('#linfo').textContent=L.length?L.length+' resultados':(SG.length?'':'Sin resultados. Prueba con otras palabras o con el nombre del autor.');
-    $('#lres').innerHTML=SG.map(sg=>`<button class="bssc" data-bsag="${sg.k}"><svg width="26" height="26"><use href="#b-lib"/></svg><span><span class="small">Saga · ${esc(sg.au)}</span><b>${esc(sg.n)}</b><span class="small">${sg.b.length} libros · orden de lectura</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('')+L.map(b=>bcard(b)).join('')}catch(err){if(my===lsSeq){$('#lres').innerHTML='';$('#linfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}}}
-$('#lq').addEventListener('input',e=>{clearTimeout(lsT);lsT=setTimeout(()=>lSearch(e.target.value),450)});
-$('#gbkf').addEventListener('submit',e=>{e.preventDefault();S.gbkey=$('#gbkey').value.trim();gbDown=0;for(const k in S.cache)if(k.startsWith('gb:')||k.startsWith('bs'))delete S.cache[k];for(const k in BSR)delete BSR[k];saveLocal();$('#gbk').open=false;toast(S.gbkey?'Clave de Google Books guardada':'Clave borrada');if($('#lq').value.trim())lSearch($('#lq').value)});
-$('#lsform').addEventListener('submit',e=>{e.preventDefault();clearTimeout(lsT);lSearch($('#lq').value);$('#lq').blur()});
-/* --- Estantería --- */
-let LIB='reading';
-function drawLib(){const n=k=>myB(k).length;
-  $('#lseg').innerHTML=Object.entries({reading:'Leyendo',want:'Quiero leer',read:'Leídos'}).map(([k,l])=>`<button class="${LIB===k?'on':''}" data-lib="${k}">${l} <span class="muted">${n(k)}</span></button>`).join('');
-  const L=myB(LIB);
-  $('#llib').innerHTML=L.length?L.map(b=>bcard(b,LIB==='read'&&b.fin?' · '+esc(fmt(b.fin,{month:'short',year:'numeric'})):LIB==='reading'&&b.p?' · '+Math.round((b.pg||0)/b.p*100)+'%':'')).join(''):
-    `<p class="muted" style="grid-column:1/-1">${LIB==='reading'?'No estás leyendo nada ahora mismo.':LIB==='want'?'Tu lista de pendientes está vacía.':'Aún no has marcado ningún libro como leído.'} <a href="#l-explorar">Buscar libros</a></p>`}
-$('#lseg').addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(!b)return;LIB=b.dataset.lib;drawLib()});
-/* ---------- Sagas y universos de libros (hechos a mano, como UNIV en series). Títulos de las ediciones en castellano.
-   b: [título, año de publicación]; c: orden cronológico (índices de b). El selector de orden sale SIEMPRE (decisión del usuario). ---------- */
-const BSAG=[
- {k:'hp',n:'Harry Potter',au:'J. K. Rowling',al:['harry potter','hogwarts'],b:[['Harry Potter y la piedra filosofal',1997],['Harry Potter y la cámara secreta',1998],['Harry Potter y el prisionero de Azkaban',1999],['Harry Potter y el cáliz de fuego',2000],['Harry Potter y la Orden del Fénix',2003],['Harry Potter y el misterio del príncipe',2005],['Harry Potter y las Reliquias de la Muerte',2007],['Harry Potter y el legado maldito',2016]]},
- {k:'me',n:'La Tierra Media',au:'J. R. R. Tolkien',al:['tierra media','señor de los anillos','el señor de los anillos','tolkien','hobbit'],b:[['El hobbit',1937],['La Comunidad del Anillo',1954],['Las dos torres',1954],['El retorno del rey',1955],['El Silmarillion',1977],['Cuentos inconclusos',1980],['Los hijos de Húrin',2007]],c:[4,6,5,0,1,2,3]},
- {k:'got',n:'Canción de hielo y fuego',au:'George R. R. Martin',al:['cancion de hielo y fuego','juego de tronos','poniente','game of thrones'],b:[['Juego de tronos',1996],['Choque de reyes',1998],['Tormenta de espadas',2000],['Festín de cuervos',2005],['Danza de dragones',2011],['El caballero de los Siete Reinos',2015],['Fuego y sangre',2018]],c:[6,5,0,1,2,3,4]},
- {k:'kk',n:'Crónica del asesino de reyes',au:'Patrick Rothfuss',al:['cronica del asesino de reyes','kvothe','el nombre del viento'],b:[['El nombre del viento',2007],['El temor de un hombre sabio',2011],['La música del silencio',2014]]},
- {k:'hg',n:'Los juegos del hambre',au:'Suzanne Collins',al:['los juegos del hambre','juegos del hambre','panem'],b:[['Los juegos del hambre',2008],['En llamas',2009],['Sinsajo',2010],['Balada de pájaros cantores y serpientes',2020],['Amanecer en la cosecha',2025]],c:[3,4,0,1,2]},
- {k:'dune',n:'Dune',au:'Frank Herbert',al:['dune','arrakis'],b:[['Dune',1965],['El mesías de Dune',1969],['Hijos de Dune',1976],['Dios emperador de Dune',1981],['Herejes de Dune',1984],['Casa capitular Dune',1985]]},
- {k:'narnia',n:'Las crónicas de Narnia',au:'C. S. Lewis',al:['narnia','las cronicas de narnia','cronicas de narnia'],b:[['El león, la bruja y el armario',1950],['El príncipe Caspian',1951],['La travesía del Viajero del Alba',1952],['La silla de plata',1953],['El caballo y el muchacho',1954],['El sobrino del mago',1955],['La última batalla',1956]],c:[5,0,4,1,2,3,6]},
- {k:'cla',n:'El cementerio de los libros olvidados',au:'Carlos Ruiz Zafón',al:['cementerio de los libros olvidados','la sombra del viento','zafon'],b:[['La sombra del viento',2001],['El juego del ángel',2008],['El prisionero del cielo',2011],['El laberinto de los espíritus',2016]],c:[1,0,2,3]},
- {k:'rr',n:'Universo Reina Roja',au:'Juan Gómez-Jurado',al:['reina roja','antonia scott','todo arde'],b:[['Reina Roja',2018],['Loba Negra',2019],['Rey Blanco',2020],['Todo arde',2022],['Todo vuelve',2023],['Todo muere',2024]]},
- {k:'mist',n:'Nacidos de la bruma (Mistborn)',au:'Brandon Sanderson',al:['nacidos de la bruma','mistborn','cosmere','scadrial'],b:[['El imperio final',2006],['El Pozo de la Ascensión',2007],['El Héroe de las Eras',2008],['Aleación de ley',2011],['Sombras de identidad',2015],['Brazales de duelo',2016],['El metal perdido',2022]]},
- {k:'stl',n:'El archivo de las tormentas',au:'Brandon Sanderson',al:['archivo de las tormentas','el archivo de las tormentas','stormlight','roshar','cosmere'],b:[['El camino de los reyes',2010],['Palabras radiantes',2014],['Juramentada',2017],['El ritmo de la guerra',2020],['Viento y verdad',2024]]},
- {k:'kb',n:'Saga Kingsbridge',au:'Ken Follett',al:['kingsbridge','los pilares de la tierra','pilares de la tierra'],b:[['Los pilares de la Tierra',1989],['Un mundo sin fin',2007],['Una columna de fuego',2017],['Las tinieblas y el alba',2020],['Las armas de la luz',2023]],c:[3,0,1,2,4]},
- {k:'witcher',n:'The Witcher (Geralt de Rivia)',au:'Andrzej Sapkowski',al:['the witcher','witcher','geralt','brujo','saga de geralt'],b:[['El último deseo',1993],['La espada del destino',1992],['La sangre de los elfos',1994],['Tiempo de odio',1995],['Bautismo de fuego',1996],['La torre de la golondrina',1997],['La dama del lago',1999],['Estación de tormentas',2013],['La encrucijada de los cuervos',2024]],c:[8,0,7,1,2,3,4,5,6]},
- {k:'baztan',n:'Trilogía del Baztán',au:'Dolores Redondo',al:['baztan','trilogia del baztan','amaia salazar'],b:[['El guardián invisible',2013],['Legado en los huesos',2013],['Ofrenda a la tormenta',2014],['La cara norte del corazón',2019]],c:[3,0,1,2]},
- {k:'mill',n:'Millennium',au:'Stieg Larsson',al:['millennium','lisbeth salander'],b:[['Los hombres que no amaban a las mujeres',2005],['La chica que soñaba con una cerilla y un bidón de gasolina',2006],['La reina en el palacio de las corrientes de aire',2007],['Lo que no te mata te hace más fuerte',2015],['El hombre que perseguía su sombra',2017],['La chica que vivió dos veces',2019]]},
- {k:'anne',n:'Crónicas vampíricas (Anne Rice)',au:'Anne Rice',al:['cronicas vampiricas','anne rice','lestat','entrevista con el vampiro'],b:[['Entrevista con el vampiro',1976],['Lestat el vampiro',1985],['La reina de los condenados',1988],['El ladrón de cuerpos',1992],['Memnoch el diablo',1995],['El vampiro Armand',1998]]},
- {k:'pj',n:'Percy Jackson y los dioses del Olimpo',au:'Rick Riordan',al:['percy jackson','campamento mestizo'],b:[['El ladrón del rayo',2005],['El mar de los monstruos',2006],['La maldición del titán',2007],['La batalla del laberinto',2008],['El último héroe del Olimpo',2009]]},
- {k:'brid',n:'Los Bridgerton',au:'Julia Quinn',al:['bridgerton','los bridgerton'],b:[['El duque y yo',2000],['El vizconde que me amó',2000],['Te doy mi corazón',2001],['Seduciendo a Mr. Bridgerton',2002],['A Sir Phillip, con amor',2003],['El corazón de una Bridgerton',2004],['Por un beso',2005],['Buscando esposa',2006]]}];
-const nrm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim();
-const lastName=a=>nrm(a).split(' ').pop();
-/* ¿a qué saga pertenece un libro? por título (empieza por el título de la saga) y, si hay autor, que coincida el apellido */
-function sagaOf(b){if(!b?.t)return null;const t=nrm(b.t),au=(b.a||[]).map(lastName);
-  for(const s of BSAG){const sl=lastName(s.au);if(au.length&&!au.includes(sl)&&!au.some(x=>nrm(s.au).includes(x)))continue;
-    const i=s.b.findIndex(([x])=>{const n=nrm(x);return t===n||t.startsWith(n+' ')||(n.length>14&&t.includes(n))});if(i>=0)return {s,i}}
-  return null}
-function sagaSearch(q){const n=nrm(q).replace(/^(el|la|los|las|saga|universo) /,'');if(n.length<3)return [];
-  return BSAG.filter(s=>[s.n,...s.al].some(a=>{const x=nrm(a);return x===n||x.startsWith(n)||n.startsWith(x)||(n.length>4&&x.includes(n))}))}
-const BSR={};/* libro de una saga → ficha (búsqueda en castellano, caché) */
-async function sagaResolve(s,i){const [t]=s.b[i],ck='bs2:'+s.k+':'+i;if(BSR[ck])return BSR[ck];const c=S.cache[ck];if(c&&Date.now()-c.t<30*864e5){bReg(c.v);return BSR[ck]=c.v}
-  const d=await gb({q:'intitle:"'+t+'" inauthor:"'+lastName(s.au)+'"',langRestrict:'es',maxResults:10});
-  let L=d.items.filter(x=>nrm(x.t).startsWith(nrm(t)));if(!L.length){const d2=await gb({q:t+' '+s.au,maxResults:10});L=d2.items.filter(x=>nrm(x.t).includes(nrm(t)))}
-  const v=L.sort((a,b)=>(b.c?2:0)+(b.lang==='es'?1:0)-(a.c?2:0)-(a.lang==='es'?1:0))[0];if(!v)return null;
-  S.cache[ck]={t:Date.now(),v:{...v,desc:''}};saveLocal();bReg(v);return BSR[ck]=v}
-let BSO='pub';
-function sagaSheet(k){const s=BSAG.find(x=>x.k===k);if(!s)return;BCUR=null;cur=null;const P=$('#panel');P.className='panel tall bsaga';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
-  const ord=BSO==='chr'&&s.c?s.c:s.b.map((_,i)=>i);
-  P.innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><p class="small muted" style="margin:0">Saga · ${esc(s.au)}</p><h2>${esc(s.n)}</h2><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
-   <div class="pbody"><div class="seg" style="margin:4px 0 6px"><button class="${BSO==='pub'?'on':''}" data-bso="pub">Orden de publicación</button><button class="${BSO==='chr'?'on':''}" data-bso="chr">Cronológico</button></div>
-   ${BSO==='chr'&&!s.c?'<p class="muted small">En esta saga el orden cronológico coincide con el de publicación.</p>':''}
-   <div class="bslist">${ord.map((i,n)=>{const [t,y]=s.b[i],r=BSR['bs2:'+s.k+':'+i],m=r&&S.books[r.id]?.st;
-     return `<div class="bsi" data-bsi="${s.k}:${i}"><span class="bsn">${n+1}</span><span class="bsc" id="bsc-${s.k}-${i}"${r?.c?` style="background-image:url('${esc(r.c)}')"`:''}></span><div><b>${esc(t)}</b><span class="muted small">${y}${m?' · <b class="lsoon">'+LST[m]+'</b>':''}</span></div><span class="chev" aria-hidden="true">›</span></div>`}).join('')}</div></div>`;
-  ord.forEach(i=>sagaResolve(s,i).then(r=>{const el=document.getElementById('bsc-'+s.k+'-'+i);if(r?.c&&el)el.style.backgroundImage=`url('${r.c}')`},()=>{}))}
-document.addEventListener('click',async e=>{const o=e.target.closest('[data-bso]');if(o&&$('#panel').classList.contains('bsaga')){BSO=o.dataset.bso;const k=$('#panel .bsi')?.dataset.bsi.split(':')[0];sagaSheet(k);return}
-  const sb=e.target.closest('[data-bsag]');if(sb){sagaSheet(sb.dataset.bsag);return}
-  const it=e.target.closest('[data-bsi]');if(it){const [k,i]=it.dataset.bsi.split(':'),s=BSAG.find(x=>x.k===k);it.classList.add('wait');
-    try{const r=await sagaResolve(s,+i);if(r)openBook(r.id);else toast('No encuentro ese libro ahora mismo')}catch(err){toast(err.message)}finally{it.classList.remove('wait')}}});
-/* --- Ficha de libro --- */
-let BCUR=null;
-const bOpen=id=>BCUR===id&&!$('#sheet').hidden&&$('#panel').classList.contains('bkp');
-async function openBook(id){const b0=BK.get(id)||S.books[id];if(!b0)return;BCUR=id;
-  cur=null;$('#panel').className='panel tall big bkp';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawBook();$('#panel').scrollTop=0;
-  if(!b0.full&&id.startsWith('ol:')){try{const r=await fetch('https://openlibrary.org/works/'+encodeURIComponent(id.slice(3))+'.json');if(r.ok){const w=await r.json();let ds=typeof w.description==='string'?w.description:(w.description?.value||'');ds=ds.replace(/\(\[source\]\[\d+\]\)|\[source\]\[\d+\]/g,'').replace(/-{5,}[\s\S]*$/,'').replace(/\[([^\]]+)\]\[\d+\]/g,'$1').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').trim();bReg({id,desc:ds,full:true});if(bOpen(id))drawBook(true)}}catch(e){}}
-  else if(!b0.full){try{const r=await fetch(GB+'/'+encodeURIComponent(id));if(r.ok){const d=fromGB(await r.json());d.desc=d.desc.replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").trim();d.full=true;bReg(d);if(S.books[id]&&d.p&&!S.books[id].p){S.books[id].p=d.p;saveLocal()}if(bOpen(id))drawBook(true)}}catch(e){}}
-  const a=(BK.get(id)||b0).a[0];if(a){try{const d=await gb({q:'inauthor:"'+a+'"',maxResults:20,langRestrict:'es'});if(!bOpen(id))return;const L=cleanB(d.items.filter(x=>x.id!==id&&x.c)).slice(0,10);const el=$('#bmore');if(el)el.innerHTML=L.length?`<h3 class="lh">Más de ${esc(a)}</h3><div class="lrow">${L.map(x=>bcard(x)).join('')}</div>`:''}catch(e){}}}
-function drawBook(keep){const id=BCUR,b={...(S.books[id]||{}),...(BK.get(id)||{})},m=S.books[id],P=$('#panel'),top=P.scrollTop,more=$('#bmore')?.innerHTML||'';
-  const stars=b.r?`<div class="bkrate"><span aria-hidden="true">${'★'.repeat(Math.round(b.r))}${'☆'.repeat(5-Math.round(b.r))}</span> <b>${b.r.toFixed(1).replace('.',',')}</b> <span class="muted small">· ${b.rn} ${b.rn===1?'voto':'votos'} en Google Books</span></div>`:'';
-  const facts=[['Autor',b.a.join(', ')],['Publicado',b.d?(b.d.length===10?fmt(b.d,{day:'numeric',month:'long',year:'numeric'}):b.y):''],['Páginas',b.p||''],['Editorial',b.pub],['Género',bCat(b.cat)]].filter(x=>x[1]);
-  P.innerHTML=`<div class="grab" aria-hidden="true"></div><button class="x" data-close aria-label="Cerrar" style="position:absolute;top:12px;right:14px;z-index:3">${ico('i-x')}</button>
-   <div class="bktop">${b.c?`<img class="ph" src="${esc(b.c.replace('zoom=1','zoom=2').replace('-M.jpg','-L.jpg'))}" alt="" onerror="this.src='${esc(b.c)}'">`:'<div class="ph"></div>'}
-   <div><h2>${esc(b.t)}</h2>${stars}<dl class="bigfacts">${facts.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div>
-   <div class="pbody"><div class="bst">${Object.entries(LST).map(([k,l])=>`<button class="${m?.st===k?'on':''}" data-bst="${k}">${m?.st===k?ico('i-check',16):''}${l}</button>`).join('')}</div>
-   ${(()=>{const sg=sagaOf(b);return sg?`<button class="bsbub" data-bsag="${sg.s.k}"><svg width="18" height="18"><use href="#b-lib"/></svg><span>Saga · <b>${esc(sg.s.n)}</b></span><span class="small">Libro ${sg.i+1} de ${sg.s.b.length}</span></button>`:''})()}
-   ${m?.st==='reading'?`<div class="bpg"><span>Voy por la página</span><input type="number" inputmode="numeric" min="0" max="${b.p||99999}" value="${m.pg||0}" id="bpg"><span class="muted">${b.p?'de '+b.p:''}</span></div>`:''}
-   ${m?.st?`<button class="lnk small" data-bst="">Quitar de mi estantería</button>`:''}
-   ${b.desc?`<h3 class="lh">Sinopsis</h3><div class="bdesc"><p>${esc(b.desc).replace(/\n{2,}/g,'</p><p>').replace(/\n/g,'<br>')}</p></div>`:''}
-   <div id="bmore">${more}</div></div>`;
-  if(keep)P.scrollTop=top}
-document.addEventListener('click',e=>{const c=e.target.closest('[data-bk]');
-  if(c&&!e.target.closest('button')){openBook(c.dataset.bk);return}
-  const pg=e.target.closest('[data-lpg]');if(pg){const b=S.books[pg.dataset.id];if(!b)return;b.pg=Math.max(0,Math.min(b.p||99999,(b.pg||0)+ +pg.dataset.lpg));b.at=Date.now();save();drawLHome();return}
-  const fi=e.target.closest('[data-lfin]');if(fi){const b=S.books[fi.dataset.lfin];if(!b)return;setBook(b,'read');drawLHome();toast('¡Terminado! «'+b.t+'» pasa a Leídos');return}
-  const s=e.target.closest('.bkp [data-bst]');if(s&&bOpen(BCUR)){const b={...(S.books[BCUR]||{}),...(BK.get(BCUR)||{})};const st=s.dataset.bst;
-    if(!st){if(S.books[BCUR])S.books[BCUR].st='',S.books[BCUR].at=Date.now();save();toast('Quitado de tu estantería')}
-    else{setBook(b,st);toast(st==='read'?'Marcado como leído':st==='reading'?'Añadido a «Leyendo»':'Añadido a tu lista')}
-    drawBook(true);return}});
-document.addEventListener('change',e=>{if(e.target.id!=='bpg'||!BCUR||!S.books[BCUR])return;const b=S.books[BCUR];b.pg=Math.max(0,Math.min(b.p||99999,+e.target.value||0));b.at=Date.now();
-  if(b.p&&b.pg>=b.p){setBook(b,'read');toast('¡Terminado! Pasa a Leídos');drawBook(true)}else save()});
-function lRefresh(v){if(v==='l-inicio')drawLHome();if(v==='l-biblioteca')drawLib();
-  if(v==='l-novedades'||v==='l-explorar')document.querySelectorAll('#v-'+v+' .card[data-bk]').forEach(c=>{const m=S.books[c.dataset.bk]?.st,fl=c.querySelector('.fl');if(fl)fl.remove();if(m)c.querySelector('.pic').insertAdjacentHTML('beforeend',`<span class="fl bst-${m}">${ico(m==='read'?'i-check':'b-lib',16)}</span>`)})}
-function lRoute(v){if(v==='l-inicio')drawLHome();if(v==='l-novedades'){drawLGen();if(!$('#lnew').children.length)loadLNew(true)}
-  if(v==='l-explorar')$('#gbkey').value=S.gbkey||'';if(v==='l-explorar'&&!$('#lq').value)$('#linfo').textContent='Busca por título, autor o ISBN.';if(v==='l-biblioteca')drawLib()}
-/* ================= VIDEOJUEGOS (RAWG con la clave del usuario, que solo vive en este dispositivo) =================
-   S.games = {id:{id,t,c,y,d,pl,st:'want'|'playing'|'done'|'' (''=quitado),at,fin}} (se sincroniza; la clave S.rawg no) */
-S.games=S.games||{};S.gplat=S.gplat||[];
-const RW='https://api.rawg.io/api';
-const GST={want:'Pendiente',playing:'Jugando',done:'Completado'};
-const GPLAT=[['2','PlayStation'],['7','Nintendo'],['3','Xbox'],['1','PC'],['4','Móvil']];
-const GGEN=[['','Todos'],['action','Acción'],['adventure','Aventura'],['role-playing-games-rpg','Rol (RPG)'],['shooter','Disparos'],['platformer','Plataformas'],['puzzle','Puzles'],['racing','Carreras'],['sports','Deportes'],['strategy','Estrategia'],['simulation','Simulación'],['fighting','Lucha'],['indie','Indie'],['family','Familiar']];
-const GSORT=[['-added','Más populares'],['-rating','Mejor valorados'],['-released','Más recientes'],['-metacritic','Metacritic']];
-const GM=new Map();
-const GGT={Action:'Acción',Adventure:'Aventura',RPG:'Rol',Shooter:'Disparos',Puzzle:'Puzles',Racing:'Carreras',Sports:'Deportes',Strategy:'Estrategia',Simulation:'Simulación',Fighting:'Lucha',Indie:'Indie',Family:'Familiar',Platformer:'Plataformas',Arcade:'Arcade',Casual:'Casual','Massively Multiplayer':'Multijugador masivo','Board Games':'Juegos de mesa',Card:'Cartas',Educational:'Educativo'};
-/* fuera cualquier juego erótico o pornográfico (petición del usuario): clasificación «Adults Only» de ESRB, etiquetas de RAWG y título */
-const NSFWT=new Set(['nsfw','sexual-content','nudity','hentai','erotic','erotica','porn','pornographic','adult','adults-only','eroge','sex','sexy','lewd','fanservice','ecchi','strip','stripping','dating-sim-adult','mature-sexual-content','18','18-plus']);
-const NSFWR=/\b(hentai|porn|porno|xxx|sex|sexy|erotic|eroge|nsfw|lewd|strip ?poker|nude|nudity|waifu|ecchi|futanari|milf|harem)\b/i;
-/* decisión del usuario: NO tocar las grandes producciones (GTA VI, Cyberpunk… llevan etiquetas de desnudos): las etiquetas solo cuentan en juegos pequeños (sin Metacritic y con menos de 3000 jugadores en RAWG) */
-const nsfw=g=>NSFWR.test(g.name||'')||((g.esrb_rating?.slug==='adults-only'||(g.tags||[]).some(t=>NSFWT.has(t.slug)))&&!g.metacritic&&(g.added||0)<3000);
-const fromRW=g=>({x:nsfw(g),ad:g.added||0,id:String(g.id),t:g.name||'',c:g.background_image||'',d:g.released||'',y:(g.released||'').slice(0,4),tba:!!g.tba,pl:(g.parent_platforms||[]).map(p=>p.platform.name),gen:(g.genres||[]).map(x=>GGT[x.name]||x.name),r:g.rating||0,mc:g.metacritic||0,pt:g.playtime||0});
-const gReg=g=>{const o=GM.get(g.id);GM.set(g.id,o?{...o,...Object.fromEntries(Object.entries(g).filter(([,x])=>x!==''&&x!==0&&!(Array.isArray(x)&&!x.length)))}:g);return g.id};
-/* RAWG es lento: lo ya visto se muestra al instante desde la caché (hasta 7 días) y se actualiza por detrás para la próxima vez */
-const RWMAX=7*864e5,RWQ=new Map();
-async function rwNet(u,ck,signal){
-  let r;try{r=await track(fetch(u,signal?{signal}:undefined))}catch(e){if(e.name==='AbortError')throw e;throw new Error('Sin conexión con RAWG.')}
-  if(r.status===401||r.status===403)throw new Error('RAWG no acepta la clave. Revísala en Videojuegos → Inicio.');
-  if(!r.ok)throw new Error('RAWG respondió '+r.status);
-  const d=await r.json();
-  for(const k in S.cache)if(k.startsWith('rw:')||k.startsWith('rw2:')||k.startsWith('rw3:')||(k.startsWith('rw4:')&&Date.now()-S.cache[k].t>RWMAX))delete S.cache[k];
-  const v=d.results?{n:d.count||0,next:!!d.next,items:d.results.map(fromRW)}:{...d,description_raw:(d.description_raw||'').slice(0,4000),description:undefined,tags:(d.tags||[]).map(t=>({slug:t.slug})),ratings:undefined,reactions:undefined};
-  S.cache[ck]={t:Date.now(),v};saveLocal();return v}
-async function rw(path,params={},ttl=6*36e5,signal){if(!S.rawg)throw new Error('Falta tu clave de RAWG.');
-  const u=new URL(RW+path);const p={page_size:20,...params};for(const k in p)if(p[k]!==''&&p[k]!==undefined)u.searchParams.set(k,p[k]);
-  const ck='rw4:'+path+'?'+u.searchParams.toString(),c=S.cache[ck];u.searchParams.set('key',S.rawg);
-  if(c&&Date.now()-c.t<ttl)return c.v;
-  if(c&&Date.now()-c.t<RWMAX){if(!RWQ.has(ck)){RWQ.set(ck,1);rwNet(u,ck).catch(()=>{}).finally(()=>RWQ.delete(ck))}return c.v}
-  return rwNet(u,ck,signal)}
-/* al entrar en Videojuegos se precargan Lanzamientos y Explorar para que abran al momento */
-let rwWarm=0;function rwPrefetch(){if(!S.rawg||Date.now()-rwWarm<30*6e4)return;rwWarm=Date.now();
-  setTimeout(()=>{const base={dates:addDays(today,-14)+','+addDays(today,365),ordering:'-added',parent_platforms:platQ(),page_size:40};
-    [1,2,3].forEach(pg=>rw('/games',{...base,page:pg}).catch(()=>{}));rw('/games',{ordering:'-added',genres:'',parent_platforms:platQ(),page:1}).catch(()=>{})},800)}
-/* solo juegos conocidos (petición del usuario: que todos tengan guía): «added» = jugadores de RAWG que lo tienen en su lista */
-const known=g=>!g.x&&(g.ad||0)>=(g.d&&g.d>today?40:300);
-const myG=st=>Object.values(S.games).filter(g=>g.st&&(!st||g.st===st)).sort((a,b)=>(b.at||0)-(a.at||0));
-const platQ=()=>S.gplat.length?S.gplat.join(','):'';
-const gDate=g=>g.d?(g.d.length===10?fmt(g.d,{day:'numeric',month:'short',year:'numeric'}):g.y):(g.tba?'Sin fecha':'');
-function gcard(g,extra=''){gReg(g);const m=S.games[g.id]?.st;
-  return `<div class="card gm" data-gm="${esc(g.id)}"><div class="pic">${esc(g.t)}${g.c?`<img class="fade${LOADED.has(g.c)?' ld':''}" src="${esc(g.c.replace('/media/games/','/media/crop/600/400/games/'))}" alt="" loading="lazy">`:''}${g.mc?`<span class="mc${g.mc>=75?' hi':g.mc<50?' lo':''}">${g.mc}</span>`:''}${m?`<span class="fl gst-${m}" aria-label="${GST[m]}">${ico(m==='done'?'i-check':'g-pad',16)}</span>`:''}</div><b>${esc(g.t)}</b><span class="muted small">${esc([gDate(g),S.games[g.id]?.plat?'En '+S.games[g.id].plat:(g.pl||[]).slice(0,3).join(', ')].filter(Boolean).join(' · '))}${extra}</span></div>`}
-function setGame(g,st){const o=S.games[g.id]||{};S.games[g.id]={id:g.id,t:g.t,c:g.c||o.c||'',d:g.d||o.d||'',y:g.y||o.y||'',pl:g.pl||o.pl||[],plat:o.plat||'',st,at:Date.now(),fin:st==='done'?(o.fin||ymd(new Date())):''};save()}
-const gNeedKey=el=>{if(S.rawg)return false;el.innerHTML='<p class="muted">Primero guarda tu clave de RAWG en <a href="#j-inicio">Inicio</a>.</p>';return true};
-function drawPlat(id){const el=$(id);if(el)el.innerHTML=GPLAT.map(([v,l])=>`<button class="${S.gplat.includes(v)?'on':''}" data-gp="${v}">${l}</button>`).join('')}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)return;const v=b.dataset.gp;S.gplat=S.gplat.includes(v)?S.gplat.filter(x=>x!==v):S.gplat.concat(v);save();
-  drawPlat('#jplat');drawPlat('#jplat2');const v2=curView();if(v2==='j-lanz')loadJLanz(true);if(v2==='j-explorar')loadJExp(true)});
-/* --- Inicio --- */
-async function drawJHome(){const k=S.rawg||'';$('#jkey').value=k;$('#jsetup').hidden=!!k;$('#jhome').hidden=!k;$('#jkeyedit').hidden=!k;if(!k)return;
-  rwPrefetch();
-  const P=myG('playing'),W=myG('want'),D=myG('done'),y=String(new Date().getFullYear()),dy=D.filter(g=>(g.fin||'').startsWith(y)).length;
-  const h=new Date().getHours();$('#jhi').textContent=h<6?'¿Una partida más?':h<14?'¿A qué jugamos?':h<21?'Hora de jugar':'Partida nocturna';
-  $('#jsum').textContent=Object.keys(myG()).length?`${dy} ${dy===1?'juego completado':'juegos completados'} en ${y} · ${W.length} ${W.length===1?'pendiente':'pendientes'}`:'Tus juegos: a qué juegas, lo que tienes pendiente y lo que ya has completado.';
-  const up=W.filter(g=>g.d&&g.d>today).sort((a,b)=>a.d.localeCompare(b.d));
-  $('#j-playing').innerHTML=P.length?`<h3 class="lh">Jugando ahora</h3><div class="cards">${P.map(g=>gcard(g)).join('')}</div>`:
-    (Object.keys(myG()).length?'':`<div class="box lempty"><svg width="54" height="54"><use href="#g-pad"/></svg><h3>Aún no tienes juegos</h3><p>Busca un juego o mira los lanzamientos y pulsa «Jugando» o «Pendiente».</p><div class="row"><a href="#j-explorar"><button class="pri">Explorar juegos</button></a><a href="#j-lanz"><button>Lanzamientos</button></a></div></div>`);
-  $('#j-up').innerHTML=up.length?`<h3 class="lh">Tus próximos lanzamientos</h3>${up.map(g=>{const n=Math.round((parse(g.d)-parse(today))/864e5);return `<div class="jup" data-gm="${esc(g.id)}">${g.c?`<img src="${esc(g.c.replace('/media/games/','/media/crop/600/400/games/'))}" alt="">`:'<span></span>'}<div><b>${esc(g.t)}</b><span class="muted small">${esc(gDate(g))}</span></div><span class="jdays"><b>${n}</b>${n===1?'día':'días'}</span></div>`}).join('')}`:'';
-  const W2=W.filter(g=>!up.includes(g));
-  $('#j-next').innerHTML=W2.length?`<h3 class="lh">Pendientes</h3><div class="lrow jrow">${W2.slice(0,12).map(g=>gcard(g)).join('')}</div>`:''}
-$('#jkeyedit').onclick=()=>{$('#jsetup').hidden=false;$('#jkey').focus()};
-/* --- Lanzamientos --- */
-const JL={page:1,busy:false};
-async function loadJLanz(reset){if(gNeedKey($('#jlanz'))||JL.busy)return;JL.busy=true;if(reset){JL.page=1;$('#jlanz').innerHTML='';JL.last=''}
-  $('#jlanz').insertAdjacentHTML('beforeend','<div class="cards skc2">'+skel(4)+'</div>');
-  try{const base={dates:addDays(today,-14)+','+addDays(today,365),ordering:'-added',parent_platforms:platQ(),page_size:40};
-    const R=await Promise.all([1,2,3].map(pg=>rw('/games',{...base,page:pg}).catch(()=>({items:[]}))));
-    const seenG=new Set(),d={items:R.flatMap(x=>x.items).filter(g=>known(g)&&!seenG.has(g.id)&&seenG.add(g.id)).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9')),next:false};
-    if(!R.some(x=>x.items.length))throw new Error('RAWG no responde ahora mismo.');
-    $('#jlanz .skc2')?.remove();
-    const L=d.items.filter(g=>g.d&&g.c);let h='',open=false;
-    for(const g of L){const mk=g.d.slice(0,7);if(mk!==JL.last||!open){if(open)h+='</div>';if(mk!==JL.last)h+=`<h3 class="lh jmon">${esc(fmt(mk+'-01',{month:'long',year:'numeric'}))}</h3>`;JL.last=mk;h+='<div class="cards">';open=true}
-      h+=gcard(g,g.d<=today?' · <b class="lsoon">Ya disponible</b>':'')}
-    if(open)h+='</div>';
-    $('#jlanz').insertAdjacentHTML('beforeend',h||(JL.page===1?'<p class="muted">No hay lanzamientos con esas plataformas.</p>':''));
-    JL.page++;$('#jlmore').hidden=!d.next||JL.page>10}
-  catch(err){$('#jlanz .skc2')?.remove();$('#jlanz').insertAdjacentHTML('beforeend','<p class="err">'+esc(err.message)+'</p>')}
-  JL.busy=false}
-$('#jlmore').onclick=()=>loadJLanz();
-/* --- Explorar --- */
-const JE={g:'',sort:'-added',page:1,busy:false,q:''};
-function drawJGen(){$('#jgen').innerHTML=GGEN.map(([v,l])=>`<button class="${JE.g===v?'on':''}" data-jg="${esc(v)}">${esc(l)}</button>`).join('');
-  $('#jsort').innerHTML=GSORT.map(([v,l])=>`<option value="${v}"${JE.sort===v?' selected':''}>${l}</option>`).join('')}
-/* RAWG tarda en responder a las búsquedas (a veces 2-4 s): se cancela la anterior al seguir escribiendo, se piden menos resultados y sin DLC/ediciones */
-async function loadJExp(reset){if(gNeedKey($('#jres')))return;if(JE.busy&&!reset)return;JE.ac?.abort();const ac=JE.ac=new AbortController();JE.busy=true;if(reset){JE.page=1;$('#jres').innerHTML=''}
-  if(JE.q.trim())$('#jinfo').textContent='Buscando en RAWG…';
-  $('#jres').insertAdjacentHTML('beforeend',skel(reset?6:4).replaceAll('class="card"','class="card skc"'));
-  try{const q=JE.q.trim();const P=q?{search:q,search_precise:true,exclude_additions:true,page_size:12}:{ordering:JE.sort,genres:JE.g,parent_platforms:platQ(),...(JE.sort==='-rating'||JE.sort==='-metacritic'?{metacritic:'60,100'}:{}),...(JE.sort==='-released'?{dates:addDays(today,-365)+','+today}:{})};
-    const d=await rw('/games',{...P,page:JE.page},6*36e5,ac.signal);if(ac!==JE.ac)return;
-    $('#jres').querySelectorAll('.skc').forEach(x=>x.remove());
-    $('#jinfo').textContent=q?(d.n?d.n.toLocaleString('es-ES')+' resultados':'Sin resultados. Prueba con otras palabras.'):'';
-    const K=d.items.filter(known);$('#jres').insertAdjacentHTML('beforeend',K.map(g=>gcard(g)).join(''));
-    if(q&&!K.length&&JE.page===1)$('#jinfo').textContent=d.items.length?'Solo mostramos juegos conocidos y no hay ninguno con ese nombre. Prueba con el título completo.':'Sin resultados. Prueba con otras palabras.';else if(q)$('#jinfo').textContent=K.length+' juegos conocidos';JE.page++;$('#jemore').hidden=!d.next||JE.page>10}
-  catch(err){if(err.name==='AbortError'||ac!==JE.ac)return;$('#jres').querySelectorAll('.skc').forEach(x=>x.remove());$('#jinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
-  finally{if(ac===JE.ac)JE.busy=false}}
-$('#jgen').addEventListener('click',e=>{const b=e.target.closest('[data-jg]');if(!b)return;JE.g=b.dataset.jg;JE.q='';$('#jq').value='';drawJGen();loadJExp(true)});
-$('#jsort').onchange=e=>{JE.sort=e.target.value;loadJExp(true)};
-$('#jemore').onclick=()=>loadJExp();
-let jsT=0;$('#jq').addEventListener('input',e=>{clearTimeout(jsT);if(e.target.value.trim().length<3&&e.target.value.trim())return;jsT=setTimeout(()=>{JE.q=e.target.value;$('#jfilt').hidden=!!JE.q.trim();loadJExp(true)},450)});
-$('#jsform').addEventListener('submit',e=>{e.preventDefault();clearTimeout(jsT);JE.q=$('#jq').value;$('#jfilt').hidden=!!JE.q.trim();loadJExp(true);$('#jq').blur()});
-/* --- Colección --- */
-let JLIB='playing';
-function drawJLib(){const n=k=>myG(k).length;
-  $('#jseg').innerHTML=Object.entries({playing:'Jugando',want:'Pendientes',done:'Completados'}).map(([k,l])=>`<button class="${JLIB===k?'on':''}" data-jlib="${k}">${l} <span class="muted">${n(k)}</span></button>`).join('');
-  const L=myG(JLIB);
-  $('#jlib').innerHTML=L.length?L.map(g=>gcard(g,JLIB==='done'&&g.fin?' · '+esc(fmt(g.fin,{month:'short',year:'numeric'})):'')).join(''):
-    `<p class="muted" style="grid-column:1/-1">${JLIB==='playing'?'No estás jugando a nada ahora mismo.':JLIB==='want'?'No tienes juegos pendientes.':'Aún no has completado ningún juego.'} <a href="#j-explorar">Explorar juegos</a></p>`}
-$('#jseg').addEventListener('click',e=>{const b=e.target.closest('[data-jlib]');if(!b)return;JLIB=b.dataset.jlib;drawJLib()});
-/* --- Ficha de juego --- */
-let GCUR=null;const gOpen=id=>GCUR===id&&!$('#sheet').hidden&&$('#panel').classList.contains('gmp');
-async function openGame(id){const g0=GM.get(id)||S.games[id];if(!g0)return;GCUR=id;
-  cur=null;$('#panel').className='panel tall gmp';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawGame();$('#panel').scrollTop=0;
-  if(!g0.full&&S.rawg){try{const [d,ss]=await Promise.all([rw('/games/'+id,{},864e5),rw('/games/'+id+'/screenshots',{page_size:8},864e5).catch(()=>({items:[]}))]);
-    if(nsfw(d)){closeSheet();toast('Ese juego no está disponible en What\'s Nxt');return}
-    const g={...fromRW(d),desc:d.description_raw||'',dev:(d.developers||[]).map(x=>x.name),pub:(d.publishers||[]).map(x=>x.name),web:d.website||'',pla:(d.platforms||[]).map(p=>p.platform.name),full:true,shots:(ss.results||[]).map(x=>x.image).slice(0,8)};
-    gReg(g);if(gOpen(id))drawGame(true)}catch(e){}}}
-function drawGame(keep){const id=GCUR,g={...(S.games[id]||{}),...(GM.get(id)||{})},m=S.games[id],P=$('#panel'),top=P.scrollTop;
-  const facts=[['Lanzamiento',g.d?(g.d.length===10?fmt(g.d,{day:'numeric',month:'long',year:'numeric'}):g.y):(g.tba?'Sin fecha':'')],['Plataformas',(g.pla||g.pl||[]).join(', ')],['Género',(g.gen||[]).join(', ')],['Estudio',(g.dev||[]).join(', ')],['Editora',(g.pub||[]).filter(x=>!(g.dev||[]).includes(x)).join(', ')],['Duración media',g.pt?g.pt+' h':'']].filter(x=>x[1]);
-  const days=g.d&&g.d>today?Math.round((parse(g.d)-parse(today))/864e5):0;
-  P.innerHTML=`<div class="gmhero"${g.c?` style="background-image:url('${esc(g.c)}')"`:''}><div class="grab" aria-hidden="true"></div><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button>
-    <div class="gmt"><h2>${esc(g.t)}</h2><div class="gmscore">${g.mc?`<span class="mc${g.mc>=75?' hi':g.mc<50?' lo':''}">${g.mc}</span><span class="small">Metacritic</span>`:''}${g.r?`<span class="gmr">★ ${g.r.toFixed(1).replace('.',',')}<span class="small"> /5 jugadores</span></span>`:''}${days?`<span class="gmr">Sale en ${days} ${days===1?'día':'días'}</span>`:''}</div></div></div>
-   <div class="pbody"><div class="bst">${Object.entries(GST).map(([k,l])=>`<button class="${m?.st===k?'on':''}" data-gst="${k}">${m?.st===k?ico('i-check',16):''}${l}</button>`).join('')}</div>
-   ${m?.st&&(g.pla||g.pl||[]).length?`<div class="gplay"><span class="small muted">${m.st==='done'?'Lo jugaste en':m.st==='want'?'Lo jugarás en':'Lo estás jugando en'}</span><div class="lgen">${(g.pla||g.pl).map(x=>`<button class="${m.plat===x?'on':''}" data-gplay="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`:''}
-   ${m?.st?`<button class="lnk small" data-gst="">Quitar de mi colección</button>`:''}
-   <dl class="bigfacts gmfacts">${facts.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-   <h3 class="lh">Guías</h3><div class="gguide">${[['Guía en español','https://www.google.com/search?hl=es&q='+encodeURIComponent('guía completa '+g.t)],['Vídeo guía','https://www.youtube.com/results?search_query='+encodeURIComponent('guía '+g.t+' español')],['Wiki','https://community.fandom.com/wiki/Special:Search?scope=cross-wiki&query='+encodeURIComponent(g.t)],['Cuánto dura','https://howlongtobeat.com/?q='+encodeURIComponent(g.t)]].map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${l}<span aria-hidden="true">↗</span></a>`).join('')}</div>
-   ${(g.shots||[]).length?`<h3 class="lh">Imágenes</h3><div class="gshots">${g.shots.map(u=>`<img src="${esc(u.replace('/media/screenshots/','/media/crop/600/400/screenshots/'))}" alt="" loading="lazy">`).join('')}</div>`:''}
-   ${g.desc?`<h3 class="lh">De qué va</h3><div class="bdesc"><p>${esc(g.desc).replace(/\n{2,}/g,'</p><p>').replace(/\n/g,'<br>')}</p></div><p class="muted small">Descripción de RAWG (en inglés).</p>`:(g.full?'':'<p class="muted small">Cargando detalles…</p>')}
-   ${g.web?`<p><a href="${esc(g.web)}" target="_blank" rel="noopener">Web oficial</a></p>`:''}</div>`;
-  if(keep)P.scrollTop=top}
-document.addEventListener('click',e=>{const c=e.target.closest('[data-gm]');if(c&&!e.target.closest('button')){openGame(c.dataset.gm);return}
-  const pb=e.target.closest('.gmp [data-gplay]');if(pb&&gOpen(GCUR)&&S.games[GCUR]){const g=S.games[GCUR],v=pb.dataset.gplay;g.plat=g.plat===v?'':v;g.at=Date.now();save();if(g.plat)toast('Plataforma: '+g.plat);drawGame(true);return}
-  const s=e.target.closest('.gmp [data-gst]');if(s&&gOpen(GCUR)){const g={...(S.games[GCUR]||{}),...(GM.get(GCUR)||{})},st=s.dataset.gst;
-    if(!st){if(S.games[GCUR])S.games[GCUR].st='',S.games[GCUR].at=Date.now();save();toast('Quitado de tu colección')}
-    else{setGame(g,st);toast(st==='done'?'¡Completado!':st==='playing'?'Añadido a «Jugando»':'Añadido a pendientes')}
-    drawGame(true)}});
-function jRefresh(v){if(v==='j-inicio')drawJHome();if(v==='j-coleccion')drawJLib();
-  if(v==='j-lanz'||v==='j-explorar')document.querySelectorAll('#v-'+v+' .card[data-gm]').forEach(c=>{const m=S.games[c.dataset.gm]?.st,fl=c.querySelector('.fl');if(fl)fl.remove();if(m)c.querySelector('.pic').insertAdjacentHTML('beforeend',`<span class="fl gst-${m}">${ico(m==='done'?'i-check':'g-pad',16)}</span>`)})}
-function jRoute(v){if(v==='j-inicio')drawJHome();if(v==='j-lanz'){drawPlat('#jplat');if(!$('#jlanz').children.length)loadJLanz(true)}
-  if(v==='j-explorar'){drawPlat('#jplat2');drawJGen();if(!$('#jres').children.length)loadJExp(true)}if(v==='j-coleccion')drawJLib()}
-$('#jkeyf').addEventListener('submit',e=>{e.preventDefault();S.rawg=$('#jkey').value.trim();saveLocal();
-  for(const k in S.cache)if(k.startsWith('rw'))delete S.cache[k];$('#jlanz').innerHTML='';$('#jres').innerHTML='';drawJHome();toast(S.rawg?'Clave de RAWG guardada':'Clave borrada')});
-
 /* modo anime */
-function applyAni(){const av=(S.world||'av')==='av';document.documentElement.classList.toggle('ani',!!S.anime&&av);$('#tb-anime').setAttribute('aria-pressed',S.anime?'true':'false');
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content',!av?(WORLDS.find(w=>w[0]===S.world)||WORLDS[0])[3]:S.anime?'#ff2e88':'#e8341c')}
-applyWorld();
+function applyAni(){document.documentElement.classList.toggle('ani',!!S.anime);$('#tb-anime').setAttribute('aria-pressed',S.anime?'true':'false');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',S.anime?'#ff2e88':'#e8341c')}
+applyAni();
 $('#tb-anime').onclick=()=>{S.anime=!S.anime;saveLocal();
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const fx=document.createElement('div');fx.className='anifx';document.body.append(fx);setTimeout(()=>fx.remove(),600)}
   applyAni();lastRender='';const v=curView();
