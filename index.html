@@ -215,6 +215,13 @@ main{grid-area:main;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overfl
 .provs button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .provs button.on img{box-shadow:0 0 0 2px var(--bg)}
 .provs img{width:32px;height:32px;border-radius:8px}
+.provs .addp{padding:0 14px 0 10px;gap:6px;border-style:dashed;color:var(--soft)}
+.pvl{padding:0 20px 8px}.pvl h3{margin:16px 0 6px;font-size:15px;color:var(--soft)}
+.pvl .pv{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);text-align:left;font-weight:600}
+.pvl .pv img,.pvl .noimg{width:36px;height:36px;border-radius:9px;flex:none;background:var(--panel)}
+.pvl .pv .nm{flex:1}
+.pvl .pv i{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent;flex:none}
+.pvl .pv.on i{background:var(--red);border-color:var(--red);color:#fff}
 .list .it{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid var(--line);padding:12px 0;cursor:pointer}
 .list .it img,.list .it .ph{width:56px;height:84px;object-fit:cover;border-radius:6px;background:var(--panel2)}
 .set{max-width:640px;display:grid;gap:22px;margin-top:16px}
@@ -479,7 +486,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.13.0';
+const VERSION='1.14.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -861,15 +868,36 @@ async function loadProvs(){
   try{
     const d=await tmdb('/watch/providers/tv',{watch_region:S.region});
     const all=d.results.sort((a,b)=>(a.display_priorities?.[S.region]??999)-(b.display_priorities?.[S.region]??999));
-    cat.provs=TOP.map((r,i)=>all.find(p=>r.test(p.provider_name.trim())||(i===4&&p.provider_id===350))).filter(Boolean);
+    const top=TOP.map((r,i)=>all.find(p=>r.test(p.provider_name.trim())||(i===4&&p.provider_id===350))).filter(Boolean);
+    cat.top=top.length;
+    cat.provs=top.concat(all.filter(p=>!top.includes(p)).slice(0,25));
     const av=new Set(cat.provs.map(p=>String(p.provider_id)));
     S.myprovs=(S.myprovs||[]).map(String).filter(x=>av.has(x));
     if(!S.myprovs.length&&cat.provs[0])S.myprovs=[String(cat.provs[0].provider_id)];
+    /* plataformas que el usuario tiene (las que salen en el carrusel) */
+    S.shownprovs=(S.shownprovs||S.myprovs).map(String).filter(x=>av.has(x));
+    S.myprovs.forEach(x=>{if(!S.shownprovs.includes(x))S.shownprovs.push(x)});
     save();
-    $('#provs').innerHTML=cat.provs.map(p=>`<button data-p="${p.provider_id}" aria-pressed="${S.myprovs.includes(String(p.provider_id))}" class="${S.myprovs.includes(String(p.provider_id))?'on':''}">${p.logo_path?`<img src="${IMG}w92${esc(p.logo_path)}" alt="">`:''}${esc(p.provider_name)}</button>`).join('');
-    stag($('#provs'));
+    drawProvs(true);
     reloadCat();
   }catch(err){cat.key=null;$('#catinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
+}
+function drawProvs(anim){
+  const sh=cat.provs.filter(p=>S.shownprovs.includes(String(p.provider_id)));
+  $('#provs').innerHTML=sh.map(p=>`<button data-p="${p.provider_id}" aria-pressed="${S.myprovs.includes(String(p.provider_id))}" class="${S.myprovs.includes(String(p.provider_id))?'on':''}">${p.logo_path?`<img src="${IMG}w92${esc(p.logo_path)}" alt="">`:''}${esc(PN[p.provider_name]||p.provider_name)}</button>`).join('')+`<button class="addp" id="editprovs">${ico('i-gear',18)}Mis plataformas</button>`;
+  if(anim)stag($('#provs'));
+}
+function provsSheet(){
+  cur=null;const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
+  const row=p=>{const id=String(p.provider_id),on=S.shownprovs.includes(id);return `<button class="pv${on?' on':''}" data-sp="${id}" aria-pressed="${on}">${p.logo_path?`<img src="${IMG}w92${esc(p.logo_path)}" alt="">`:'<span class="noimg"></span>'}<span class="nm">${esc(PN[p.provider_name]||p.provider_name)}</span><i>${ico('i-check',16)}</i></button>`};
+  $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>Mis plataformas</h2><p class="muted small">Marca las que tienes: solo esas salen arriba en el catálogo.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pvl"><h3>Más usadas en España</h3>${cat.provs.slice(0,cat.top).map(row).join('')}${cat.provs.length>cat.top?`<h3>Otras plataformas</h3>${cat.provs.slice(cat.top).map(row).join('')}`:''}</div>`;
+  $('#panel').scrollTop=0;
+  $('#panel').querySelector('.pvl').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;const id=b.dataset.sp,m=new Set(S.shownprovs);
+    if(m.has(id)){if(m.size===1){toast('Deja al menos una plataforma');return}m.delete(id)}else m.add(id);
+    S.shownprovs=[...m];const on=m.has(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+    let ch=false;if(!on&&S.myprovs.includes(id)){S.myprovs=S.myprovs.filter(x=>x!==id);ch=true}
+    if(!S.myprovs.length){S.myprovs=[cat.provs.map(p=>String(p.provider_id)).find(x=>m.has(x))];ch=true}
+    save();drawProvs(false);if(ch){clearTimeout(cat.t);cat.t=setTimeout(reloadCat,250)}};
 }
 function pickProv(id){
   id=String(id);const m=new Set(S.myprovs||[]);
@@ -894,7 +922,7 @@ async function loadCat(){
     $('#more').hidden=cat.page>=Math.min(d.total_pages,500);
   }catch(err){rm();$('#catinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
 }
-$('#provs').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){pickProv(b.dataset.p);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}});
+$('#provs').addEventListener('click',e=>{if(e.target.closest('#editprovs')){provsSheet();return}const b=e.target.closest('button[data-p]');if(b){pickProv(b.dataset.p);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}});
 $('#more').onclick=()=>{cat.page++;loadCat()};
 $('#sort').onchange=()=>reloadCat();
 for(const t of ['tv','movie'])$('#t-'+t).onclick=()=>{cat.type=t;$('#t-tv').classList.toggle('on',t==='tv');$('#t-movie').classList.toggle('on',t==='movie');reloadCat()};
@@ -1035,6 +1063,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.14.0',items:['Catálogo: vuelven todas las plataformas. En «Mis plataformas» marcas las que tienes y solo esas salen arriba.']},
  {v:'1.13.0',items:['Desliza la pantalla hacia abajo para actualizar (en Inicio, Calendario, Catálogo y Siguiendo).']},
  {v:'1.12.1',items:['Nuevo logo más minimalista: fondo rojo con el texto y la flecha en blanco.']},
  {v:'1.12.0',items:['Desliza una ficha hacia abajo para cerrarla.','Desliza un aviso hacia arriba para quitarlo.','Esta ventana de novedades tras cada actualización (también en Ajustes).','Catálogo con las 15 plataformas más usadas en España.','El botón para actualizar los datos está ahora solo en Ajustes.']},
