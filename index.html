@@ -261,6 +261,9 @@ body.sch .hsearch{display:flex}
 .grab{height:22px;display:grid;place-items:center;position:sticky;top:0;z-index:2;background:var(--bg);margin-bottom:-8px}
 .grab::before{content:"";width:40px;height:5px;border-radius:3px;background:var(--line)}
 .panel.drag{transition:none!important}
+/* las fichas abren ya a su altura final (sin quedarse abajo mientras cargan) */
+.panel.tall{min-height:calc(100% - env(safe-area-inset-top,0px) - 24px)}
+.sheet.full .panel.tall{min-height:100%}
 /* pantalla completa al desplazar el contenido de la ficha */
 .panel{transition:max-height .3s cubic-bezier(.2,.9,.25,1),border-radius .3s,padding-top .3s}
 .sheet.full .panel{max-height:100%;height:100%;border-radius:0;padding-top:env(safe-area-inset-top,0px)}
@@ -602,7 +605,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.23.2';
+const VERSION='1.23.3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1364,6 +1367,7 @@ function renderFollows(){
 /* ---------- ficha de un título ---------- */
 let cur=null;
 async function openSheet(f){
+  if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
   UV=null;cur={f,v:null,season:null,eps:null};
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
   drawSheet();
@@ -1417,7 +1421,7 @@ async function loadSeason(){
 function drawSheet(keepScroll){
   if(!cur)return;
   const {f,v}=cur,P=$('#panel'),top=P.scrollTop,k=reg(f),fol=isF(f);
-  {const th=v?franchiseOf(f,v):'';P.className='panel'+(th?' th-'+th:'')}
+  {const th=v?franchiseOf(f,v):'';P.className='panel tall'+(th?' th-'+th:'')}
   let h=`<div class="grab" aria-hidden="true"></div><div class="ph-top">${img(f.poster,'ph')}<div><h2>${fol?`<span class="dot" style="--c:${colOf(f)}"></span>`:''}${esc(f.name)}</h2><div class="muted small">${esc([f.type==='tv'?'Serie':'Película',f.year,v?.status].filter(Boolean).join(' · '))}</div><div>${(v?.provs||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}</div>
     <div class="row" style="margin-top:10px"><button class="sm ${fol?'on':''}" data-k="${esc(k)}">${fol?ico('i-check',16)+'Siguiendo':'Seguir'}</button>${f.type==='movie'&&v?`<button class="sm ${seenOf(f).movie?'on':''}" data-mseen="${esc(k)}">${seenOf(f).movie?ico('i-check',16)+'Vista':'Marcar como vista'}</button>`:''}</div></div>
     <button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pbody">`;
@@ -1542,6 +1546,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.23.3',items:['Las fichas se abren directamente a su tamaño: ya no se quedan un momento abajo mientras cargan.']},
  {v:'1.23.2',items:['Las plataformas ya no salen repetidas con sus variantes (Netflix con anuncios, Movistar Plus+ Ficción Total, canales de Amazon…).','El buscador ya no muestra «temas» sin sentido como «Lady»: solo temas reales (dinosaurios, espadas…).']},
  {v:'1.23.1',items:['El buscador aparece ahora dentro de la barra roja de arriba al pulsar la lupa, siempre a mano.']},
  {v:'1.23.0',items:['Los próximos estrenos se revisan más a menudo (cada 2 horas) para tener siempre la última fecha.','Si un estreno que sigues se retrasa o se adelanta, te avisa y aparece en «Cambios de fecha» en Inicio.']},
