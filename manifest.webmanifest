@@ -3,7 +3,7 @@
   "short_name": "What's Nxt",
   "description": "Sigue tus series y películas por plataforma y mira cuándo salen los próximos capítulos.",
   "lang": "es",
-  "start_url": "./#calendario",
+  "start_url": "./#inicio",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

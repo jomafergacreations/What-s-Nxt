@@ -68,7 +68,7 @@ header .tools{display:flex;gap:2px}
 .strip{position:absolute;left:0;right:0;bottom:-6px;height:6px;background:repeating-linear-gradient(90deg,var(--ink) 0 14px,transparent 14px 22px);opacity:0;transition:opacity .2s;pointer-events:none}
 .loading .strip{opacity:.85}
 /* pestañas */
-#tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);z-index:5}
+#tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);z-index:5}
 #tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px;text-decoration:none;font-size:12px;font-weight:700;color:var(--soft)}
 #tabs svg{width:26px;height:26px}
 #tabs a.on{color:var(--red)}
@@ -90,7 +90,7 @@ main{grid-area:main;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overfl
 .sec{margin:28px 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .sec h3{font-size:28px}
 /* calendario */
-.cal{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;margin-top:8px}
+.cal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;margin-top:8px}
 .day{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:14px;border-top:2px solid var(--ink);padding:12px 0}
 .day .d{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:44px;line-height:.9}
 .day .d small{display:block;font-size:14px;font-family:Figtree,sans-serif;font-weight:700;color:var(--soft);margin-top:6px;text-transform:capitalize}
@@ -126,6 +126,26 @@ main{grid-area:main;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overfl
 .ev,.list .it{position:relative}
 .cc::before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:4px;border-radius:2px;background:var(--c)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:middle}
+.hello{padding:4px 0 8px}
+.hello h2{font-size:clamp(36px,8vw,52px)}
+.hero{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;background:var(--red);color:#fff;border-radius:16px;padding:16px;margin:12px 0 4px;overflow:hidden;cursor:pointer}
+.hero::before,.hero::after{content:"";position:absolute;left:0;right:0;height:10px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 10px,transparent 10px 18px)}
+.hero::before{top:0}.hero::after{bottom:0}
+.hero img,.hero .ph{width:96px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:rgba(0,0,0,.2)}
+.hero .k{font-size:14px;font-weight:700;opacity:.85}
+.hero h3{font-size:30px;margin:2px 0 4px}
+.hero .cd{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:28px;line-height:1;color:var(--yel);font-variant-numeric:tabular-nums}
+.grp{border-top:1px solid var(--line)}
+.grp .ev{padding:10px 0}
+.chev{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--panel);font-size:18px;transition:transform .3s}
+.grp.open .chev{transform:rotate(180deg)}
+.eplist{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
+.grp.open .eplist{grid-template-rows:1fr}
+.eplist>div{overflow:hidden}
+.er{display:grid;grid-template-columns:6.5em 3.2em minmax(0,1fr);gap:8px;padding:7px 0 7px 56px;font-size:14px;border-top:1px dashed var(--line)}
+.er .dt{font-weight:700;white-space:nowrap}
+.er .hr2{font-variant-numeric:tabular-nums;color:var(--soft)}
+.grp .more{margin:6px 0 12px 56px}
 .prog{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:6px}
 .prog i{display:block;height:100%;background:var(--ok);border-radius:3px}
 /* tarjetas */
@@ -213,6 +233,7 @@ header .tools{grid-area:tools;gap:4px;padding-right:max(16px,env(safe-area-inset
 }
 @media(max-width:899px){#tabs a .pill::after{content:none}}
 @media(max-width:860px){.cal{grid-template-columns:minmax(0,1fr)}.month{position:static}}
+@media(max-width:600px){.er{grid-template-columns:5.6em 3em minmax(0,1fr);padding-left:0}.grp .more{margin-left:0}.hero{grid-template-columns:72px minmax(0,1fr)}.hero img,.hero .ph{width:72px}.hero h3{font-size:26px}}
 @media(max-width:600px){.day{grid-template-columns:3.4em minmax(0,1fr);gap:10px}.day .d{font-size:36px}.grid>div{min-height:44px}.grid .e{font-size:0;height:6px;padding:0}.cards{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:16px 12px}.list .it{grid-template-columns:48px minmax(0,1fr) auto}.list .it img,.list .it .ph{width:48px;height:72px}.ph-top{grid-template-columns:84px minmax(0,1fr)}.ph-top img,.ph-top .ph{width:84px}.ph-top h2{font-size:28px}}
 /* animación: lenguaje de cine (corte, película, foco) */
 @media(prefers-reduced-motion:no-preference){
@@ -259,6 +280,7 @@ button:active{transform:scale(.96)}
 <body>
 <div id="splash" aria-hidden="true"><div class="bar t"></div><div class="logo">What's<br>Nxt<i></i></div><div class="bar b"></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-cat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 3l4 4 4-4"/><path d="M10.5 11.5v5l4-2.5z" fill="currentColor"/></symbol>
   <symbol id="i-fol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></symbol>
@@ -269,7 +291,7 @@ button:active{transform:scale(.96)}
   <symbol id="i-ref" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></symbol>
 </svg>
 <header>
-  <h1><a href="#calendario">What's Nxt</a></h1>
+  <h1><a href="#inicio">What's Nxt</a></h1>
   <div class="tools">
     <a class="ib" href="#buscar" id="tb-buscar" aria-label="Buscar" style="display:grid;place-items:center"><svg><use href="#i-search"/></svg></a>
     <a class="ib" href="#ajustes" id="tb-ajustes" aria-label="Ajustes" style="display:grid;place-items:center"><svg><use href="#i-gear"/></svg></a>
@@ -277,23 +299,31 @@ button:active{transform:scale(.96)}
   <div class="strip" aria-hidden="true"></div>
 </header>
 <nav id="tabs" aria-label="Secciones">
+  <a href="#inicio"><span class="pill" data-l="Inicio"><svg><use href="#i-home"/></svg></span><span class="lb">Inicio</span></a>
   <a href="#calendario"><span class="pill" data-l="Calendario"><svg><use href="#i-cal"/></svg></span><span class="lb">Calendario</span></a>
   <a href="#catalogo"><span class="pill" data-l="Catálogo"><svg><use href="#i-cat"/></svg></span><span class="lb">Catálogo</span></a>
   <a href="#siguiendo"><span class="pill" data-l="Siguiendo"><svg><use href="#i-fol"/></svg></span><span class="lb">Siguiendo</span></a>
 </nav>
 <main id="main"><div class="wrap">
+  <section class="view" id="v-inicio">
+    <div class="hello"><h2 id="hi">Hola</h2><p class="muted" id="hisum"></p></div>
+    <div id="h-hero"></div>
+    <div id="h-pending"></div>
+    <div id="h-soon"></div>
+  </section>
+
   <section class="view" id="v-calendario">
-    <div class="row between"><h2>Lo próximo</h2><button class="ghost sm" id="refresh"><svg width="18" height="18"><use href="#i-ref"/></svg>Actualizar</button></div>
+    <div class="row between"><h2>Calendario</h2><button class="ghost sm" id="refresh"><svg width="18" height="18"><use href="#i-ref"/></svg>Actualizar</button></div>
     <p class="muted small" id="calinfo"></p>
     <div class="cal">
-      <div>
-        <div id="pending"></div>
-        <div id="upcoming"></div>
-      </div>
       <div class="month">
         <div class="mhead"><button class="ghost" id="prev" aria-label="Mes anterior">‹</button><h3 id="mtitle"></h3><button class="ghost" id="next" aria-label="Mes siguiente">›</button></div>
         <div class="grid" id="grid"></div>
+        <p class="muted small" style="margin:8px 0 0">Toca un día para ver sus estrenos y a qué hora.</p>
         <div class="row" style="margin-top:12px"><button class="ghost sm" id="ics">Exportar a mi calendario (.ics)</button></div>
+      </div>
+      <div>
+        <div id="upcoming"></div>
         <div id="nodate"></div>
       </div>
     </div>
@@ -361,7 +391,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.5.0';
+const VERSION='1.6.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -509,22 +539,44 @@ function progress(f,v){
 
 /* ---------- calendario ---------- */
 let EV=[],RES=[],month=new Date();month.setDate(1);
+const EMPTY=`<div class="box"><svg class="reel" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor"/><g fill="var(--panel)"><circle cx="32" cy="15" r="7"/><circle cx="32" cy="49" r="7"/><circle cx="15" cy="32" r="7"/><circle cx="49" cy="32" r="7"/><circle cx="32" cy="32" r="4"/></g></svg><h3>Aún no sigues nada</h3><p>Busca una serie o película con la lupa, o abre el catálogo de tu plataforma, y pulsa «Seguir». Aquí verás lo que tienes pendiente y lo que se estrena.</p><div class="row"><a href="#buscar"><button class="pri">Buscar</button></a><a href="#catalogo"><button class="ghost">Ver catálogo</button></a></div></div>`;
+let loading=null;
 async function loadCal(force){
   today=ymd(new Date());
   if(force){for(const k in S.cache)if(!k.startsWith('season:'))delete S.cache[k]}
-  const info$=$('#calinfo');
-  if(!S.follows.length){
-    info$.textContent='';$('#pending').innerHTML='';$('#nodate').innerHTML='';
-    $('#upcoming').innerHTML=`<div class="box"><svg class="reel" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor"/><g fill="var(--panel)"><circle cx="32" cy="15" r="7"/><circle cx="32" cy="49" r="7"/><circle cx="15" cy="32" r="7"/><circle cx="49" cy="32" r="7"/><circle cx="32" cy="32" r="4"/></g></svg><h3>Aún no sigues nada</h3><p>Busca una serie o película con la lupa, o abre el catálogo de tu plataforma, y pulsa «Seguir». Aquí verás sus próximos capítulos y lo que tienes pendiente.</p><div class="row"><a href="#buscar"><button class="pri">Buscar</button></a><a href="#catalogo"><button class="ghost">Ver catálogo</button></a></div></div>`;
-    EV=[];drawMonth();return;
-  }
-  if(!EV.length)$('#upcoming').innerHTML=Array.from({length:4},()=>'<div class="day"><div class="sk" style="height:44px"></div><div><div class="sk skl" style="height:20px;width:70%"></div><div class="sk skl" style="width:40%"></div></div></div>').join('');
-  info$.textContent='Consultando '+S.follows.length+' títulos…';
-  RES=await Promise.all(S.follows.map(f=>info(f,force).then(v=>({f,v}),e=>({f,err:e.message}))));
-  renderCal();
+  if(!S.follows.length){RES=[];renderAll();return}
+  if(!RES.length){const sk='<div class="sk skl" style="height:72px;margin-top:12px"></div>'.repeat(3);$('#upcoming').innerHTML=sk;$('#h-soon').innerHTML=sk;$('#calinfo').textContent='Consultando '+S.follows.length+' títulos…'}
+  if(!loading)loading=Promise.all(S.follows.map(f=>info(f,force).then(v=>({f,v}),e=>({f,err:e.message})))).then(r=>{RES=r;loading=null});
+  await loading;
+  renderAll();
   if(force)toast('Datos actualizados');
 }
-function renderCal(){
+const loadAll=loadCal;
+const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
+const greet=()=>{const h=new Date().getHours();return h<6?'Buenas noches':h<14?'Buenos días':h<21?'Buenas tardes':'Buenas noches'};
+const when=e=>{const d=e.date===today?'hoy':e.date===addDays(today,1)?'mañana':fmt(e.date,{weekday:'short',day:'numeric',month:'short'});return d+(e.time?' · '+e.time:'')};
+function countdown(e){
+  const t=parse(e.date);if(e.time){const[h,m]=e.time.split(':').map(Number);t.setHours(h,m)}
+  const ms=t-new Date();if(ms<=0)return e.time?'¡Ya disponible!':'Hoy';
+  const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);
+  return dd?`en ${dd} d ${hh} h`:hh?`en ${hh} h ${mm} min`:`en ${mm} min`;
+}
+function groups(up){
+  const m=new Map();
+  for(const e of up){const k=fkey(e.f);if(!m.has(k))m.set(k,{f:e.f,es:[]});m.get(k).es.push(e)}
+  return [...m.values()];
+}
+function grpHTML({f,es}){
+  const k=fkey(f),n=es[0],last=es[es.length-1];
+  return `<div class="grp" style="--c:${colOf(f)}"><div class="ev cc" data-toggle="${esc(k)}" role="button" aria-expanded="false">${img(f.poster,'thumb')}<div class="t"><b>${esc(f.name)}</b><span class="tag hr">${esc(when(n))}</span><span class="tag${n.first?' new':''}">${esc(n.first&&n.tv?n.label+' · estreno de temporada':n.label)}</span><div class="muted small">${es.length>1?es.length+' fechas anunciadas · hasta el '+esc(fmt(last.date,{day:'numeric',month:'short'})):'1 fecha anunciada'}${n.provs.length?' · En España: '+esc(n.provs.slice(0,2).join(', ')):''}</div></div><span class="chev" aria-hidden="true">⌄</span></div>
+  <div class="eplist"><div>${es.map(e=>`<div class="er"><span class="dt">${esc(cap(e.date===today?'hoy':fmt(e.date,{weekday:'short',day:'numeric',month:'short'})))}</span><span class="hr2">${esc(e.time||'—')}</span><span>${esc(e.label)}${e.title?' · '+esc(e.title):''}</span></div>`).join('')}<button class="sm ghost more" data-openf="${esc(k)}">Ver ficha de la serie</button></div></div></div>`;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-toggle]');
+  if(t){const g=t.closest('.grp');const o=g.classList.toggle('open');t.setAttribute('aria-expanded',o);return}
+  const of=e.target.closest('[data-openf]');if(of){const f=ITEMS.get(of.dataset.openf);if(f)openSheet(f)}
+});
+function renderAll(){
   EV=[];const nod=[],errs=[],pend=[];
   for(const {f,v,err} of RES){
     if(err){errs.push(f.name+': '+err);continue}
@@ -534,15 +586,30 @@ function renderCal(){
     const p=progress(f,v);if(p.pending)pend.push({f,v,p});
   }
   EV.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99')||a.f.name.localeCompare(b.f.name));
-  const up=EV.filter(e=>e.date>=today);
-  $('#calinfo').innerHTML=esc(up.length+' fechas próximas · '+S.follows.length+' títulos')+(S.key?'':' · <a href="#ajustes">Añade tu clave de TMDB</a> para películas y catálogo')+(errs.length?'<br><span class="err">'+errs.map(esc).join('<br>')+'</span>':'');
-  $('#pending').innerHTML=pend.length?`<div class="sec"><h3>Para ver</h3><span class="muted small">${pend.reduce((a,x)=>a+x.p.pending,0)} sin ver</span></div>`+pend.map(({f,p})=>{const k=fkey(f),nx=p.next;
-    return `<div class="ev cc" style="--c:${colOf(f)}" data-open="${esc(k)}">${img(f.poster,'thumb')}<div class="t"><b>${esc(f.name)}</b><span class="muted small">${f.type==='movie'?'Ya disponible':`${p.pending} sin ver · Siguiente: T${nx[0]} · E${nx[1]}`}</span><div class="prog"><i style="width:${p.aired?Math.round(p.seen/p.aired*100):0}%"></i></div></div><button class="chk" data-next="${esc(k)}" aria-label="Marcar como visto">${ico('i-check')}</button></div>`}).join(''):'';
-  const by={};for(const e of up.slice(0,150))(by[e.date]=by[e.date]||[]).push(e);
-  $('#upcoming').innerHTML=`<div class="sec"><h3>Próximos</h3></div>`+(Object.keys(by).length?Object.entries(by).map(([d,es])=>`<div class="day${d===today?' today':''}" id="d-${d}"><div class="d">${parse(d).getDate()}<small>${esc(fmt(d,{weekday:'short'})+' · '+fmt(d,{month:'short'}))}</small></div><div>${es.map(evHTML).join('')}</div></div>`).join(''):'<div class="box">Ninguno de tus títulos tiene fechas anunciadas todavía.</div>');
-  $('#nodate').innerHTML=nod.length?'<div class="sec"><h3>Sin fecha anunciada</h3></div>'+nod.map(({f,v})=>`<div class="ev" data-open="${esc(fkey(f))}">${img(f.poster,'thumb')}<div class="t"><b>${esc(f.name)}</b><span class="muted small">${esc(v.status||'—')}</span></div></div>`).join(''):'';
-  stag($('#upcoming'));stag($('#pending'));drawMonth();
+  const up=EV.filter(e=>e.date>=today),G=groups(up),todayN=up.filter(e=>e.date===today).length,week=up.filter(e=>e.date<=addDays(today,7));
+  const pendN=pend.reduce((a,x)=>a+x.p.pending,0);
+  const errHTML=errs.length?'<p class="err small">'+errs.map(esc).join('<br>')+'</p>':'';
+  /* inicio */
+  $('#hi').textContent=greet();
+  if(!S.follows.length){$('#hisum').textContent='Bienvenido a What\'s Nxt: tus series y películas, y cuándo se estrena lo siguiente.';$('#h-hero').innerHTML='';$('#h-pending').innerHTML=EMPTY;$('#h-soon').innerHTML=''}
+  else{
+    $('#hisum').textContent=[todayN?`Hoy hay ${todayN} estreno${todayN>1?'s':''}`:'Hoy no se estrena nada de lo tuyo',pendN?`${pendN} capítulo${pendN>1?'s':''} pendiente${pendN>1?'s':''} de ver`:'estás al día',week.length?`${week.length} estreno${week.length>1?'s':''} esta semana`:''].filter(Boolean).join(' · ')+'.';
+    const at=e=>{const t=parse(e.date);if(e.time){const[h,m]=e.time.split(':').map(Number);t.setHours(h,m)}else t.setHours(23,59);return t};
+    const n=up.find(e=>at(e)>new Date())||up[0];
+    $('#h-hero').innerHTML=n?`<div class="hero" data-open="${esc(fkey(n.f))}">${img(n.f.poster,'ph')}<div><div class="k">Lo siguiente</div><h3>${esc(n.f.name)}</h3><div>${esc(n.label)} · ${esc(when(n))}</div><div class="cd" data-cd="${esc(n.date+'|'+(n.time||''))}">${esc(countdown(n))}</div></div></div>`:'';
+    $('#h-pending').innerHTML=errHTML+(pend.length?`<div class="sec"><h3>Pendiente de ver</h3><span class="muted small">${pendN} sin ver</span></div>`+pend.map(({f,p})=>{const k=fkey(f),nx=p.next;
+      return `<div class="ev cc" style="--c:${colOf(f)}" data-open="${esc(k)}">${img(f.poster,'thumb')}<div class="t"><b>${esc(f.name)}</b><span class="muted small">${f.type==='movie'?'Ya disponible':`${p.pending} sin ver · Siguiente: T${nx[0]} · E${nx[1]}`}</span><div class="prog"><i style="width:${p.aired?Math.round(p.seen/p.aired*100):0}%"></i></div></div><button class="chk" data-next="${esc(k)}" aria-label="Marcar como visto">${ico('i-check')}</button></div>`}).join(''):`<div class="sec"><h3>Pendiente de ver</h3></div><p class="muted">Nada pendiente. Estás al día.</p>`);
+    $('#h-soon').innerHTML=`<div class="sec"><h3>Próximamente</h3><a class="small" href="#calendario">Ver calendario</a></div>`+(G.length?G.slice(0,8).map(grpHTML).join(''):'<p class="muted">Ninguno de tus títulos tiene fechas anunciadas todavía.</p>');
+    stag($('#h-pending'));stag($('#h-soon'));
+  }
+  /* calendario */
+  $('#calinfo').innerHTML=S.follows.length?esc(up.length+' fechas próximas · '+S.follows.length+' títulos')+(S.key?'':' · <a href="#ajustes">Añade tu clave de TMDB</a> para películas y catálogo')+(errs.length?'<br><span class="err">'+errs.map(esc).join('<br>')+'</span>':''):'';
+  $('#upcoming').innerHTML=S.follows.length?`<div class="sec"><h3>Próximos</h3><span class="muted small">Toca una serie para ver sus capítulos</span></div>`+(G.length?G.map(grpHTML).join(''):'<div class="box">Ninguno de tus títulos tiene fechas anunciadas todavía.</div>'):EMPTY;
+  $('#nodate').innerHTML=nod.length?'<div class="sec"><h3>Sin fecha anunciada</h3></div>'+nod.map(({f,v})=>`<div class="ev cc" style="--c:${colOf(f)}" data-open="${esc(fkey(f))}">${img(f.poster,'thumb')}<div class="t"><b>${esc(f.name)}</b><span class="muted small">${esc(v.status||'—')}</span></div></div>`).join(''):'';
+  stag($('#upcoming'));drawMonth();
 }
+const renderCal=renderAll;
+setInterval(()=>{const c=document.querySelector('[data-cd]');if(c){const [d,t]=c.dataset.cd.split('|');c.textContent=countdown({date:d,time:t})}},30e3);
 const evHTML=e=>`<div class="ev cc" style="--c:${colOf(e.f)}" data-open="${esc(fkey(e.f))}">${img(e.f.poster,'thumb')}<div class="t"><b>${esc(e.f.name)}</b>${e.time?`<span class="tag hr">${esc(e.time)}</span>`:''}<span class="tag${e.first?' new':''}">${esc(e.first&&e.f.type==='tv'?e.label+' · estreno de temporada':e.label)}</span>${e.tv&&e.origin?`<span class="tag">${esc(e.origin)}</span>`:''}${e.title?`<div class="small">${esc(e.title)}</div>`:''}${e.provs.length?`<div class="muted small">En España: ${esc(e.provs.slice(0,3).join(', '))}</div>`:''}</div></div>`;
 function drawMonth(){
   const y=month.getFullYear(),m=month.getMonth();
@@ -559,7 +626,6 @@ function drawMonth(){
 }
 $('#grid').addEventListener('click',e=>{const c=e.target.closest('[data-day]');if(c)openDay(c.dataset.day)});
 $('#grid').addEventListener('keydown',e=>{const c=e.target.closest('[data-day]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDay(c.dataset.day)}});
-document.addEventListener('click',e=>{const d=e.target.closest('.day .d');if(d){const k=d.closest('.day').id.slice(2);openDay(k)}});
 function openDay(k){
   cur=null;const es=EV.filter(e=>e.date===k);
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
@@ -720,7 +786,7 @@ function closeSheet(){
   sh.classList.add('closing');setTimeout(()=>{sh.hidden=true;sh.classList.remove('closing')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:200);
   cur=null;refreshView();
 }
-function refreshView(){const v=curView();if(v==='calendario'&&RES.length)renderCal();if(v==='siguiendo')renderFollows();if(v==='buscar'||v==='catalogo')document.querySelectorAll('.card[data-open]').forEach(c=>{const f=ITEMS.get(c.dataset.open);const has=c.querySelector('.fl');if(f&&isF(f)&&!has)c.querySelector('.pic').insertAdjacentHTML('beforeend',`<span class="fl pop">${ico('i-fol',18)}</span>`);if(f&&!isF(f)&&has)has.remove()})}
+function refreshView(){const v=curView();if((v==='calendario'||v==='inicio')&&RES.length)renderAll();if(v==='siguiendo')renderFollows();if(v==='buscar'||v==='catalogo')document.querySelectorAll('.card[data-open]').forEach(c=>{const f=ITEMS.get(c.dataset.open);const has=c.querySelector('.fl');if(f&&isF(f)&&!has)c.querySelector('.pic').insertAdjacentHTML('beforeend',`<span class="fl pop">${ico('i-fol',18)}</span>`);if(f&&!isF(f)&&has)has.remove()})}
 $('#panel').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!cur)return;const f=cur.f;
   if(b.dataset.season){cur.season=+b.dataset.season;const sx=$('#panel .seasons')?.scrollLeft||0;await loadSeason();drawSheet(true);const se=$('#panel .seasons');if(se)se.scrollLeft=sx;return}
@@ -789,15 +855,15 @@ $('#bload').onclick=()=>{try{let a=JSON.parse($('#backup').value);const seen=Arr
   for(const k in seen)if(seen[k]&&typeof seen[k]==='object')S.seen[k]={...(S.seen[k]||{}),...seen[k]};save();toast('Copia importada')}catch(e){toast('Ese texto no es una copia válida')}};
 
 /* ---------- navegación ---------- */
-const VIEWS=['calendario','catalogo','buscar','siguiendo','ajustes'];
-const curView=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'calendario';
+const VIEWS=['inicio','calendario','catalogo','buscar','siguiendo','ajustes'];
+const curView=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
 function route(){
   const v=curView();closeSheet();
   VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));
   $('#tb-buscar').classList.toggle('on',v==='buscar');$('#tb-ajustes').classList.toggle('on',v==='ajustes');
   $('#main').scrollTop=0;
-  if(v==='calendario')loadCal();
+  if(v==='calendario'||v==='inicio')loadCal();
   if(v==='catalogo'&&cat.key!==S.key+S.region)loadProvs();
   if(v==='catalogo'&&!S.key)loadProvs();
   if(v==='siguiendo')renderFollows();
@@ -811,7 +877,7 @@ route();
  if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches)sp.remove();
  else{try{sessionStorage.setItem('wn-splash','1')}catch(e){}setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),700)},1400)}}
 /* al volver a la app: refrescar fecha y datos caducados */
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ymd(new Date())!==today&&curView()==='calendario')loadCal()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ymd(new Date())!==today&&(curView()==='calendario'||curView()==='inicio'))loadCal()});
 
 /* ---------- actualizaciones de la app ---------- */
 let swReg=null,waiting=null;
