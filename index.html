@@ -442,16 +442,21 @@ img.fade.ld{opacity:1;filter:none}
 :root.ani #tabs a.on .pill{background:linear-gradient(120deg,#ff2e88,#b23bff);box-shadow:0 4px 14px -4px rgb(255 46 136/.7)}
 :root.ani #tabs a.on .lb{color:var(--red)}
 :root.ani .box{border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
-.anifx{position:fixed;inset:0;z-index:60;pointer-events:none;background:var(--pc);opacity:.32;clip-path:circle(0 at var(--px) var(--py));animation:anipulse .6s cubic-bezier(.3,.7,.3,1) forwards}
-@keyframes anipulse{60%{opacity:.2}to{opacity:0;clip-path:circle(150vmax at var(--px) var(--py))}}
+.anifx{position:fixed;inset:0;z-index:60;pointer-events:none;background:var(--pc);opacity:.12;clip-path:circle(0 at var(--px) var(--py));animation:anipulse 1s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes anipulse{60%{opacity:.08}to{opacity:0;clip-path:circle(150vmax at var(--px) var(--py))}}
 :root.modesw body,:root.modesw main,:root.modesw .card .pic,:root.modesw .box,:root.modesw #tabs,:root.modesw #tabs .pill,:root.modesw .anitg,:root.modesw .lb,:root.modesw button{transition:background-color .45s,color .45s,border-color .45s,box-shadow .45s}
+:root.modesw body,:root.modesw main,:root.modesw #tabs,:root.modesw header{transition-duration:.9s;transition-timing-function:cubic-bezier(.4,0,.2,1)}
+/* cambio de modo con View Transitions: fundido cruzado lento de toda la pantalla */
+::view-transition-old(root){animation:none}
+::view-transition-new(root){mix-blend-mode:normal;animation:vtin .9s cubic-bezier(.4,0,.2,1) both}
+@keyframes vtin{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:none}}
 /* tras cambiar de modo no se repite ninguna entrada (ni el barrido de la vista) hasta que se cambie de pestaña */
 :root.calm main .card,:root.calm main .day,:root.calm main .list .it,:root.calm main .ev,:root.calm main .provs button:not(.pop),:root.calm main .ep,:root.calm main .hero.big,:root.calm .view.on,:root.calm main img.fade{animation:none!important;transition:none!important}
 :root.calm main img.fade.ld{opacity:1;filter:none}
 .hero.big.in{animation:none}
 :root.calm #catalog.swapping{opacity:.6;transition:opacity .2s!important}
-:root.modesw main .wrap{animation:modefade .4s ease both}@keyframes modefade{from{opacity:.55}}
-#tb-anime.pulse{animation:btnpulse .45s cubic-bezier(.2,1.6,.4,1)}@keyframes btnpulse{40%{transform:scale(1.14)}}
+:root.modesw main .wrap{animation:modefade .9s cubic-bezier(.4,0,.2,1) both}@keyframes modefade{from{opacity:.75}}
+#tb-anime.pulse{animation:btnpulse .7s cubic-bezier(.4,0,.2,1)}@keyframes btnpulse{40%{transform:scale(1.06)}}
 @media(max-width:440px){:root.ani header h1 a::after{display:none}}
 @media(prefers-reduced-motion:reduce){.anifx{display:none}}
 /* ficha tematizada con el color de su portada */
@@ -765,7 +770,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.48.1';
+const VERSION='1.48.2';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2206,6 +2211,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.48.2',items:['El cambio entre modo anime y normal ahora es un fundido suave y algo más lento entre los dos estilos, sin destellos.']},
  {v:'1.48.1',items:['Al cambiar entre modo anime y normal la pantalla ya no da saltos: los botones de Inicio no se estrechan por el camino, nada vuelve a entrar animado y el catálogo cambia de golpe sin quedarse vacío.']},
  {v:'1.48.0',items:['Cambiar entre modo anime y normal es más suave: un pulso de color desde el botón, los colores se funden y nada cambia de sitio.']},
  {v:'1.47.0',items:['What\'s Nxt vuelve a centrarse solo en series y películas. Libros y Videojuegos pasan a ser una app aparte que haremos más adelante (lo que guardaste allí sigue en tu móvil, no se ha borrado).']},
@@ -2418,14 +2424,19 @@ let modeT=0;
 function calmOff(){const r=document.documentElement;if(!r.classList.contains('calm'))return;
   document.querySelectorAll('main .card,main .day,main .list .it,main .ev,main .provs button,main .ep,main .hero.big').forEach(x=>x.classList.add('in'));r.classList.remove('calm')}
 $('#tb-anime').onclick=()=>{S.anime=!S.anime;saveLocal();const root=document.documentElement,btn=$('#tb-anime'),st=$('#main').scrollTop;
-  root.classList.add('modesw','calm');clearTimeout(modeT);modeT=setTimeout(()=>root.classList.remove('modesw'),700);
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const b=btn.getBoundingClientRect(),fx=document.createElement('div');fx.className='anifx';
-    fx.style.cssText=`--px:${Math.round(b.left+b.width/2)}px;--py:${Math.round(b.top+b.height/2)}px;--pc:${S.anime?'#ff2e88':'#e8341c'}`;document.body.append(fx);setTimeout(()=>fx.remove(),650);
-    btn.classList.remove('pulse');void btn.offsetWidth;btn.classList.add('pulse')}
-  applyAni();lastRender='';const v=curView();requestAnimationFrame(()=>{$('#main').scrollTop=st});
-  if(v==='inicio'||v==='calendario'){RES.length?renderAll(true):loadCal()}
-  if(v==='siguiendo')renderFollows();
-  if(v==='catalogo'){cat.swap=1;loadProvs()}
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const swap=()=>{root.classList.add('calm');applyAni();lastRender='';const v=curView();$('#main').scrollTop=st;
+    if(v==='inicio'||v==='calendario'){RES.length?renderAll(true):loadCal()}
+    if(v==='siguiendo')renderFollows();
+    if(v==='catalogo'){cat.swap=1;loadProvs()}
+    $('#main').scrollTop=st};
+  btn.classList.remove('pulse');void btn.offsetWidth;btn.classList.add('pulse');
+  /* fundido lento entre el modo viejo y el nuevo (pedido del usuario: más sutil y más lento); sin View Transitions, colores que se funden */
+  if(!calm&&document.startViewTransition){root.classList.add('vtmode');const t=document.startViewTransition(swap);t.finished.finally(()=>root.classList.remove('vtmode'));return}
+  root.classList.add('modesw');clearTimeout(modeT);modeT=setTimeout(()=>root.classList.remove('modesw'),1100);
+  if(!calm){const b=btn.getBoundingClientRect(),fx=document.createElement('div');fx.className='anifx';
+    fx.style.cssText=`--px:${Math.round(b.left+b.width/2)}px;--py:${Math.round(b.top+b.height/2)}px;--pc:${S.anime?'#ff2e88':'#e8341c'}`;document.body.append(fx);setTimeout(()=>fx.remove(),1100)}
+  swap();
 };
 /* iOS: tras cerrar el teclado, devolver la vista a su sitio */
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)window.scrollTo(0,0)},60));
