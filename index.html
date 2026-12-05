@@ -101,6 +101,14 @@ main{grid-area:main;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overfl
 .thumb{width:44px;height:66px;object-fit:cover;border-radius:6px;background:var(--panel2);display:block}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:4px;background:var(--panel2);margin:3px 4px 0 0;white-space:nowrap}
 .tag.new{background:var(--red);color:#fff}
+.tag.hr{background:var(--ink);color:var(--bg);font-variant-numeric:tabular-nums}
+.grid>div[data-day]{cursor:pointer}
+.grid>div[data-day]:active{transform:scale(.96)}
+.dhead{padding:20px 20px 4px;position:sticky;top:0;background:var(--bg);z-index:1}
+.dhead h2{font-size:34px;padding-right:44px}
+.dl .ev{grid-template-columns:3.6em 44px minmax(0,1fr) auto;border-top:1px solid var(--line);padding:10px 0}
+.dl .tm{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.dl .tm small{display:block;font:600 12px Figtree,sans-serif;color:var(--soft)}
 .chk{width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--line)}
 .chk svg{width:22px;height:22px;opacity:.35}
 .chk.on{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -353,7 +361,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.4.0';
+const VERSION='1.5.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -367,6 +375,8 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 let today=ymd(new Date());
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
 const fmt=(s,o)=>parse(s).toLocaleDateString('es-ES',o);
 const fkey=f=>f.src+':'+f.type+':'+f.id;
 const isF=f=>S.follows.some(x=>fkey(x)===fkey(f));
@@ -425,10 +435,10 @@ const PN={'Disney Plus':'Disney+','Amazon Prime Video':'Prime Video','Apple TV P
 function provNames(wp){const r=wp?.results?.[S.region];return r?[...new Set((r.flatrate||[]).concat(r.free||[],r.ads||[]).map(p=>PN[p.provider_name]||p.provider_name))]:[]}
 async function info(f,force){
   const ck=fkey(f),c=S.cache[ck];
-  if(!force&&c&&c.v&&c.v.ver===4&&Date.now()-c.t<TTL)return c.v;
-  const v={ver:4,events:[],status:'',provs:[],overview:'',origin:'',country:''};
+  if(!force&&c&&c.v&&c.v.ver===5&&Date.now()-c.t<TTL)return c.v;
+  const v={ver:5,events:[],status:'',provs:[],overview:'',origin:'',country:''};
   if(f.src==='tmdb'&&f.type==='tv'){
-    const d=await tmdb('/tv/'+f.id,{append_to_response:'watch/providers'});
+    const d=await tmdb('/tv/'+f.id,{append_to_response:'watch/providers,external_ids'});
     v.status=STATUS[d.status]||d.status;v.provs=provNames(d['watch/providers']);v.overview=d.overview||'';
     v.origin=(d.networks||[]).map(n=>n.name).slice(0,2).join(', ');v.country=(d.origin_country||[])[0]||'';
     v.seasons=(d.seasons||[]).filter(s=>s.season_number>0&&s.episode_count>0).map(s=>({n:s.season_number,c:s.episode_count,date:s.air_date||''}));
@@ -440,6 +450,16 @@ async function info(f,force){
       const s=await tmdb('/tv/'+f.id+'/season/'+n);
       S.cache['season:'+f.id+':'+n]={t:Date.now(),v:(s.episodes||[]).map(e=>[n,e.episode_number,e.air_date||'',e.name||''])};
       for(const e of s.episodes||[])if(e.air_date)v.events.push({date:e.air_date,s:n,e:e.episode_number,label:'T'+n+' · E'+e.episode_number,title:e.name||'',first:e.episode_number===1});
+    }
+    /* hora exacta: TMDB solo da el día; TVmaze da el momento de emisión */
+    const ex=d.external_ids||{};
+    if(v.events.some(e=>e.date>=addDays(today,-2))&&(ex.tvdb_id||ex.imdb_id)){
+      try{
+        const sh=await maze('/lookup/shows?'+(ex.tvdb_id?'thetvdb='+ex.tvdb_id:'imdb='+ex.imdb_id));
+        const eps=await maze('/shows/'+sh.id+'/episodes');
+        const at={};for(const e of eps)if(e.airstamp&&e.number!=null)at[e.season+'-'+e.number]=e.airstamp;
+        for(const e of v.events){const a=at[e.s+'-'+e.e];if(a){const t=new Date(a);e.date=ymd(t);e.time=hm(t)}}
+      }catch(e){}
     }
   }else if(f.src==='tmdb'){
     const d=await tmdb('/movie/'+f.id,{append_to_response:'release_dates,watch/providers'});
@@ -461,7 +481,7 @@ async function info(f,force){
       if(e.number==null)continue;
       const date=e.airstamp?ymd(new Date(e.airstamp)):(e.airdate||'');
       v.eps.push([e.season,e.number,date,e.name||'']);
-      if(date)v.events.push({date,s:e.season,e:e.number,label:'T'+e.season+' · E'+e.number,title:e.name||'',first:e.number===1});
+      if(date)v.events.push({date,time:e.airstamp?hm(new Date(e.airstamp)):'',s:e.season,e:e.number,label:'T'+e.season+' · E'+e.number,title:e.name||'',first:e.number===1});
     }
   }
   S.cache[ck]={t:Date.now(),v};save();
@@ -513,7 +533,7 @@ function renderCal(){
     if(!v.events.some(e=>e.date>=today))nod.push({f,v});
     const p=progress(f,v);if(p.pending)pend.push({f,v,p});
   }
-  EV.sort((a,b)=>a.date.localeCompare(b.date)||a.f.name.localeCompare(b.f.name));
+  EV.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99')||a.f.name.localeCompare(b.f.name));
   const up=EV.filter(e=>e.date>=today);
   $('#calinfo').innerHTML=esc(up.length+' fechas próximas · '+S.follows.length+' títulos')+(S.key?'':' · <a href="#ajustes">Añade tu clave de TMDB</a> para películas y catálogo')+(errs.length?'<br><span class="err">'+errs.map(esc).join('<br>')+'</span>':'');
   $('#pending').innerHTML=pend.length?`<div class="sec"><h3>Para ver</h3><span class="muted small">${pend.reduce((a,x)=>a+x.p.pending,0)} sin ver</span></div>`+pend.map(({f,p})=>{const k=fkey(f),nx=p.next;
@@ -523,7 +543,7 @@ function renderCal(){
   $('#nodate').innerHTML=nod.length?'<div class="sec"><h3>Sin fecha anunciada</h3></div>'+nod.map(({f,v})=>`<div class="ev" data-open="${esc(fkey(f))}">${img(f.poster,'thumb')}<div class="t"><b>${esc(f.name)}</b><span class="muted small">${esc(v.status||'—')}</span></div></div>`).join(''):'';
   stag($('#upcoming'));stag($('#pending'));drawMonth();
 }
-const evHTML=e=>`<div class="ev cc" style="--c:${colOf(e.f)}" data-open="${esc(fkey(e.f))}">${img(e.f.poster,'thumb')}<div class="t"><b>${esc(e.f.name)}</b><span class="tag${e.first?' new':''}">${esc(e.first&&e.f.type==='tv'?e.label+' · estreno de temporada':e.label)}</span>${e.tv&&e.origin?`<span class="tag">${esc(e.origin)}</span>`:''}${e.title?`<div class="small">${esc(e.title)}</div>`:''}${e.provs.length?`<div class="muted small">En España: ${esc(e.provs.slice(0,3).join(', '))}</div>`:''}</div></div>`;
+const evHTML=e=>`<div class="ev cc" style="--c:${colOf(e.f)}" data-open="${esc(fkey(e.f))}">${img(e.f.poster,'thumb')}<div class="t"><b>${esc(e.f.name)}</b>${e.time?`<span class="tag hr">${esc(e.time)}</span>`:''}<span class="tag${e.first?' new':''}">${esc(e.first&&e.f.type==='tv'?e.label+' · estreno de temporada':e.label)}</span>${e.tv&&e.origin?`<span class="tag">${esc(e.origin)}</span>`:''}${e.title?`<div class="small">${esc(e.title)}</div>`:''}${e.provs.length?`<div class="muted small">En España: ${esc(e.provs.slice(0,3).join(', '))}</div>`:''}</div></div>`;
 function drawMonth(){
   const y=month.getFullYear(),m=month.getMonth();
   const t=month.toLocaleDateString('es-ES',{month:'long',year:'numeric'});$('#mtitle').textContent=t[0].toUpperCase()+t.slice(1);
@@ -533,11 +553,20 @@ function drawMonth(){
     const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);
     if(i===35&&d.getMonth()!==m)break;
     const es=EV.filter(e=>e.date===k);
-    h+=`<div class="${d.getMonth()!==m?'out':''}${k===today?' td':''}"><span class="n">${d.getDate()}</span>${es.slice(0,3).map(e=>`<span class="e" style="--c:${colOf(e.f)}" data-d="${k}" title="${esc(e.f.name+' '+e.label)}">${esc(e.f.name)}</span>`).join('')}${es.length>3?`<span class="muted">+${es.length-3}</span>`:''}</div>`;
+    h+=`<div data-day="${k}" role="button" tabindex="0" aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}: ${es.length} estrenos" class="${d.getMonth()!==m?'out':''}${k===today?' td':''}"><span class="n">${d.getDate()}</span>${es.slice(0,3).map(e=>`<span class="e" style="--c:${colOf(e.f)}" data-d="${k}" title="${esc(e.f.name+' '+e.label)}">${esc(e.f.name)}</span>`).join('')}${es.length>3?`<span class="muted">+${es.length-3}</span>`:''}</div>`;
   }
   $('#grid').innerHTML=h;
 }
-$('#grid').addEventListener('click',e=>{const d=e.target.dataset.d;if(d)document.getElementById('d-'+d)?.scrollIntoView({behavior:'smooth',block:'start'})});
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('[data-day]');if(c)openDay(c.dataset.day)});
+$('#grid').addEventListener('keydown',e=>{const c=e.target.closest('[data-day]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDay(c.dataset.day)}});
+document.addEventListener('click',e=>{const d=e.target.closest('.day .d');if(d){const k=d.closest('.day').id.slice(2);openDay(k)}});
+function openDay(k){
+  cur=null;const es=EV.filter(e=>e.date===k);
+  const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
+  const t=fmt(k,{weekday:'long',day:'numeric',month:'long'});
+  $('#panel').innerHTML=`<div class="dhead"><h2>${esc(t[0].toUpperCase()+t.slice(1))}</h2><p class="muted small">${es.length?es.length+' estreno'+(es.length>1?'s':'')+' de lo que sigues · horas de España':'Ningún estreno de lo que sigues este día'}</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pbody dl">${es.map(e=>`<div class="ev cc" style="--c:${colOf(e.f)}" data-open="${esc(fkey(e.f))}"><div class="tm">${e.time?esc(e.time):'—'}<small>${e.time?'h':'sin hora'}</small></div>${img(e.f.poster,'thumb')}<div class="t"><b>${esc(e.f.name)}</b><span class="tag${e.first?' new':''}">${esc(e.first&&e.f.type==='tv'?e.label+' · estreno de temporada':e.label)}</span>${e.tv&&e.origin?`<span class="tag">${esc(e.origin)}</span>`:''}${e.title?`<div class="small">${esc(e.title)}</div>`:''}${e.provs.length?`<div class="muted small">En España: ${esc(e.provs.slice(0,3).join(', '))}</div>`:''}</div><span class="muted" aria-hidden="true">›</span></div>`).join('')||'<div class="box">Toca otro día o sigue más series para llenar el calendario.</div>'}</div>`;
+  $('#panel').scrollTop=0;stag($('#panel .dl'));
+}
 const slide=c=>{const g=$('#grid');g.classList.remove('sl','sr');void g.offsetWidth;g.classList.add(c)};
 $('#prev').onclick=()=>{month.setMonth(month.getMonth()-1);drawMonth();slide('sl')};
 $('#next').onclick=()=>{month.setMonth(month.getMonth()+1);drawMonth();slide('sr')};
@@ -645,7 +674,7 @@ async function loadSeason(){
   if(v.eps){cur.eps=v.eps.filter(x=>x[0]===n);return}
   const ck='season:'+f.id+':'+n,c=S.cache[ck];
   if(c&&Date.now()-c.t<TTL){cur.eps=c.v;return}
-  cur.eps=null;drawSheet();
+  cur.eps=null;drawSheet(true);
   try{const s=await tmdb('/tv/'+f.id+'/season/'+n);cur.eps=(s.episodes||[]).map(e=>[n,e.episode_number,e.air_date||'',e.name||'']);S.cache[ck]={t:Date.now(),v:cur.eps};save()}catch(e){cur.eps=[];cur.err=e.message}
 }
 function drawSheet(keepScroll){
@@ -663,7 +692,7 @@ function drawSheet(keepScroll){
      let w='';
      if(f.type==='tv'){
        const nx=nxt[0],last=v.eps?[...v.eps].reverse().find(x=>x[2]&&x[2]<=today):null;
-       w+=`<p><b>Estreno original${o?' ('+esc(o)+')':''}:</b> ${nx?`T${nx.s} · E${nx.e} el ${fd(nx.date)}`:(/Finalizada|Cancelada/.test(v.status)?esc(v.status.toLowerCase()):'sin fecha anunciada para el próximo capítulo')}. <span class="muted">Es la fecha que usa el calendario.</span></p>`;
+       w+=`<p><b>Estreno original${o?' ('+esc(o)+')':''}:</b> ${nx?`T${nx.s} · E${nx.e} el ${fd(nx.date)}${nx.time?' a las '+esc(nx.time)+' (hora de España)':''}`:(/Finalizada|Cancelada/.test(v.status)?esc(v.status.toLowerCase()):'sin fecha anunciada para el próximo capítulo')}. <span class="muted">Es la fecha que usa el calendario.</span></p>`;
      }else if(v.world)w+=`<p><b>Estreno original${o?' ('+esc(o)+')':''}:</b> ${fd(v.world)}</p>`;
      w+=`<p><b>En España:</b> ${v.provs.length?esc(v.provs.join(', ')):'aún no está en ninguna plataforma de suscripción'}${f.type==='tv'&&v.provs.length?'. <span class="muted">Las plataformas no publican la fecha de cada capítulo en España; suelen subirlos el mismo día o unos días o semanas después.</span>':''}</p>`;
      h+=`<div class="box" style="padding:14px 16px;margin:8px 0 14px"><h3 style="font-size:22px">Dónde y cuándo</h3>${w}</div>`;}
@@ -673,7 +702,7 @@ function drawSheet(keepScroll){
       h+=`<div class="row between"><b>${p.seen} de ${p.aired} capítulos emitidos vistos</b>${nxt[0]?`<span class="muted small">Próximo: ${esc(fmt(nxt[0].date,{day:'numeric',month:'short'}))}</span>`:''}</div><div class="prog"><i style="width:${p.aired?Math.round(p.seen/p.aired*100):0}%"></i></div>`;
       const ss=seasonList(v);
       h+=`<div class="seasons">${ss.map(n=>`<button class="sm ${n===cur.season?'on':''}" data-season="${n}">Temporada ${n}</button>`).join('')}</div>`;
-      if(cur.eps===null)h+='<div class="sk skl" style="height:40px"></div><div class="sk skl" style="height:40px"></div>';
+      if(cur.eps===null)h+='<div style="min-height:60vh">'+'<div class="sk skl" style="height:48px"></div>'.repeat(6)+'</div>';
       else if(cur.eps){
         const av=cur.eps.filter(x=>x[2]&&x[2]<=today),all=av.length&&av.every(([s,e])=>isSeen(f,s,e));
         if(av.length)h+=`<div class="row" style="margin:4px 0 8px"><button class="sm ghost" data-sall="${all?0:1}">${all?'Quitar vistos de la temporada':'Marcar temporada como vista'}</button></div>`;
@@ -694,7 +723,7 @@ function closeSheet(){
 function refreshView(){const v=curView();if(v==='calendario'&&RES.length)renderCal();if(v==='siguiendo')renderFollows();if(v==='buscar'||v==='catalogo')document.querySelectorAll('.card[data-open]').forEach(c=>{const f=ITEMS.get(c.dataset.open);const has=c.querySelector('.fl');if(f&&isF(f)&&!has)c.querySelector('.pic').insertAdjacentHTML('beforeend',`<span class="fl pop">${ico('i-fol',18)}</span>`);if(f&&!isF(f)&&has)has.remove()})}
 $('#panel').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!cur)return;const f=cur.f;
-  if(b.dataset.season){cur.season=+b.dataset.season;await loadSeason();drawSheet(true);return}
+  if(b.dataset.season){cur.season=+b.dataset.season;const sx=$('#panel .seasons')?.scrollLeft||0;await loadSeason();drawSheet(true);const se=$('#panel .seasons');if(se)se.scrollLeft=sx;return}
   if(b.dataset.ep){
     const [s,ep]=b.dataset.ep.split('-').map(Number),val=!isSeen(f,s,ep);
     setSeen(f,[[s,ep]],val);drawSheet(true);
