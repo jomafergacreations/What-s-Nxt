@@ -465,6 +465,7 @@ img.fade.ld{opacity:1;filter:none}
 .stc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.stc::-webkit-scrollbar{display:none}
 .stc button{flex:none;min-height:34px;padding:0 12px;font-size:14px;border-color:var(--line);border-radius:99px}
 .stc button.on{background:var(--red);border-color:var(--red);color:#fff}
+.stc.gens{margin:12px -16px 4px;padding:0 16px 4px}
 .sti{display:grid;grid-template-columns:22px 64px 1fr;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .sti .stn{font:400 18px "Dela Gothic One","Big Shoulders Display",sans-serif;color:var(--red);padding-top:2px}
 .sti .stp{width:64px;height:92px;border-radius:10px;background:var(--panel2) center/cover}
@@ -624,6 +625,7 @@ button:active{transform:scale(.96)}
       <div class="provs" id="provs"></div>
       <div class="row between"><div class="seg"><button id="t-tv" class="on">Series</button><button id="t-movie">Películas</button></div>
         <select id="sort" style="width:auto;min-height:44px"><option value="popularity.desc">Más populares</option><option value="first_air_date.desc">Más recientes</option><option value="vote_average.desc">Mejor valoradas</option></select></div>
+      <div class="stc gens" id="gens" aria-label="Géneros"></div>
       <div class="cards" id="catalog"></div>
       <div class="row" style="justify-content:center;margin-top:24px"><button id="more" hidden>Cargar más</button></div>
     </div>
@@ -676,7 +678,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.33.0';
+const VERSION='1.34.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1495,7 +1497,7 @@ $('#sform').onsubmit=e=>{e.preventDefault();clearTimeout(stimer);search();$('#q'
 $('#q').addEventListener('input',()=>{$('#qclr').hidden=!$('#q').value;clearTimeout(stimer);stimer=setTimeout(search,450)});
 $('#qclr').addEventListener('pointerdown',e=>e.preventDefault());
 $('#qclr').onclick=()=>{$('#q').value='';$('#qclr').hidden=true;clearTimeout(stimer);sq++;$('#results').innerHTML='';$('#sextra').innerHTML='';$('#sinfo').textContent='';$('#q').focus()};
-let cat={prov:null,type:'tv',page:1,provs:[],key:null};
+let cat={prov:null,type:'tv',page:1,provs:[],key:null,gen:''};
 /* Las 15 plataformas más usadas en España, en este orden */
 const TOP=[/^Netflix$/i,/^Amazon Prime Video$/i,/^Disney Plus$/i,/^(HBO )?Max$/i,/^Apple TV( Plus|\+)$/i,/^Movistar Plus\+?$/i,/^SkyShowtime$/i,/^Filmin$/i,/^Crunchyroll$/i,/^Atres ?Player$/i,/^RTVE( Play)?$/i,/^(Mitele|Mediaset Infinity)$/i,/^Rakuten TV$/i,/^Pluto TV$/i,/^MUBI$/i];
 async function loadProvs(){
@@ -1518,6 +1520,7 @@ async function loadProvs(){
     S.myprovs.forEach(x=>{if(!S.shownprovs.includes(x))S.shownprovs.push(x)});
     save();
     drawProvs(true);
+    loadGens();
     reloadCat();
   }catch(err){cat.key=null;$('#catinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
 }
@@ -1555,15 +1558,35 @@ function pickProv(id){
   clearTimeout(cat.t);cat.t=setTimeout(reloadCat,250);
 }
 function reloadCat(){cat.prov=(S.myprovs||[]).join('|');if(!cat.prov)return;cat.page=1;$('#catalog').innerHTML='';loadCat()}
+/* géneros del catálogo: lista oficial de TMDB en español para series y películas.
+   TMDB no tiene «Terror», «Romance» ni «Suspense» como género de series: para series se buscan por palabra clave. */
+const GKW={tv:[['kw:horror','Terror'],['kw:romance','Romance'],['kw:thriller','Suspense']]};
+const GHIDE={tv:[10763,10767],movie:[10770]};/* noticias, talk shows, telefilmes */
+async function loadGens(){const t=cat.type,ck='gen:'+t,c=S.cache[ck];let L;
+  if(c&&Date.now()-c.t<30*864e5)L=c.v;
+  else{try{const d=await tmdb('/genre/'+t+'/list');L=(d.genres||[]).filter(g=>!GHIDE[t].includes(g.id)).map(g=>[String(g.id),GEN[g.id]||g.name]);S.cache[ck]={t:Date.now(),v:L};saveLocal()}catch(e){L=[]}}
+  L=L.concat(GKW[t]||[]).filter(([id])=>!(S.anime&&id==='16')).sort((a,b)=>a[1].localeCompare(b[1],'es'));
+  if(cat.gen&&!L.some(([id])=>id===cat.gen))cat.gen='';
+  $('#gens').innerHTML=`<button class="${cat.gen?'':'on'}" data-gen="">Todos los géneros</button>`+L.map(([id,n])=>`<button class="${cat.gen===id?'on':''}" data-gen="${esc(id)}">${esc(n)}</button>`).join('')}
+const KWID={};
+async function kwId(q){if(KWID[q])return KWID[q];const ck='kwid:'+q;if(S.cache[ck])return KWID[q]=S.cache[ck];
+  const d=await tmdb('/search/keyword',{query:q});const h=(d.results||[]).find(k=>k.name.toLowerCase()===q)||(d.results||[])[0];if(!h)return null;S.cache[ck]=h.id;saveLocal();return KWID[q]=h.id}
+async function genParams(){const g=cat.gen,base=S.anime?['16']:[];
+  if(!g)return base.length?{with_genres:base.join(',')}:{};
+  if(g.startsWith('kw:')){const id=await kwId(g.slice(3));return {...(base.length?{with_genres:base.join(',')}:{}),...(id?{with_keywords:id}:{})}}
+  return {with_genres:base.concat(g).join(',')}}
+$('#gens').addEventListener('click',e=>{const b=e.target.closest('[data-gen]');if(!b)return;cat.gen=b.dataset.gen;
+  $('#gens').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});reloadCat()});
 async function loadCat(){
   $('#catalog').insertAdjacentHTML('beforeend',skel(cat.page===1?8:4).replaceAll('class="card"','class="card skc"'));
   const sort=$('#sort').value.replace('first_air_date',cat.type==='movie'?'primary_release_date':'first_air_date');
   const rm=()=>$('#catalog').querySelectorAll('.skc').forEach(x=>x.remove());
   try{
-    const d=await tmdb('/discover/'+cat.type,{...(S.anime?{with_genres:16,with_origin_country:'JP'}:{}),watch_region:S.region,with_watch_providers:cat.prov,with_watch_monetization_types:'flatrate|free|ads',sort_by:sort,page:cat.page,'vote_count.gte':sort.startsWith('vote')?50:0,...(sort.includes('date')?{[cat.type==='movie'?'primary_release_date.lte':'first_air_date.lte']:today}:{})});
+    const gp=await genParams();
+    const d=await tmdb('/discover/'+cat.type,{...(S.anime?{with_origin_country:'JP'}:{}),...gp,watch_region:S.region,with_watch_providers:cat.prov,with_watch_monetization_types:'flatrate|free|ads',sort_by:sort,page:cat.page,'vote_count.gte':sort.startsWith('vote')?50:0,...(sort.includes('date')?{[cat.type==='movie'?'primary_release_date.lte':'first_air_date.lte']:today}:{})});
     rm();
     const names=cat.provs.filter(x=>(S.myprovs||[]).includes(String(x.provider_id))).map(x=>PN[x.provider_name]||x.provider_name);
-    $('#catinfo').textContent=d.total_results.toLocaleString('es-ES')+(S.anime?(cat.type==='tv'?' series de anime':' películas de anime'):(cat.type==='tv'?' series':' películas'))+' en '+(names.length>2?names.slice(0,-1).join(', ')+' y '+names[names.length-1]:names.join(' y '))+' · '+$('#region').selectedOptions[0].text+(names.length>1?' · toca una plataforma para quitarla o añadirla':'');
+    $('#catinfo').textContent=d.total_results.toLocaleString('es-ES')+(S.anime?(cat.type==='tv'?' series de anime':' películas de anime'):(cat.type==='tv'?' series':' películas'))+(cat.gen?' · '+($('#gens .on')?.textContent||''):'')+' en '+(names.length>2?names.slice(0,-1).join(', ')+' y '+names[names.length-1]:names.join(' y '))+' · '+$('#region').selectedOptions[0].text+(names.length>1?' · toca una plataforma para quitarla o añadirla':'');
     const n0=$('#catalog').children.length;
     $('#catalog').insertAdjacentHTML('beforeend',d.results.filter(r=>S.anime?isAniR(r):!isAniR(r)).map(r=>card(fromTmdb(r,cat.type))).join(''));
     [...$('#catalog').children].slice(n0).forEach((c,i)=>c.style.setProperty('--i',i%16));
@@ -1573,7 +1596,7 @@ async function loadCat(){
 $('#provs').addEventListener('click',e=>{if(e.target.closest('#editprovs')){provsSheet();return}const b=e.target.closest('button[data-p]');if(b){pickProv(b.dataset.p);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}});
 $('#more').onclick=()=>{cat.page++;loadCat()};
 $('#sort').onchange=()=>reloadCat();
-for(const t of ['tv','movie'])$('#t-'+t).onclick=()=>{cat.type=t;$('#t-tv').classList.toggle('on',t==='tv');$('#t-movie').classList.toggle('on',t==='movie');reloadCat()};
+for(const t of ['tv','movie'])$('#t-'+t).onclick=()=>{cat.type=t;loadGens();$('#t-tv').classList.toggle('on',t==='tv');$('#t-movie').classList.toggle('on',t==='movie');reloadCat()};
 
 /* ---------- siguiendo ---------- */
 function renderFollows(){
@@ -1826,7 +1849,7 @@ function autoTheme(P,c){if(!c)return;const [h,sa]=hsl(c),S2=Math.min(90,Math.max
   let st=document.getElementById('autoth');if(!st){st=document.createElement('style');st.id='autoth';document.head.append(st)}
   st.textContent=`.panel.th-auto{--red:hsl(${h} ${S2}% 64%);--on:#0b0b0b;--a1:hsl(${h} ${Math.min(sa,70)}% 22%);--a2:hsl(${h} ${Math.min(sa,60)}% 9%)}`;
   P.classList.add('th-auto')}
-const GEN={28:'Acción',12:'Aventura',16:'Animación',35:'Comedia',80:'Crimen',99:'Documental',18:'Drama',10751:'Familia',14:'Fantasía',36:'Historia',27:'Terror',10402:'Música',9648:'Misterio',10749:'Romance',878:'Ciencia ficción',53:'Suspense',10752:'Bélica',37:'Western',10759:'Acción y aventura',10765:'Ciencia ficción y fantasía',10768:'Bélica y política'};
+const GEN={28:'Acción',12:'Aventura',16:'Animación',35:'Comedia',80:'Crimen',99:'Documental',18:'Drama',10751:'Familia',14:'Fantasía',36:'Historia',27:'Terror',10402:'Música',9648:'Misterio',10749:'Romance',878:'Ciencia ficción',53:'Suspense',10752:'Bélica',37:'Western',10759:'Acción y aventura',10765:'Ciencia ficción y fantasía',10768:'Bélica y política',10762:'Infantil',10764:'Reality',10766:'Telenovela'};
 function drawSheet(keepScroll){
   if(!cur)return;
   const {f,v}=cur,P=$('#panel'),top=P.scrollTop,k=reg(f),fol=isF(f);
@@ -1967,6 +1990,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.34.0',items:['El catálogo tiene filtro por género (terror, drama, comedia, crimen, ciencia ficción, documental, western…), con todos los géneros de TMDB para series y películas.','Funciona igual en el modo anime, combinado con el anime.']},
  {v:'1.33.0',items:['El diseño de ficha con portada grande se aplica ya a todas las fichas, también a las series (con temporadas y capítulos junto a la portada).']},
  {v:'1.32.0',items:['Las fichas sin tema propio se tiñen con el color predominante de su portada: el fondo y los detalles de color se adaptan a cada título.']},
  {v:'1.31.0',items:['Prueba de diseño en las fichas de películas: portada grande arriba a la izquierda y, a su derecha, título, puntuación, estreno, duración y género.']},
