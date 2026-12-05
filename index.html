@@ -364,7 +364,8 @@ button.lnk{border:0;min-height:36px;padding:0;color:var(--red);font-weight:700;m
 .uni .uit .t{display:flex;flex-direction:column;gap:2px;line-height:1.25}
 .uni .uit .tag{align-self:flex-start;margin-top:4px}
 .ftabs{display:flex;gap:4px;margin:18px -20px 0;padding:0 20px;border-bottom:1px solid var(--line)}
-.ftabs button{flex:1;min-height:46px;border:0;border-radius:0;background:none;color:var(--soft);font-weight:700;position:relative;padding:0 4px}
+.ftabs{overflow-x:auto;scrollbar-width:none}.ftabs::-webkit-scrollbar{display:none}
+.ftabs button{flex:1 0 auto;min-height:46px;border:0;border-radius:0;background:none;color:var(--soft);font-weight:700;position:relative;padding:0 4px}
 .ftabs button.on{color:var(--ink)}
 .ftabs button.on::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--red)}
 .tabp{padding-top:8px;min-height:40vh}
@@ -441,6 +442,13 @@ img.fade.ld{opacity:1;filter:none}
 @media(max-width:388px){:root.ani header h1 a::after{display:none}}
 @keyframes anifx{from{opacity:.95;transform:scale(1.4)}to{opacity:0;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.anifx{display:none}}
+/* OVAs y películas de anime */
+.mal{display:grid;gap:10px;margin-top:12px}
+.mi{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;text-decoration:none;padding:8px;border-radius:12px;background:var(--panel)}
+.mi img,.mi .ph{width:56px;height:80px;object-fit:cover;border-radius:8px;background:var(--panel2)}
+.mi b{display:block;line-height:1.25}
+.tag.ty{background:var(--ink);color:var(--bg)}
+.tag.can-c{background:var(--ok);color:#fff}.tag.can-n{background:#f5a524;color:#111}.tag.can-r{background:var(--panel2);color:var(--soft)}
 /* escritorio: pestañas en la barra superior */
 @media(min-width:900px){
 body{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head tabs tools" "main main main"}
@@ -636,7 +644,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.25.0';
+const VERSION='1.26.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1458,6 +1466,73 @@ async function loadSeason(){
   cur.eps=null;drawSheet(true);
   try{const s=await tmdb('/tv/'+sid+'/season/'+sn);const rows=(s.episodes||[]).map(e=>[sn,e.episode_number,e.air_date||'',e.name||'']);S.cache[ck]={t:Date.now(),v:rows};save();cur.eps=rows.map(x=>[n,x[1],x[2],x[3]])}catch(e){cur.eps=[];cur.err=e.message}
 }
+/* ---------- anime: OVAs, especiales y películas (MyAnimeList vía Jikan, sin clave) ----------
+   Canon según cómo MyAnimeList relaciona cada título con la serie:
+   secuela/precuela = canónica · historia paralela, spin-off o versión alternativa = no canónica · resumen = recopilatorio.
+   MALC corrige a mano los casos famosos en que esa regla falla (true = canónica). */
+const JK='https://api.jikan.moe/v4',MALTTL=7*864e5;
+const MALC=[[/mugen ressha|mugen train/i,true],[/jujutsu kaisen 0/i,true],[/^the last: naruto the movie/i,true],[/^boruto: naruto the movie/i,true]];
+const MTY={OVA:'OVA',Movie:'Película',Special:'Especial','TV Special':'Especial',ONA:'ONA'};
+const CANR={Sequel:'c',Prequel:'c','Parent story':'c','Full story':'c',Summary:'r','Side story':'n','Spin-off':'n','Alternative version':'n','Alternative setting':'n',Other:'n',Character:'n'};
+const zz=ms=>new Promise(r=>setTimeout(r,ms));
+let jq=Promise.resolve();
+function jik(path){const run=async()=>{for(let i=0;i<3;i++){let r;try{r=await fetch(JK+path)}catch(e){throw new Error('Sin conexión con MyAnimeList.')}
+    if(r.status===429){await zz(1500);continue}if(!r.ok)throw new Error('MyAnimeList respondió '+r.status);return r.json()}throw new Error('MyAnimeList está saturado; prueba en un rato.')};
+  const p=jq.then(run);jq=p.then(()=>zz(420),()=>zz(420));return p}
+const malTitle=d=>d.title_english||d.title||'';
+function malCanon(d,rel){const t=[d.title,d.title_english,...(d.titles||[]).map(x=>x.title)].filter(Boolean).join(' | ');
+  for(const [re,c] of MALC)if(re.test(t))return c?'c':'n';
+  return CANR[rel]||'n'}
+async function malFind(f,v,want){
+  const y=(v.first||'').slice(0,4),qs=[...new Set([v.orig,f.name].filter(Boolean))];
+  for(const q of qs){const d=await jik('/anime?limit=10&q='+encodeURIComponent(q.slice(0,80)));
+    const L=(d.data||[]).filter(a=>want.includes(a.type));if(!L.length)continue;
+    const yr=a=>String(a.aired?.prop?.from?.year||a.year||'');
+    return (L.find(a=>y&&yr(a)===y)||L.sort((a,b)=>(b.members||0)-(a.members||0))[0]).mal_id}
+  return null}
+const malItem=(d,rel)=>({id:d.mal_id,t:malTitle(d),o:d.title&&d.title!==malTitle(d)?d.title:'',ty:MTY[d.type]||d.type,y:(d.aired?.from||'').slice(0,10),ep:d.episodes||0,img:d.images?.jpg?.image_url||'',rel,c:malCanon(d,rel)});
+async function loadMal(c){
+  const {f,v}=c,ck='mal:'+fkey(f),hit=S.cache[ck];
+  if(hit&&Date.now()-hit.t<MALTTL){c.mal=hit.v;return}
+  const redraw=()=>{if(cur===c)drawSheet(true)};
+  try{
+    if(f.type==='movie'){
+      const id=await malFind(f,v,['Movie']);if(!id){c.mal={none:1};return}
+      const d=(await jik('/anime/'+id+'/full')).data,R=d.relations||[];
+      const has=k=>R.some(x=>x.relation===k&&x.entry.some(e=>e.type==='anime'));
+      const ov=MALC.find(([re])=>re.test([d.title,d.title_english].join(' | ')));
+      const cn=ov?(ov[1]?'c':'n'):has('Full story')?'r':(has('Sequel')||has('Prequel'))?'c':'n';
+      const par=(R.find(x=>/Parent story|Prequel|Full story/.test(x.relation))?.entry||[]).find(e=>e.type==='anime');
+      c.mal={movie:1,id,c:cn,par:par?.name||''};
+    }else{
+      const id=await malFind(f,v,['TV']);if(!id){c.mal={none:1};return}
+      const out=[],seen=new Set([id]),q=[id];let n=0;c.mal={items:out,busy:1};redraw();
+      while(q.length&&n<28){const nid=q.shift();n++;
+        const d=(await jik('/anime/'+nid+'/full')).data;if(!d)continue;
+        for(const g of d.relations||[])for(const e of g.entry){if(e.type!=='anime'||seen.has(e.mal_id))continue;seen.add(e.mal_id);
+          if(n>=28)break;n++;
+          const x=(await jik('/anime/'+e.mal_id+'/full')).data;if(!x)continue;
+          if(x.type==='TV'){if(/Sequel|Prequel|Parent story/.test(g.relation))q.push(x.mal_id);continue}
+          if(!MTY[x.type])continue;
+          out.push(malItem(x,g.relation));out.sort((a,b)=>(a.y||'9').localeCompare(b.y||'9'));redraw()}
+      }
+      c.mal={items:out};
+    }
+    S.cache[ck]={t:Date.now(),v:c.mal};saveLocal();
+  }catch(e){c.mal={err:e.message}}
+  redraw();
+}
+const CANL={c:['Canónica','can-c'],n:['No canónica','can-n'],r:['Recopilatorio','can-r']};
+function malHTML(m){
+  if(!m||m.busy&&!m.items?.length)return `<p class="muted small">Buscando OVAs, especiales y películas en MyAnimeList…</p>`+'<div class="sk skl" style="height:64px"></div>'.repeat(3);
+  if(m.err)return `<p class="err small">${esc(m.err)}</p>`;
+  if(m.none)return '<p class="muted small">No he encontrado este anime en MyAnimeList.</p>';
+  const L=m.items||[];
+  let h=L.length?`<div class="mal">${L.map(x=>`<a class="mi" href="https://myanimelist.net/anime/${x.id}" target="_blank" rel="noopener">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<div><b>${esc(x.t)}</b><div><span class="tag ty">${esc(x.ty)}</span><span class="tag ${CANL[x.c][1]}">${CANL[x.c][0]}</span></div><span class="muted small">${esc([x.y?x.y.slice(0,4):'',x.ep>1?x.ep+' cap.':'',x.o].filter(Boolean).join(' · '))}</span></div></a>`).join('')}</div>`
+    :(m.busy?'':'<p class="muted">No tiene OVAs, especiales ni películas.</p>');
+  if(m.busy)h+='<p class="muted small">Buscando más…</p>';
+  return h+'<p class="muted small" style="margin-top:12px">Datos de MyAnimeList. Canónica = continúa o completa la historia de la serie; no canónica = historia aparte o versión alternativa; recopilatorio = resume capítulos ya emitidos.</p>';
+}
 function drawSheet(keepScroll){
   if(!cur)return;
   const {f,v}=cur,P=$('#panel'),top=P.scrollTop,k=reg(f),fol=isF(f);
@@ -1491,6 +1566,7 @@ function drawSheet(keepScroll){
      if(v.cont)w+=`<p><b>Continúa como «${esc(v.cont.name)}»:</b> desde la temporada ${v.cont.off+1}. <span class="muted">Se estrenó con otro título y las bases de datos la tratan como serie aparte; aquí la ves unida como una temporada más.</span></p>`;
      {const B=f.type==='tv'&&contFrom(f,v);if(B)w+=`<p><b>Es la continuación de «${esc(B.es)}».</b> <span class="muted">Si sigues «${esc(B.es)}», ya la tienes unida allí como una temporada más.</span></p>`}
      w+=`<p><b>En España:</b> ${v.provs.length?esc(v.provs.join(', ')):'aún no está en ninguna plataforma de suscripción'}${f.type==='tv'&&v.provs.length?'. <span class="muted">Las plataformas no publican la fecha de cada capítulo en España; suelen subirlos el mismo día o unos días o semanas después.</span>':''}</p>`;
+     if(f.type==='movie'&&isAni(v)){const m=cur.mal;w+=m?.movie?`<p><b>Canon:</b> <span class="tag ${CANL[m.c][1]}">${CANL[m.c][0]}</span>${m.par?` <span class="muted">· de «${esc(m.par)}»</span>`:''}</p>`:m&&!m.movie?'':'<p class="muted small">Comprobando si es canónica…</p>'}
      h+=`<div class="box" style="padding:14px 16px;margin:8px 0 14px"><h3 style="font-size:22px">Dónde y cuándo</h3>${w}</div>`;}
     let TR='',CA='',EP='',RC='';
     {const x=cur.x;RC=`<h3 class="sec">Similares a «${esc(f.name)}»</h3>`;
@@ -1520,9 +1596,10 @@ function drawSheet(keepScroll){
     }
     {const fr=franchiseOf(f,v);const U=univOf(f,v)||(KWU[fr]||null);const C=!U&&v.coll?{id:'c'+v.coll.id,name:v.coll.name,coll:v.coll.id}:null;const X=U||C;
      if(X){cur.univ=X;h+=`<button class="univ" data-univ>${ico('i-cat',22)}<span><b>${esc(X.name)}</b><span class="muted small">${U?(U.kwq?'Todas sus películas y series · ver orden':U.items.length+' títulos del universo · ver orden para verlos'):'Saga de películas · ver orden'}</span></span><span aria-hidden="true" class="chev">›</span></button>`}}
-    const tabs=(f.type==='tv'?[['eps','Capítulos']]:[]).concat([['cast','Reparto'],['vids','Tráilers'],['rec','Similares']]);
+    const ani=isAni(v);if(ani&&cur.mal===undefined){cur.mal=null;loadMal(cur)}
+    const tabs=(f.type==='tv'?[['eps','Capítulos']]:[]).concat(f.type==='tv'&&ani?[['ova','OVAs y pelis']]:[],[['cast','Reparto'],['vids','Tráilers'],['rec','Similares']]);
     if(!tabs.some(t=>t[0]===cur.tab))cur.tab=tabs[0][0];
-    h+=`<div class="ftabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${cur.tab===k}" class="${cur.tab===k?'on':''}">${l}</button>`).join('')}</div><div class="tabp">${cur.tab==='eps'?EP:cur.tab==='cast'?CA:cur.tab==='vids'?TR:RC}</div>`;
+    h+=`<div class="ftabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${cur.tab===k}" class="${cur.tab===k?'on':''}">${l}</button>`).join('')}</div><div class="tabp">${cur.tab==='eps'?EP:cur.tab==='ova'?malHTML(cur.mal):cur.tab==='cast'?CA:cur.tab==='vids'?TR:RC}</div>`;
   }
   h+='</div>';
   P.innerHTML=h;
@@ -1586,6 +1663,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.26.0',items:['Las fichas de anime tienen una pestaña nueva, «OVAs y pelis», con sus OVAs, especiales y películas.','Cada uno indica si es canónico, no canónico o un recopilatorio. Las películas de anime lo indican en su propia ficha.']},
  {v:'1.25.0',items:['Nuevo modo anime: actívalo con el botón «Anime» de la barra superior.','Con el modo activo, Inicio, Calendario, Catálogo y Siguiendo muestran solo anime; sin él, el anime no aparece mezclado con el resto.','La interfaz cambia a estilo anime: rosa neón, titulares de cartel japonés, líneas de velocidad y trama de puntos.']},
  {v:'1.24.0',items:['Nueva barra inferior con la identidad de la app: iconos de cine (claqueta, calendario con la flecha de «Nxt», pantalla y entrada), textos con la tipografía del logo y la pestaña activa en un cuadro rojo como el icono.']},
  {v:'1.23.4',items:['El título y los iconos de la barra roja ya no se ven borrosos: quedan por debajo del difuminado que pone el iPhone bajo la hora y la batería.']},
