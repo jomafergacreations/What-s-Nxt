@@ -445,7 +445,11 @@ img.fade.ld{opacity:1;filter:none}
 .anifx{position:fixed;inset:0;z-index:60;pointer-events:none;background:var(--pc);opacity:.32;clip-path:circle(0 at var(--px) var(--py));animation:anipulse .6s cubic-bezier(.3,.7,.3,1) forwards}
 @keyframes anipulse{60%{opacity:.2}to{opacity:0;clip-path:circle(150vmax at var(--px) var(--py))}}
 :root.modesw body,:root.modesw main,:root.modesw .card .pic,:root.modesw .box,:root.modesw #tabs,:root.modesw #tabs .pill,:root.modesw .anitg,:root.modesw .lb,:root.modesw button{transition:background-color .45s,color .45s,border-color .45s,box-shadow .45s}
-:root.modesw main .card,:root.modesw main .day,:root.modesw main .list .it,:root.modesw main .ev,:root.modesw main .provs button,:root.modesw main .ep,:root.modesw main .hero.big,:root.modesw .view.on{animation:none!important}
+/* tras cambiar de modo no se repite ninguna entrada (ni el barrido de la vista) hasta que se cambie de pestaña */
+:root.calm main .card,:root.calm main .day,:root.calm main .list .it,:root.calm main .ev,:root.calm main .provs button:not(.pop),:root.calm main .ep,:root.calm main .hero.big,:root.calm .view.on,:root.calm main img.fade{animation:none!important;transition:none!important}
+:root.calm main img.fade.ld{opacity:1;filter:none}
+.hero.big.in{animation:none}
+:root.calm #catalog.swapping{opacity:.6;transition:opacity .2s!important}
 :root.modesw main .wrap{animation:modefade .4s ease both}@keyframes modefade{from{opacity:.55}}
 #tb-anime.pulse{animation:btnpulse .45s cubic-bezier(.2,1.6,.4,1)}@keyframes btnpulse{40%{transform:scale(1.14)}}
 @media(max-width:440px){:root.ani header h1 a::after{display:none}}
@@ -484,7 +488,7 @@ img.fade.ld{opacity:1;filter:none}
 .ffoot .lnk{text-decoration:underline;font-weight:600}.ffoot .pri{flex:1;max-width:240px;text-transform:uppercase;letter-spacing:.04em;font-size:14px;border-radius:4px}
 /* «Quiero empezar a ver anime» */
 /* modo anime sin recolocar: «Quiero empezar a ver anime» comparte fila con la ruleta en Inicio y va junto al título en Catálogo */
-.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0fr);gap:0;margin:4px 0 18px;min-height:98px;transition:grid-template-columns .45s cubic-bezier(.2,.8,.2,1),gap .45s}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0fr);gap:0;margin:4px 0 18px;min-height:98px}
 .duo .rndbtn{margin:0;min-height:98px}
 .duo .stbtn{contain:size;max-height:none;height:auto;min-height:0;margin:0;padding:0;grid-template-columns:auto minmax(0,1fr);border-radius:22px}
 .duo .stbtn .muted,.duo .stbtn .chev{display:none}
@@ -761,7 +765,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.48.0';
+const VERSION='1.48.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1362,7 +1366,7 @@ function heroHTML(n,v){
   const th=themeOf(v,n.f),big=isBig(v,th,n),k=fkey(n.f);
   const kind=n.tv?(n.first?'Estreno de temporada':'Nuevo capítulo'):(/Cines/.test(n.label)?'Estreno en cines':/Digital/.test(n.label)?'Llega a plataformas':'Estreno');
   const key=n.date+'|'+(n.time||'');
-  return `<div class="hero th-${th}${big?' big':''}${v.backdrop?' hasbg':''}" data-open="${esc(k)}">${v.backdrop?`<div class="bg"><img class="fade" src="${esc(v.backdrop)}" alt=""></div>`:''}<div class="fx" aria-hidden="true"></div>
+  return `<div class="hero th-${th}${big?' big':''}${v.backdrop?' hasbg':''}" data-open="${esc(k)}">${v.backdrop?`<div class="bg"><img class="fade${LOADED.has(v.backdrop)?' ld':''}" src="${esc(v.backdrop)}" alt=""></div>`:''}<div class="fx" aria-hidden="true"></div>
     ${img(n.f.poster,'ph')}<div class="hc"><div class="k">${big?'Gran estreno · ':''}Lo siguiente · ${esc(kind)}</div><h3>${esc(n.f.name)}</h3><div class="sub">${n.tv?esc(n.label)+' · ':''}${esc(when(n))}</div>
     ${big?`<div class="seg4" data-cdx="${esc(key)}">${segHTML(key)}</div>`:`<div class="cd" data-cd="${esc(key)}">${esc(countdown(n))}</div>`}</div></div>`;
 }
@@ -1649,7 +1653,9 @@ function pickProv(id){
 }
 function reloadCat(){const vi=visIds();let my=(S.myprovs||[]).filter(x=>vi.has(x));
   if(!my.length){const f0=visProvs().map(p=>String(p.provider_id)).find(x=>S.shownprovs.includes(x))||visProvs()[0]&&String(visProvs()[0].provider_id);if(f0){my=[f0];if(!S.myprovs.includes(f0)){S.myprovs.push(f0);save()}drawProvs(false)}}
-  cat.prov=my.join('|');if(!cat.prov)return;cat.page=1;$('#catalog').innerHTML='';loadCat()}
+  cat.prov=my.join('|');if(!cat.prov)return;cat.page=1;
+  /* al cambiar de modo se dejan las tarjetas viejas hasta que llegan las nuevas: sin hueco ni esqueletos */
+  if(cat.swap&&$('#catalog').children.length)$('#catalog').classList.add('swapping');else $('#catalog').innerHTML='';cat.swap=0;loadCat()}
 /* ---------- filtros del catálogo: panel «Filtrar y ordenar» (estilo tienda: secciones plegables + «Ver N resultados») ----------
    Géneros: lista oficial de TMDB en español. TMDB no tiene «Terror», «Romance» ni «Suspense» como género de series: ahí van por palabra clave. */
 const GKW={tv:[['kw:horror','Terror'],['kw:romance','Romance'],['kw:thriller','Suspense']]};
@@ -1720,18 +1726,19 @@ document.addEventListener('click',e=>{if(!FD||!e.target.closest('.fpanel'))retur
 document.addEventListener('change',e=>{const r=e.target.closest('[data-fr]');if(!r||!FD)return;FD.draft.sort=r.value;drawFilter();fCount()});
 $('#fbtn').onclick=()=>filterSheet();
 async function loadCat(){
-  $('#catalog').insertAdjacentHTML('beforeend',skel(cat.page===1?8:4).replaceAll('class="card"','class="card skc"'));
+  const sw=$('#catalog').classList.contains('swapping');
+  if(!sw)$('#catalog').insertAdjacentHTML('beforeend',skel(cat.page===1?8:4).replaceAll('class="card"','class="card skc"'));
   const rm=()=>$('#catalog').querySelectorAll('.skc').forEach(x=>x.remove());
   try{
     const d=await discover(cat.f,cat.page);
-    rm();
+    rm();if(sw){$('#catalog').innerHTML='';$('#catalog').classList.remove('swapping')}
     const names=visProvs().filter(x=>(S.myprovs||[]).includes(String(x.provider_id))).map(x=>PN[x.provider_name]||x.provider_name);
     const one=d.total_results===1;$('#catinfo').textContent=d.total_results.toLocaleString('es-ES')+(cat.type==='tv'?(one?' serie':' series'):(one?' película':' películas'))+(S.anime?' de anime':'')+' en '+(names.length>2?names.slice(0,-1).join(', ')+' y '+names[names.length-1]:names.join(' y '))+' · '+$('#region').selectedOptions[0].text+(names.length>1?' · toca una plataforma para quitarla o añadirla':'');
     const n0=$('#catalog').children.length;
     $('#catalog').insertAdjacentHTML('beforeend',d.results.filter(r=>S.anime?isAniR(r):!isAniR(r)).map(r=>card(fromTmdb(r,cat.type))).join(''));
     [...$('#catalog').children].slice(n0).forEach((c,i)=>c.style.setProperty('--i',i%16));
     $('#more').hidden=cat.page>=Math.min(d.total_pages,500);
-  }catch(err){rm();$('#catinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
+  }catch(err){rm();$('#catalog').classList.remove('swapping');$('#catinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
 }
 $('#provs').addEventListener('click',e=>{if(e.target.closest('#editprovs')){provsSheet();return}const b=e.target.closest('button[data-p]');if(b){pickProv(b.dataset.p);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}});
 $('#more').onclick=()=>{cat.page++;loadCat()};
@@ -2199,6 +2206,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.48.1',items:['Al cambiar entre modo anime y normal la pantalla ya no da saltos: los botones de Inicio no se estrechan por el camino, nada vuelve a entrar animado y el catálogo cambia de golpe sin quedarse vacío.']},
  {v:'1.48.0',items:['Cambiar entre modo anime y normal es más suave: un pulso de color desde el botón, los colores se funden y nada cambia de sitio.']},
  {v:'1.47.0',items:['What\'s Nxt vuelve a centrarse solo en series y películas. Libros y Videojuegos pasan a ser una app aparte que haremos más adelante (lo que guardaste allí sigue en tu móvil, no se ha borrado).']},
  {v:'1.38.0',items:['Ruleta «¿Qué vemos hoy?»: nuevo botón «Ya la he visto». La marca como vista en tu cuenta y elige otra; lo que ya has visto no vuelve a salir.']},
@@ -2387,7 +2395,7 @@ $('#hback').onclick=()=>{$('#q').blur();location.hash=lastNonSearch&&lastNonSear
 const VIEWS=['inicio','calendario','catalogo','buscar','siguiendo','ajustes'];
 const curView=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
 function route(){
-  const v=curView();closeSheet();
+  const v=curView();closeSheet();calmOff();
   VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));
   $('#tb-buscar').classList.toggle('on',v==='buscar');document.body.classList.toggle('sch',v==='buscar');if(v==='buscar')lastNonSearch=lastNonSearch||'#inicio';else lastNonSearch='#'+v;$('#tb-ajustes').classList.toggle('on',v==='ajustes');
@@ -2407,15 +2415,17 @@ function applyAni(){document.documentElement.classList.toggle('ani',!!S.anime);$
 applyAni();
 /* cambio de modo: un pulso de color desde el botón, colores que se funden y nada se recoloca (sin animaciones de entrada) */
 let modeT=0;
+function calmOff(){const r=document.documentElement;if(!r.classList.contains('calm'))return;
+  document.querySelectorAll('main .card,main .day,main .list .it,main .ev,main .provs button,main .ep,main .hero.big').forEach(x=>x.classList.add('in'));r.classList.remove('calm')}
 $('#tb-anime').onclick=()=>{S.anime=!S.anime;saveLocal();const root=document.documentElement,btn=$('#tb-anime'),st=$('#main').scrollTop;
-  root.classList.add('modesw');clearTimeout(modeT);modeT=setTimeout(()=>root.classList.remove('modesw'),700);
+  root.classList.add('modesw','calm');clearTimeout(modeT);modeT=setTimeout(()=>root.classList.remove('modesw'),700);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const b=btn.getBoundingClientRect(),fx=document.createElement('div');fx.className='anifx';
     fx.style.cssText=`--px:${Math.round(b.left+b.width/2)}px;--py:${Math.round(b.top+b.height/2)}px;--pc:${S.anime?'#ff2e88':'#e8341c'}`;document.body.append(fx);setTimeout(()=>fx.remove(),650);
     btn.classList.remove('pulse');void btn.offsetWidth;btn.classList.add('pulse')}
   applyAni();lastRender='';const v=curView();requestAnimationFrame(()=>{$('#main').scrollTop=st});
   if(v==='inicio'||v==='calendario'){RES.length?renderAll(true):loadCal()}
   if(v==='siguiendo')renderFollows();
-  if(v==='catalogo')loadProvs();
+  if(v==='catalogo'){cat.swap=1;loadProvs()}
 };
 /* iOS: tras cerrar el teclado, devolver la vista a su sitio */
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)window.scrollTo(0,0)},60));
