@@ -606,6 +606,7 @@ header{transition:background-color .4s}
 .gmscore .mc{position:static;display:inline-block;min-width:34px;height:30px;padding:0 6px;border-radius:7px;background:#f5a524;color:#111;font:700 16px/30px "Chakra Petch",system-ui,sans-serif;text-align:center}
 .gmr{font-weight:700}
 .gmfacts{margin:6px 0 4px}
+.gplay{margin:2px 0 8px}.gplay .lgen{margin-top:6px;flex-wrap:wrap}
 .gshots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
 .gshots img{flex:0 0 78%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;scroll-snap-align:start;background:var(--panel2)}
 :root.w-game .lgen button.on,:root.w-game .bst button.on{box-shadow:0 0 0 1px var(--red),0 0 14px -2px color-mix(in srgb,var(--red) 70%,transparent)}
@@ -895,7 +896,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.41.0';
+const VERSION='1.42.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2334,6 +2335,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.42.0',items:['Videojuegos: en la ficha de un juego de tu colección eliges en qué plataforma lo juegas, y se ve en sus tarjetas («En PlayStation 5»).','Búsqueda de juegos más ágil: cancela la búsqueda anterior al seguir escribiendo y pide menos resultados.']},
  {v:'1.41.0',items:['Cambiar de mundo es más fácil: toca el logo de arriba (pone debajo en qué mundo estás) y elige Series y pelis, Libros o Videojuegos. Ya no se cambia deslizando, para que no salte al bajar las notificaciones.','Libros: si Google Books está saturado, la app busca sola en Open Library.']},
  {v:'1.40.0',items:['Videojuegos ya funciona (con tu clave de RAWG): Inicio con lo que juegas y la cuenta atrás de tus próximos lanzamientos, Lanzamientos por mes y plataforma, Explorar por género y puntuación, y tu Colección (Jugando, Pendientes, Completados).']},
  {v:'1.39.0',items:['Nuevo: What\'s Nxt ahora tiene tres mundos. Toca el logo de arriba para pasar de Series y pelis a Libros y Videojuegos.','Libros: tu estantería (Leyendo, Quiero leer, Leídos) con la página por la que vas, novedades por género, buscador por título, autor o ISBN y lo último de tus autores.','Videojuegos llega en la próxima versión: ya puedes guardar tu clave de RAWG.']},
@@ -2719,11 +2721,11 @@ const GM=new Map();
 const GGT={Action:'Acción',Adventure:'Aventura',RPG:'Rol',Shooter:'Disparos',Puzzle:'Puzles',Racing:'Carreras',Sports:'Deportes',Strategy:'Estrategia',Simulation:'Simulación',Fighting:'Lucha',Indie:'Indie',Family:'Familiar',Platformer:'Plataformas',Arcade:'Arcade',Casual:'Casual','Massively Multiplayer':'Multijugador masivo','Board Games':'Juegos de mesa',Card:'Cartas',Educational:'Educativo'};
 const fromRW=g=>({id:String(g.id),t:g.name||'',c:g.background_image||'',d:g.released||'',y:(g.released||'').slice(0,4),tba:!!g.tba,pl:(g.parent_platforms||[]).map(p=>p.platform.name),gen:(g.genres||[]).map(x=>GGT[x.name]||x.name),r:g.rating||0,mc:g.metacritic||0,pt:g.playtime||0});
 const gReg=g=>{const o=GM.get(g.id);GM.set(g.id,o?{...o,...Object.fromEntries(Object.entries(g).filter(([,x])=>x!==''&&x!==0&&!(Array.isArray(x)&&!x.length)))}:g);return g.id};
-async function rw(path,params={},ttl=6*36e5){if(!S.rawg)throw new Error('Falta tu clave de RAWG.');
+async function rw(path,params={},ttl=6*36e5,signal){if(!S.rawg)throw new Error('Falta tu clave de RAWG.');
   const u=new URL(RW+path);const p={page_size:20,...params};for(const k in p)if(p[k]!==''&&p[k]!==undefined)u.searchParams.set(k,p[k]);
   const ck='rw:'+path+'?'+u.searchParams.toString(),c=S.cache[ck];if(c&&Date.now()-c.t<ttl)return c.v;
   u.searchParams.set('key',S.rawg);
-  let r;try{r=await track(fetch(u))}catch(e){throw new Error('Sin conexión con RAWG.')}
+  let r;try{r=await track(fetch(u,signal?{signal}:undefined))}catch(e){if(e.name==='AbortError')throw e;throw new Error('Sin conexión con RAWG.')}
   if(r.status===401||r.status===403)throw new Error('RAWG no acepta la clave. Revísala en Videojuegos → Inicio.');
   if(!r.ok)throw new Error('RAWG respondió '+r.status);
   const d=await r.json();
@@ -2734,8 +2736,8 @@ const myG=st=>Object.values(S.games).filter(g=>g.st&&(!st||g.st===st)).sort((a,b
 const platQ=()=>S.gplat.length?S.gplat.join(','):'';
 const gDate=g=>g.d?(g.d.length===10?fmt(g.d,{day:'numeric',month:'short',year:'numeric'}):g.y):(g.tba?'Sin fecha':'');
 function gcard(g,extra=''){gReg(g);const m=S.games[g.id]?.st;
-  return `<div class="card gm" data-gm="${esc(g.id)}"><div class="pic">${esc(g.t)}${g.c?`<img class="fade${LOADED.has(g.c)?' ld':''}" src="${esc(g.c.replace('/media/games/','/media/crop/600/400/games/'))}" alt="" loading="lazy">`:''}${g.mc?`<span class="mc${g.mc>=75?' hi':g.mc<50?' lo':''}">${g.mc}</span>`:''}${m?`<span class="fl gst-${m}" aria-label="${GST[m]}">${ico(m==='done'?'i-check':'g-pad',16)}</span>`:''}</div><b>${esc(g.t)}</b><span class="muted small">${esc([gDate(g),(g.pl||[]).slice(0,3).join(', ')].filter(Boolean).join(' · '))}${extra}</span></div>`}
-function setGame(g,st){const o=S.games[g.id]||{};S.games[g.id]={id:g.id,t:g.t,c:g.c||o.c||'',d:g.d||o.d||'',y:g.y||o.y||'',pl:g.pl||o.pl||[],st,at:Date.now(),fin:st==='done'?(o.fin||ymd(new Date())):''};save()}
+  return `<div class="card gm" data-gm="${esc(g.id)}"><div class="pic">${esc(g.t)}${g.c?`<img class="fade${LOADED.has(g.c)?' ld':''}" src="${esc(g.c.replace('/media/games/','/media/crop/600/400/games/'))}" alt="" loading="lazy">`:''}${g.mc?`<span class="mc${g.mc>=75?' hi':g.mc<50?' lo':''}">${g.mc}</span>`:''}${m?`<span class="fl gst-${m}" aria-label="${GST[m]}">${ico(m==='done'?'i-check':'g-pad',16)}</span>`:''}</div><b>${esc(g.t)}</b><span class="muted small">${esc([gDate(g),S.games[g.id]?.plat?'En '+S.games[g.id].plat:(g.pl||[]).slice(0,3).join(', ')].filter(Boolean).join(' · '))}${extra}</span></div>`}
+function setGame(g,st){const o=S.games[g.id]||{};S.games[g.id]={id:g.id,t:g.t,c:g.c||o.c||'',d:g.d||o.d||'',y:g.y||o.y||'',pl:g.pl||o.pl||[],plat:o.plat||'',st,at:Date.now(),fin:st==='done'?(o.fin||ymd(new Date())):''};save()}
 const gNeedKey=el=>{if(S.rawg)return false;el.innerHTML='<p class="muted">Primero guarda tu clave de RAWG en <a href="#j-inicio">Inicio</a>.</p>';return true};
 function drawPlat(id){const el=$(id);if(el)el.innerHTML=GPLAT.map(([v,l])=>`<button class="${S.gplat.includes(v)?'on':''}" data-gp="${v}">${l}</button>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)return;const v=b.dataset.gp;S.gplat=S.gplat.includes(v)?S.gplat.filter(x=>x!==v):S.gplat.concat(v);save();
@@ -2771,19 +2773,21 @@ $('#jlmore').onclick=()=>loadJLanz();
 const JE={g:'',sort:'-added',page:1,busy:false,q:''};
 function drawJGen(){$('#jgen').innerHTML=GGEN.map(([v,l])=>`<button class="${JE.g===v?'on':''}" data-jg="${esc(v)}">${esc(l)}</button>`).join('');
   $('#jsort').innerHTML=GSORT.map(([v,l])=>`<option value="${v}"${JE.sort===v?' selected':''}>${l}</option>`).join('')}
-async function loadJExp(reset){if(gNeedKey($('#jres'))||JE.busy)return;JE.busy=true;if(reset){JE.page=1;$('#jres').innerHTML=''}
+/* RAWG tarda en responder a las búsquedas (a veces 2-4 s): se cancela la anterior al seguir escribiendo, se piden menos resultados y sin DLC/ediciones */
+async function loadJExp(reset){if(gNeedKey($('#jres')))return;if(JE.busy&&!reset)return;JE.ac?.abort();const ac=JE.ac=new AbortController();JE.busy=true;if(reset){JE.page=1;$('#jres').innerHTML=''}
+  if(JE.q.trim())$('#jinfo').textContent='Buscando en RAWG…';
   $('#jres').insertAdjacentHTML('beforeend',skel(reset?6:4).replaceAll('class="card"','class="card skc"'));
-  try{const q=JE.q.trim();const P=q?{search:q,search_precise:true}:{ordering:JE.sort,genres:JE.g,parent_platforms:platQ(),...(JE.sort==='-rating'||JE.sort==='-metacritic'?{metacritic:'60,100'}:{}),...(JE.sort==='-released'?{dates:addDays(today,-365)+','+today}:{})};
-    const d=await rw('/games',{...P,page:JE.page});
+  try{const q=JE.q.trim();const P=q?{search:q,search_precise:true,exclude_additions:true,page_size:12}:{ordering:JE.sort,genres:JE.g,parent_platforms:platQ(),...(JE.sort==='-rating'||JE.sort==='-metacritic'?{metacritic:'60,100'}:{}),...(JE.sort==='-released'?{dates:addDays(today,-365)+','+today}:{})};
+    const d=await rw('/games',{...P,page:JE.page},6*36e5,ac.signal);if(ac!==JE.ac)return;
     $('#jres').querySelectorAll('.skc').forEach(x=>x.remove());
     $('#jinfo').textContent=q?(d.n?d.n.toLocaleString('es-ES')+' resultados':'Sin resultados. Prueba con otras palabras.'):'';
     $('#jres').insertAdjacentHTML('beforeend',d.items.map(g=>gcard(g)).join(''));JE.page++;$('#jemore').hidden=!d.next||JE.page>10}
-  catch(err){$('#jres').querySelectorAll('.skc').forEach(x=>x.remove());$('#jinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
-  JE.busy=false}
+  catch(err){if(err.name==='AbortError'||ac!==JE.ac)return;$('#jres').querySelectorAll('.skc').forEach(x=>x.remove());$('#jinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
+  finally{if(ac===JE.ac)JE.busy=false}}
 $('#jgen').addEventListener('click',e=>{const b=e.target.closest('[data-jg]');if(!b)return;JE.g=b.dataset.jg;JE.q='';$('#jq').value='';drawJGen();loadJExp(true)});
 $('#jsort').onchange=e=>{JE.sort=e.target.value;loadJExp(true)};
 $('#jemore').onclick=()=>loadJExp();
-let jsT=0;$('#jq').addEventListener('input',e=>{clearTimeout(jsT);jsT=setTimeout(()=>{JE.q=e.target.value;$('#jfilt').hidden=!!JE.q.trim();loadJExp(true)},450)});
+let jsT=0;$('#jq').addEventListener('input',e=>{clearTimeout(jsT);if(e.target.value.trim().length<3&&e.target.value.trim())return;jsT=setTimeout(()=>{JE.q=e.target.value;$('#jfilt').hidden=!!JE.q.trim();loadJExp(true)},450)});
 $('#jsform').addEventListener('submit',e=>{e.preventDefault();clearTimeout(jsT);JE.q=$('#jq').value;$('#jfilt').hidden=!!JE.q.trim();loadJExp(true);$('#jq').blur()});
 /* --- Colección --- */
 let JLIB='playing';
@@ -2806,6 +2810,7 @@ function drawGame(keep){const id=GCUR,g={...(S.games[id]||{}),...(GM.get(id)||{}
   P.innerHTML=`<div class="gmhero"${g.c?` style="background-image:url('${esc(g.c)}')"`:''}><div class="grab" aria-hidden="true"></div><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button>
     <div class="gmt"><h2>${esc(g.t)}</h2><div class="gmscore">${g.mc?`<span class="mc${g.mc>=75?' hi':g.mc<50?' lo':''}">${g.mc}</span><span class="small">Metacritic</span>`:''}${g.r?`<span class="gmr">★ ${g.r.toFixed(1).replace('.',',')}<span class="small"> /5 jugadores</span></span>`:''}${days?`<span class="gmr">Sale en ${days} ${days===1?'día':'días'}</span>`:''}</div></div></div>
    <div class="pbody"><div class="bst">${Object.entries(GST).map(([k,l])=>`<button class="${m?.st===k?'on':''}" data-gst="${k}">${m?.st===k?ico('i-check',16):''}${l}</button>`).join('')}</div>
+   ${m?.st&&(g.pla||g.pl||[]).length?`<div class="gplay"><span class="small muted">${m.st==='done'?'Lo jugaste en':m.st==='want'?'Lo jugarás en':'Lo estás jugando en'}</span><div class="lgen">${(g.pla||g.pl).map(x=>`<button class="${m.plat===x?'on':''}" data-gplay="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`:''}
    ${m?.st?`<button class="lnk small" data-gst="">Quitar de mi colección</button>`:''}
    <dl class="bigfacts gmfacts">${facts.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
    ${(g.shots||[]).length?`<h3 class="lh">Imágenes</h3><div class="gshots">${g.shots.map(u=>`<img src="${esc(u.replace('/media/screenshots/','/media/crop/600/400/screenshots/'))}" alt="" loading="lazy">`).join('')}</div>`:''}
@@ -2813,6 +2818,7 @@ function drawGame(keep){const id=GCUR,g={...(S.games[id]||{}),...(GM.get(id)||{}
    ${g.web?`<p><a href="${esc(g.web)}" target="_blank" rel="noopener">Web oficial</a></p>`:''}</div>`;
   if(keep)P.scrollTop=top}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-gm]');if(c&&!e.target.closest('button')){openGame(c.dataset.gm);return}
+  const pb=e.target.closest('.gmp [data-gplay]');if(pb&&gOpen(GCUR)&&S.games[GCUR]){const g=S.games[GCUR],v=pb.dataset.gplay;g.plat=g.plat===v?'':v;g.at=Date.now();save();if(g.plat)toast('Plataforma: '+g.plat);drawGame(true);return}
   const s=e.target.closest('.gmp [data-gst]');if(s&&gOpen(GCUR)){const g={...(S.games[GCUR]||{}),...(GM.get(GCUR)||{})},st=s.dataset.gst;
     if(!st){if(S.games[GCUR])S.games[GCUR].st='',S.games[GCUR].at=Date.now();save();toast('Quitado de tu colección')}
     else{setGame(g,st);toast(st==='done'?'¡Completado!':st==='playing'?'Añadido a «Jugando»':'Añadido a pendientes')}
