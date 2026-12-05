@@ -234,6 +234,19 @@ label{font-weight:700;display:block;margin-bottom:6px}
 .ph-top h2{font-size:32px;padding-right:44px}
 .x{position:absolute;top:14px;right:14px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:var(--panel)}
 .pbody{padding:0 20px}
+.rate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.rate b{font-size:20px}
+.stars{--p:0%;position:relative;display:inline-block;font-size:20px;line-height:1;letter-spacing:2px;color:var(--line)}
+.stars::before{content:"★★★★★"}
+.stars::after{content:"★★★★★";position:absolute;inset:0;width:var(--p);overflow:hidden;color:#f5b700;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:99px;background:var(--panel);font-size:14px;font-weight:700;text-decoration:none}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 16px;margin:4px 0 12px;font-size:14px}
+.facts span{display:block;font-size:12px}
+.syn{position:relative;max-height:4.7em;overflow:hidden;transition:max-height .4s ease}
+.syn p{margin:0}
+.syn:not(.open)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.6em;background:linear-gradient(transparent,var(--bg))}
+.syn.open{max-height:60em}
+button.lnk{border:0;min-height:36px;padding:0;color:var(--red);font-weight:700;margin-bottom:8px}
 .seasons{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
 .seasons::-webkit-scrollbar{display:none}
 .seasons button{flex:none;min-height:38px;border-color:var(--line)}
@@ -456,7 +469,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.10.0';
+const VERSION='1.11.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -533,6 +546,8 @@ const MZG={Horror:27,'Science-Fiction':878,Fantasy:14,Supernatural:14,Anime:16,C
 function tmdbMeta(v,d,kw){
   v.g=(d.genres||[]).map(g=>g.id);v.kw=(kw||[]).slice(0,40).map(k=>String(k.name).toLowerCase());
   v.pop=d.popularity||0;v.backdrop=d.backdrop_path?IMG+'w780'+d.backdrop_path:'';
+  v.orig=d.original_name||d.original_title||'';v.first=d.first_air_date||d.release_date||'';v.lastAir=d.status==='Ended'||d.status==='Canceled'?(d.last_air_date||''):'';
+  v.vote=d.vote_average||0;v.votes=d.vote_count||0;v.imdb=d.external_ids?.imdb_id||d.imdb_id||'';v.ns=d.number_of_seasons||0;v.ne=d.number_of_episodes||0;v.runtime=d.runtime||0;v.rsrc='TMDB';
 }
 /* tema de la tarjeta «Lo siguiente» según el género y si es un gran estreno */
 function themeOf(v,f){
@@ -549,8 +564,8 @@ function themeOf(v,f){
 const isBig=(v,th,e)=>th==='heroes'||(v.pop||0)>=60||(e.first&&(v.pop||0)>=25);
 async function info(f,force){
   const ck=fkey(f),c=S.cache[ck];
-  if(!force&&c&&c.v&&c.v.ver===7&&Date.now()-c.t<TTL)return c.v;
-  const v={ver:7,events:[],status:'',provs:[],overview:'',origin:'',country:''};
+  if(!force&&c&&c.v&&c.v.ver===8&&Date.now()-c.t<TTL)return c.v;
+  const v={ver:8,events:[],status:'',provs:[],overview:'',origin:'',country:''};
   if(f.src==='tmdb'&&f.type==='tv'){
     const d=await tmdb('/tv/'+f.id,{append_to_response:'watch/providers,external_ids,keywords'});
     tmdbMeta(v,d,d.keywords?.results);
@@ -591,6 +606,7 @@ async function info(f,force){
     const d=await maze('/shows/'+f.id+'?embed=episodes');
     v.status=STATUS[d.status]||d.status;v.overview=(d.summary||'').replace(/<[^>]*>/g,'');
     v.g=(d.genres||[]).map(g=>MZG[g]).filter(Boolean);v.kw=[];v.pop=(d.weight||0)*0.7;v.backdrop=d.image?.original||'';
+    v.orig=d.name||'';v.first=d.premiered||'';v.lastAir=d.ended||'';v.vote=d.rating?.average||0;v.votes=0;v.imdb=d.externals?.imdb||'';v.rsrc='TVmaze';
     v.origin=d.network?.name||d.webChannel?.name||'';v.country=d.network?.country?.code||d.webChannel?.country?.code||'';
     v.provs=d.webChannel&&!d.network?[d.webChannel.name]:[];
     v.eps=[];
@@ -897,13 +913,25 @@ function drawSheet(keepScroll){
   if(!v&&!cur.err)h+='<div class="sk skl" style="height:16px"></div><div class="sk skl" style="width:80%;height:16px"></div><div class="sk skl" style="width:60%;height:16px"></div>';
   if(cur.err)h+=`<p class="err">${esc(cur.err)}</p>`;
   if(v){
-    if(v.overview)h+=`<p>${esc(v.overview)}</p>`;
+    {const fd=x=>esc(fmt(x,{day:'numeric',month:'long',year:'numeric'}));
+     const st=v.vote?Math.round(v.vote/2*10)/10:0;
+     const fa='https://www.filmaffinity.com/es/search.php?stype=title&stext='+encodeURIComponent(v.orig||f.name);
+     let fi='';
+     if(v.orig&&v.orig!==f.name)fi+=`<div><span class="muted">Título original</span><b>${esc(v.orig)}</b></div>`;
+     if(v.first)fi+=`<div><span class="muted">${f.type==='tv'?'Primera emisión':'Estreno'}</span><b>${fd(v.first)}</b></div>`;
+     if(v.lastAir)fi+=`<div><span class="muted">Último capítulo</span><b>${fd(v.lastAir)}</b></div>`;
+     if(f.type==='tv'&&v.ns)fi+=`<div><span class="muted">Temporadas</span><b>${v.ns} · ${v.ne} capítulos</b></div>`;
+     if(f.type==='movie'&&v.runtime)fi+=`<div><span class="muted">Duración</span><b>${Math.floor(v.runtime/60)} h ${v.runtime%60} min</b></div>`;
+     h+=`<div class="rate">${v.vote?`<span class="stars" style="--p:${Math.round(v.vote*10)}%" aria-label="${st} de 5 estrellas"></span><b>${String(st).replace('.',',')}</b><span class="muted small">${esc(v.vote.toFixed(1).replace('.',','))}/10 en ${esc(v.rsrc||'TMDB')}${v.votes?' · '+v.votes.toLocaleString('es-ES')+' votos':''}</span>`:'<span class="muted small">Sin puntuación todavía</span>'}</div>
+     <div class="row" style="gap:6px;margin:4px 0 10px"><a class="pill" href="${esc(fa)}" target="_blank" rel="noopener">Ver en FilmAffinity ↗</a>${v.imdb?`<a class="pill" href="https://www.imdb.com/title/${esc(v.imdb)}/" target="_blank" rel="noopener">IMDb ↗</a>`:''}</div>
+     ${fi?`<div class="facts">${fi}</div>`:''}
+     ${v.overview?`<div class="syn${cur.syn?' open':''}"><p>${esc(v.overview)}</p></div><button class="lnk" data-syn>${cur.syn?'Ver menos':'Leer sinopsis completa'}</button>`:''}`;}
     const nxt=v.events.filter(e=>e.date>=today);
     {const o=originTxt(v),fd=d=>esc(fmt(d,{day:'numeric',month:'long',year:'numeric'}));
      let w='';
      if(f.type==='tv'){
        const nx=nxt[0],last=v.eps?[...v.eps].reverse().find(x=>x[2]&&x[2]<=today):null;
-       w+=`<p><b>Estreno original${o?' ('+esc(o)+')':''}:</b> ${nx?`T${nx.s} · E${nx.e} el ${fd(nx.date)}${nx.time?' a las '+esc(nx.time)+' (hora de España)':''}`:(/Finalizada|Cancelada/.test(v.status)?esc(v.status.toLowerCase()):'sin fecha anunciada para el próximo capítulo')}. <span class="muted">Es la fecha que usa el calendario.</span></p>`;
+       w+=`<p><b>Estreno original${o?' ('+esc(o)+')':''}:</b> ${nx?`T${nx.s} · E${nx.e} el ${fd(nx.date)}${nx.time?' a las '+esc(nx.time)+' (hora de España)':''}`:(/Finalizada|Cancelada/.test(v.status)?esc(v.status.toLowerCase()):'sin fecha anunciada para el próximo capítulo')}.${nx?' <span class="muted">Es la fecha que usa el calendario.</span>':''}</p>`;
      }else if(v.world)w+=`<p><b>Estreno original${o?' ('+esc(o)+')':''}:</b> ${fd(v.world)}</p>`;
      w+=`<p><b>En España:</b> ${v.provs.length?esc(v.provs.join(', ')):'aún no está en ninguna plataforma de suscripción'}${f.type==='tv'&&v.provs.length?'. <span class="muted">Las plataformas no publican la fecha de cada capítulo en España; suelen subirlos el mismo día o unos días o semanas después.</span>':''}</p>`;
      h+=`<div class="box" style="padding:14px 16px;margin:8px 0 14px"><h3 style="font-size:22px">Dónde y cuándo</h3>${w}</div>`;}
@@ -934,6 +962,7 @@ function closeSheet(){
 function refreshView(){const v=curView();if((v==='calendario'||v==='inicio')&&RES.length)renderAll();if(v==='siguiendo')renderFollows();if(v==='buscar'||v==='catalogo')document.querySelectorAll('.card[data-open]').forEach(c=>{const f=ITEMS.get(c.dataset.open);const has=c.querySelector('.fl');if(f&&isF(f)&&!has)c.querySelector('.pic').insertAdjacentHTML('beforeend',`<span class="fl pop">${ico('i-fol',18)}</span>`);if(f&&!isF(f)&&has)has.remove()})}
 $('#panel').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!cur)return;const f=cur.f;
+  if(b.hasAttribute('data-syn')){cur.syn=!cur.syn;const sy=$('#panel .syn');sy.classList.toggle('open',cur.syn);b.textContent=cur.syn?'Ver menos':'Leer sinopsis completa';return}
   if(b.dataset.season){cur.season=+b.dataset.season;const sx=$('#panel .seasons')?.scrollLeft||0;await loadSeason();drawSheet(true);const se=$('#panel .seasons');if(se)se.scrollLeft=sx;return}
   if(b.dataset.ep){
     const [s,ep]=b.dataset.ep.split('-').map(Number),val=!isSeen(f,s,ep);
