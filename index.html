@@ -490,6 +490,7 @@ button{transition:background .2s,color .2s,transform .15s,border-color .2s}
 button:active{transform:scale(.96)}
 .card,.day,.list .it,.ev,.provs button,.ep{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*40ms)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.card.in,.day.in,.list .it.in,.ev.in,.provs button.in:not(.pop),.ep.in{animation:none}
 .card .pic{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
 .card .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
 .card:hover .pic{transform:translateY(-6px) scale(1.02);box-shadow:0 14px 24px -12px rgba(0,0,0,.5)}
@@ -644,7 +645,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.26.0';
+const VERSION='1.26.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1346,7 +1347,7 @@ async function loadProvs(){
 }
 function drawProvs(anim){
   const sh=cat.provs.filter(p=>S.shownprovs.includes(String(p.provider_id)));
-  $('#provs').innerHTML=sh.map(p=>`<button data-p="${p.provider_id}" aria-pressed="${S.myprovs.includes(String(p.provider_id))}" class="${S.myprovs.includes(String(p.provider_id))?'on':''}">${p.logo_path?`<img src="${IMG}w92${esc(p.logo_path)}" alt="">`:''}${esc(PN[p.provider_name]||p.provider_name)}</button>`).join('')+`<button class="addp" id="editprovs">${ico('i-gear',18)}Mis plataformas</button>`;
+  $('#provs').innerHTML=`<button class="addp" id="editprovs">${ico('i-gear',18)}Mis plataformas</button>`+sh.map(p=>`<button data-p="${p.provider_id}" aria-pressed="${S.myprovs.includes(String(p.provider_id))}" class="${S.myprovs.includes(String(p.provider_id))?'on':''}">${p.logo_path?`<img src="${IMG}w92${esc(p.logo_path)}" alt="">`:''}${esc(PN[p.provider_name]||p.provider_name)}</button>`).join('');
   if(anim)stag($('#provs'));
 }
 function provsSheet(){
@@ -1663,6 +1664,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.26.1',items:['Al cambiar de pestaña, las series ya cargadas aparecen todas a la vez: la animación de entrada solo se ve la primera vez.','«Mis plataformas» vuelve a estar a la vista: ahora es el primer botón de la fila de plataformas del catálogo, en lugar del último.']},
  {v:'1.26.0',items:['Las fichas de anime tienen una pestaña nueva, «OVAs y pelis», con sus OVAs, especiales y películas.','Cada uno indica si es canónico, no canónico o un recopilatorio. Las películas de anime lo indican en su propia ficha.']},
  {v:'1.25.0',items:['Nuevo modo anime: actívalo con el botón «Anime» de la barra superior.','Con el modo activo, Inicio, Calendario, Catálogo y Siguiendo muestran solo anime; sin él, el anime no aparece mezclado con el resto.','La interfaz cambia a estilo anime: rosa neón, titulares de cartel japonés, líneas de velocidad y trama de puntos.']},
  {v:'1.24.0',items:['Nueva barra inferior con la identidad de la app: iconos de cine (claqueta, calendario con la flecha de «Nxt», pantalla y entrada), textos con la tipografía del logo y la pestaña activa en un cuadro rojo como el icono.']},
@@ -1843,6 +1845,8 @@ function route(){
   if(v==='buscar'&&!$('#q').value&&document.activeElement!==$('#q'))setTimeout(()=>$('#q').focus(),50);
 }
 addEventListener('hashchange',route);
+/* la entrada escalonada de tarjetas solo una vez: al volver a una pestaña ya no se repite (antes unas aparecían antes que otras) */
+document.addEventListener('animationend',e=>{if(e.animationName==='rise')e.target.classList.add('in')});
 /* modo anime */
 function applyAni(){document.documentElement.classList.toggle('ani',!!S.anime);$('#tb-anime').setAttribute('aria-pressed',S.anime?'true':'false');
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',S.anime?'#ff2e88':'#e8341c')}
