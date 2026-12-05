@@ -899,7 +899,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.43.1';
+const VERSION='1.44.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2338,6 +2338,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.44.0',items:['Videojuegos más rápido: lo que ya has visto se abre al instante y se actualiza por detrás, y al entrar en Videojuegos se precargan Lanzamientos y Explorar.']},
  {v:'1.43.1',items:['Videojuegos: se ocultan por completo los juegos eróticos o pornográficos.']},
  {v:'1.43.0',items:['Videojuegos: solo salen juegos conocidos (los poco populares se ocultan en Lanzamientos, Explorar y el buscador).','Cada ficha de juego tiene un apartado «Guías»: guía en español, vídeo guía, wiki y cuánto dura.']},
  {v:'1.42.0',items:['Videojuegos: en la ficha de un juego de tu colección eliges en qué plataforma lo juegas, y se ve en sus tarjetas («En PlayStation 5»).','Búsqueda de juegos más ágil: cancela la búsqueda anterior al seguir escribiendo y pide menos resultados.']},
@@ -2730,17 +2731,26 @@ const NSFWR=/\b(hentai|porn|porno|xxx|sex|sexy|erotic|eroge|nsfw|lewd|strip ?pok
 const nsfw=g=>g.esrb_rating?.slug==='adults-only'||(g.tags||[]).some(t=>NSFWT.has(t.slug))||NSFWR.test(g.name||'')||NSFWR.test(g.slug||'');
 const fromRW=g=>({x:nsfw(g),ad:g.added||0,id:String(g.id),t:g.name||'',c:g.background_image||'',d:g.released||'',y:(g.released||'').slice(0,4),tba:!!g.tba,pl:(g.parent_platforms||[]).map(p=>p.platform.name),gen:(g.genres||[]).map(x=>GGT[x.name]||x.name),r:g.rating||0,mc:g.metacritic||0,pt:g.playtime||0});
 const gReg=g=>{const o=GM.get(g.id);GM.set(g.id,o?{...o,...Object.fromEntries(Object.entries(g).filter(([,x])=>x!==''&&x!==0&&!(Array.isArray(x)&&!x.length)))}:g);return g.id};
-async function rw(path,params={},ttl=6*36e5,signal){if(!S.rawg)throw new Error('Falta tu clave de RAWG.');
-  const u=new URL(RW+path);const p={page_size:20,...params};for(const k in p)if(p[k]!==''&&p[k]!==undefined)u.searchParams.set(k,p[k]);
-  const ck='rw3:'+path+'?'+u.searchParams.toString(),c=S.cache[ck];if(c&&Date.now()-c.t<ttl)return c.v;
-  u.searchParams.set('key',S.rawg);
+/* RAWG es lento: lo ya visto se muestra al instante desde la caché (hasta 7 días) y se actualiza por detrás para la próxima vez */
+const RWMAX=7*864e5,RWQ=new Map();
+async function rwNet(u,ck,signal){
   let r;try{r=await track(fetch(u,signal?{signal}:undefined))}catch(e){if(e.name==='AbortError')throw e;throw new Error('Sin conexión con RAWG.')}
   if(r.status===401||r.status===403)throw new Error('RAWG no acepta la clave. Revísala en Videojuegos → Inicio.');
   if(!r.ok)throw new Error('RAWG respondió '+r.status);
   const d=await r.json();
-  for(const k in S.cache)if(k.startsWith('rw:')||k.startsWith('rw2:')||(k.startsWith('rw3:')&&Date.now()-S.cache[k].t>ttl))delete S.cache[k];
-  const v=d.results?{n:d.count||0,next:!!d.next,items:d.results.map(fromRW)}:d;
-  if(d.results)S.cache[ck]={t:Date.now(),v};saveLocal();return v}
+  for(const k in S.cache)if(k.startsWith('rw:')||k.startsWith('rw2:')||(k.startsWith('rw3:')&&Date.now()-S.cache[k].t>RWMAX))delete S.cache[k];
+  const v=d.results?{n:d.count||0,next:!!d.next,items:d.results.map(fromRW)}:{...d,description_raw:(d.description_raw||'').slice(0,4000),description:undefined,tags:(d.tags||[]).map(t=>({slug:t.slug})),ratings:undefined,reactions:undefined};
+  S.cache[ck]={t:Date.now(),v};saveLocal();return v}
+async function rw(path,params={},ttl=6*36e5,signal){if(!S.rawg)throw new Error('Falta tu clave de RAWG.');
+  const u=new URL(RW+path);const p={page_size:20,...params};for(const k in p)if(p[k]!==''&&p[k]!==undefined)u.searchParams.set(k,p[k]);
+  const ck='rw3:'+path+'?'+u.searchParams.toString(),c=S.cache[ck];u.searchParams.set('key',S.rawg);
+  if(c&&Date.now()-c.t<ttl)return c.v;
+  if(c&&Date.now()-c.t<RWMAX){if(!RWQ.has(ck)){RWQ.set(ck,1);rwNet(u,ck).catch(()=>{}).finally(()=>RWQ.delete(ck))}return c.v}
+  return rwNet(u,ck,signal)}
+/* al entrar en Videojuegos se precargan Lanzamientos y Explorar para que abran al momento */
+let rwWarm=0;function rwPrefetch(){if(!S.rawg||Date.now()-rwWarm<30*6e4)return;rwWarm=Date.now();
+  setTimeout(()=>{const base={dates:addDays(today,-14)+','+addDays(today,365),ordering:'-added',parent_platforms:platQ(),page_size:40};
+    [1,2,3].forEach(pg=>rw('/games',{...base,page:pg}).catch(()=>{}));rw('/games',{ordering:'-added',genres:'',parent_platforms:platQ(),page:1}).catch(()=>{})},800)}
 /* solo juegos conocidos (petición del usuario: que todos tengan guía): «added» = jugadores de RAWG que lo tienen en su lista */
 const known=g=>!g.x&&(g.ad||0)>=(g.d&&g.d>today?40:300);
 const myG=st=>Object.values(S.games).filter(g=>g.st&&(!st||g.st===st)).sort((a,b)=>(b.at||0)-(a.at||0));
@@ -2755,6 +2765,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!
   drawPlat('#jplat');drawPlat('#jplat2');const v2=curView();if(v2==='j-lanz')loadJLanz(true);if(v2==='j-explorar')loadJExp(true)});
 /* --- Inicio --- */
 async function drawJHome(){const k=S.rawg||'';$('#jkey').value=k;$('#jsetup').hidden=!!k;$('#jhome').hidden=!k;$('#jkeyedit').hidden=!k;if(!k)return;
+  rwPrefetch();
   const P=myG('playing'),W=myG('want'),D=myG('done'),y=String(new Date().getFullYear()),dy=D.filter(g=>(g.fin||'').startsWith(y)).length;
   const h=new Date().getHours();$('#jhi').textContent=h<6?'¿Una partida más?':h<14?'¿A qué jugamos?':h<21?'Hora de jugar':'Partida nocturna';
   $('#jsum').textContent=Object.keys(myG()).length?`${dy} ${dy===1?'juego completado':'juegos completados'} en ${y} · ${W.length} ${W.length===1?'pendiente':'pendientes'}`:'Tus juegos: a qué juegas, lo que tienes pendiente y lo que ya has completado.';
