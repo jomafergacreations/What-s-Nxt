@@ -584,6 +584,16 @@ header{transition:background-color .4s}
 .bpg{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
 .bpg input{width:96px;min-height:42px;text-align:center;font-size:17px;padding:0 8px}
 .bkrate{margin:8px 0 6px;font-size:15px}.bkrate span[aria-hidden]{color:#e0a800;letter-spacing:1px}.bkrate b{font-size:18px}
+.bsbub{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin:0 0 10px;padding:0 14px;border:0;border-radius:999px;background:color-mix(in srgb,var(--red) 14%,var(--panel));color:var(--ink);justify-content:flex-start;white-space:normal;text-align:left}
+.bsbub svg{color:var(--acc,var(--red));flex:none}.bsbub>span:nth-child(2){flex:1}.bsbub .small{color:var(--soft)}
+.bssc{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;min-height:76px;padding:12px 16px;border:0;border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--red),color-mix(in srgb,var(--red) 55%,#000));text-align:left;white-space:normal}
+.bssc b{display:block;font-family:Fraunces,Georgia,serif;font-size:20px;line-height:1.15}.bssc .small{display:block;color:rgb(255 255 255/.85);font-weight:500}.bssc .chev{font-size:30px;background:none;color:#fff;width:auto;height:auto}
+.bslist{display:grid;gap:8px;margin:12px 0 24px}
+.bsi{display:grid;grid-template-columns:28px 52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--panel);cursor:pointer}
+.bsi.wait{opacity:.5}
+.bsn{font:800 18px/1 Fraunces,Georgia,serif;color:var(--acc,var(--red));text-align:center}
+.bsc{width:52px;aspect-ratio:2/3;border-radius:2px 6px 6px 2px;background:var(--panel2) center/cover no-repeat;box-shadow:inset 3px 0 0 rgb(0 0 0/.15)}
+.bsi b{display:block;line-height:1.2}.bsi .chev{color:var(--soft);font-size:22px;background:none;width:auto;height:auto}
 .bdesc{font-size:15px;line-height:1.55;color:var(--ink)}
 .card.gm .pic{aspect-ratio:3/2;border-radius:12px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
 .card .pic .mc{position:absolute;left:8px;bottom:8px;min-width:30px;height:26px;padding:0 6px;border-radius:6px;background:#f5a524;color:#111;font:700 14px/26px "Chakra Petch",system-ui,sans-serif;text-align:center}
@@ -899,7 +909,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.44.0';
+const VERSION='1.45.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2338,6 +2348,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.45.0',items:['Libros: el buscador y las listas de autores muestran primero las ediciones en castellano.','Sagas de libros: si un libro pertenece a una saga (Harry Potter, Tierra Media, Canción de hielo y fuego, Dune, Narnia, The Witcher, Reina Roja, Kingsbridge…), su ficha lo indica y puedes ver todos en orden de publicación o cronológico. También salen al buscar el nombre de la saga.']},
  {v:'1.44.0',items:['Videojuegos más rápido: lo que ya has visto se abre al instante y se actualiza por detrás, y al entrar en Videojuegos se precargan Lanzamientos y Explorar.']},
  {v:'1.43.1',items:['Videojuegos: se ocultan por completo los juegos eróticos o pornográficos.']},
  {v:'1.43.0',items:['Videojuegos: solo salen juegos conocidos (los poco populares se ocultan en Lanzamientos, Explorar y el buscador).','Cada ficha de juego tiene un apartado «Guías»: guía en español, vídeo guía, wiki y cuánto dura.']},
@@ -2643,7 +2654,7 @@ async function drawLHome(){
   if(!au.length){el.innerHTML='';return}
   if(!el.innerHTML)el.innerHTML=`<h3 class="lh">De tus autores</h3><div class="cards">${skel(4)}</div>`;
   try{const lim=ymd(new Date(Date.now()-400*864e5)),mine=new Set(Object.keys(S.books));
-    const L=(await Promise.all(au.map(a=>gb({q:'inauthor:"'+a+'"',orderBy:'newest',maxResults:10}).catch(()=>({items:[]}))))).flatMap(x=>x.items)
+    const L=(await Promise.all(au.map(a=>gb({q:'inauthor:"'+a+'"',orderBy:'newest',maxResults:10,langRestrict:'es'}).catch(()=>({items:[]}))))).flatMap(x=>x.items)
       .filter(b=>b.c&&b.d&&b.d>=lim&&!mine.has(b.id)).sort((a,b)=>b.d.localeCompare(a.d));
     const C=cleanB(L).slice(0,8);
     el.innerHTML=C.length?`<h3 class="lh">De tus autores</h3><p class="muted small" style="margin-top:-6px">Lo último de ${esc(au.slice(0,3).join(', '))}${au.length>3?' y más':''}.</p><div class="cards">${C.map(b=>bcard(b,b.d>today?` · <b class="lsoon">${b.d.length===10?'Sale el '+esc(fmt(b.d,{day:'numeric',month:'short'})):'Próximamente'}</b>`:'')).join('')}</div>`:'';
@@ -2667,10 +2678,14 @@ $('#lmore').onclick=()=>loadLNew();
 let lsT=0,lsSeq=0;
 async function lSearch(q){const my=++lsSeq;q=q.trim();if(!q){$('#lres').innerHTML='';$('#linfo').textContent='Busca por título, autor o ISBN.';return}
   $('#linfo').textContent='Buscando…';$('#lres').innerHTML=skel(6);
-  try{const isbn=/^[\d-]{10,17}$/.test(q)?'isbn:'+q.replace(/-/g,''):q;const d=await gb({q:isbn,maxResults:30});if(my!==lsSeq)return;
-    const L=cleanB(d.items).sort((a,b)=>(b.c?1:0)-(a.c?1:0));
-    $('#linfo').textContent=L.length?L.length+' resultados':'Sin resultados. Prueba con otras palabras o con el nombre del autor.';
-    $('#lres').innerHTML=L.map(b=>bcard(b)).join('')}catch(err){if(my===lsSeq){$('#lres').innerHTML='';$('#linfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}}}
+  const SG=sagaSearch(q);
+  try{const isbn=/^[\d-]{10,17}$/.test(q)?'isbn:'+q.replace(/-/g,''):q;
+    /* castellano primero (petición del usuario); si hay pocos, se completa con otros idiomas */
+    const d=await gb({q:isbn,maxResults:30,...(isbn===q?{langRestrict:'es'}:{})});if(my!==lsSeq)return;
+    let L=d.items;if(isbn===q&&L.length<8){try{const d2=await gb({q,maxResults:20});if(my!==lsSeq)return;L=L.concat(d2.items.filter(x=>!L.some(y=>y.id===x.id)))}catch(e){}}
+    L=cleanB(L).sort((a,b)=>((b.lang==='es'?2:0)+(b.c?1:0))-((a.lang==='es'?2:0)+(a.c?1:0)));
+    $('#linfo').textContent=L.length?L.length+' resultados':(SG.length?'':'Sin resultados. Prueba con otras palabras o con el nombre del autor.');
+    $('#lres').innerHTML=SG.map(sg=>`<button class="bssc" data-bsag="${sg.k}"><svg width="26" height="26"><use href="#b-lib"/></svg><span><span class="small">Saga · ${esc(sg.au)}</span><b>${esc(sg.n)}</b><span class="small">${sg.b.length} libros · orden de lectura</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('')+L.map(b=>bcard(b)).join('')}catch(err){if(my===lsSeq){$('#lres').innerHTML='';$('#linfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}}}
 $('#lq').addEventListener('input',e=>{clearTimeout(lsT);lsT=setTimeout(()=>lSearch(e.target.value),450)});
 $('#lsform').addEventListener('submit',e=>{e.preventDefault();clearTimeout(lsT);lSearch($('#lq').value);$('#lq').blur()});
 /* --- Estantería --- */
@@ -2681,6 +2696,55 @@ function drawLib(){const n=k=>myB(k).length;
   $('#llib').innerHTML=L.length?L.map(b=>bcard(b,LIB==='read'&&b.fin?' · '+esc(fmt(b.fin,{month:'short',year:'numeric'})):LIB==='reading'&&b.p?' · '+Math.round((b.pg||0)/b.p*100)+'%':'')).join(''):
     `<p class="muted" style="grid-column:1/-1">${LIB==='reading'?'No estás leyendo nada ahora mismo.':LIB==='want'?'Tu lista de pendientes está vacía.':'Aún no has marcado ningún libro como leído.'} <a href="#l-explorar">Buscar libros</a></p>`}
 $('#lseg').addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(!b)return;LIB=b.dataset.lib;drawLib()});
+/* ---------- Sagas y universos de libros (hechos a mano, como UNIV en series). Títulos de las ediciones en castellano.
+   b: [título, año de publicación]; c: orden cronológico (índices de b). El selector de orden sale SIEMPRE (decisión del usuario). ---------- */
+const BSAG=[
+ {k:'hp',n:'Harry Potter',au:'J. K. Rowling',al:['harry potter','hogwarts'],b:[['Harry Potter y la piedra filosofal',1997],['Harry Potter y la cámara secreta',1998],['Harry Potter y el prisionero de Azkaban',1999],['Harry Potter y el cáliz de fuego',2000],['Harry Potter y la Orden del Fénix',2003],['Harry Potter y el misterio del príncipe',2005],['Harry Potter y las Reliquias de la Muerte',2007],['Harry Potter y el legado maldito',2016]]},
+ {k:'me',n:'La Tierra Media',au:'J. R. R. Tolkien',al:['tierra media','señor de los anillos','el señor de los anillos','tolkien','hobbit'],b:[['El hobbit',1937],['La Comunidad del Anillo',1954],['Las dos torres',1954],['El retorno del rey',1955],['El Silmarillion',1977],['Cuentos inconclusos',1980],['Los hijos de Húrin',2007]],c:[4,6,5,0,1,2,3]},
+ {k:'got',n:'Canción de hielo y fuego',au:'George R. R. Martin',al:['cancion de hielo y fuego','juego de tronos','poniente','game of thrones'],b:[['Juego de tronos',1996],['Choque de reyes',1998],['Tormenta de espadas',2000],['Festín de cuervos',2005],['Danza de dragones',2011],['El caballero de los Siete Reinos',2015],['Fuego y sangre',2018]],c:[6,5,0,1,2,3,4]},
+ {k:'kk',n:'Crónica del asesino de reyes',au:'Patrick Rothfuss',al:['cronica del asesino de reyes','kvothe','el nombre del viento'],b:[['El nombre del viento',2007],['El temor de un hombre sabio',2011],['La música del silencio',2014]]},
+ {k:'hg',n:'Los juegos del hambre',au:'Suzanne Collins',al:['los juegos del hambre','juegos del hambre','panem'],b:[['Los juegos del hambre',2008],['En llamas',2009],['Sinsajo',2010],['Balada de pájaros cantores y serpientes',2020],['Amanecer en la cosecha',2025]],c:[3,4,0,1,2]},
+ {k:'dune',n:'Dune',au:'Frank Herbert',al:['dune','arrakis'],b:[['Dune',1965],['El mesías de Dune',1969],['Hijos de Dune',1976],['Dios emperador de Dune',1981],['Herejes de Dune',1984],['Casa capitular Dune',1985]]},
+ {k:'narnia',n:'Las crónicas de Narnia',au:'C. S. Lewis',al:['narnia','las cronicas de narnia','cronicas de narnia'],b:[['El león, la bruja y el armario',1950],['El príncipe Caspian',1951],['La travesía del Viajero del Alba',1952],['La silla de plata',1953],['El caballo y el muchacho',1954],['El sobrino del mago',1955],['La última batalla',1956]],c:[5,0,4,1,2,3,6]},
+ {k:'cla',n:'El cementerio de los libros olvidados',au:'Carlos Ruiz Zafón',al:['cementerio de los libros olvidados','la sombra del viento','zafon'],b:[['La sombra del viento',2001],['El juego del ángel',2008],['El prisionero del cielo',2011],['El laberinto de los espíritus',2016]],c:[1,0,2,3]},
+ {k:'rr',n:'Universo Reina Roja',au:'Juan Gómez-Jurado',al:['reina roja','antonia scott','todo arde'],b:[['Reina Roja',2018],['Loba Negra',2019],['Rey Blanco',2020],['Todo arde',2022],['Todo vuelve',2023],['Todo muere',2024]]},
+ {k:'mist',n:'Nacidos de la bruma (Mistborn)',au:'Brandon Sanderson',al:['nacidos de la bruma','mistborn','cosmere','scadrial'],b:[['El imperio final',2006],['El Pozo de la Ascensión',2007],['El Héroe de las Eras',2008],['Aleación de ley',2011],['Sombras de identidad',2015],['Brazales de duelo',2016],['El metal perdido',2022]]},
+ {k:'stl',n:'El archivo de las tormentas',au:'Brandon Sanderson',al:['archivo de las tormentas','el archivo de las tormentas','stormlight','roshar','cosmere'],b:[['El camino de los reyes',2010],['Palabras radiantes',2014],['Juramentada',2017],['El ritmo de la guerra',2020],['Viento y verdad',2024]]},
+ {k:'kb',n:'Saga Kingsbridge',au:'Ken Follett',al:['kingsbridge','los pilares de la tierra','pilares de la tierra'],b:[['Los pilares de la Tierra',1989],['Un mundo sin fin',2007],['Una columna de fuego',2017],['Las tinieblas y el alba',2020],['Las armas de la luz',2023]],c:[3,0,1,2,4]},
+ {k:'witcher',n:'The Witcher (Geralt de Rivia)',au:'Andrzej Sapkowski',al:['the witcher','witcher','geralt','brujo','saga de geralt'],b:[['El último deseo',1993],['La espada del destino',1992],['La sangre de los elfos',1994],['Tiempo de odio',1995],['Bautismo de fuego',1996],['La torre de la golondrina',1997],['La dama del lago',1999],['Estación de tormentas',2013],['La encrucijada de los cuervos',2024]],c:[8,0,7,1,2,3,4,5,6]},
+ {k:'baztan',n:'Trilogía del Baztán',au:'Dolores Redondo',al:['baztan','trilogia del baztan','amaia salazar'],b:[['El guardián invisible',2013],['Legado en los huesos',2013],['Ofrenda a la tormenta',2014],['La cara norte del corazón',2019]],c:[3,0,1,2]},
+ {k:'mill',n:'Millennium',au:'Stieg Larsson',al:['millennium','lisbeth salander'],b:[['Los hombres que no amaban a las mujeres',2005],['La chica que soñaba con una cerilla y un bidón de gasolina',2006],['La reina en el palacio de las corrientes de aire',2007],['Lo que no te mata te hace más fuerte',2015],['El hombre que perseguía su sombra',2017],['La chica que vivió dos veces',2019]]},
+ {k:'anne',n:'Crónicas vampíricas (Anne Rice)',au:'Anne Rice',al:['cronicas vampiricas','anne rice','lestat','entrevista con el vampiro'],b:[['Entrevista con el vampiro',1976],['Lestat el vampiro',1985],['La reina de los condenados',1988],['El ladrón de cuerpos',1992],['Memnoch el diablo',1995],['El vampiro Armand',1998]]},
+ {k:'pj',n:'Percy Jackson y los dioses del Olimpo',au:'Rick Riordan',al:['percy jackson','campamento mestizo'],b:[['El ladrón del rayo',2005],['El mar de los monstruos',2006],['La maldición del titán',2007],['La batalla del laberinto',2008],['El último héroe del Olimpo',2009]]},
+ {k:'brid',n:'Los Bridgerton',au:'Julia Quinn',al:['bridgerton','los bridgerton'],b:[['El duque y yo',2000],['El vizconde que me amó',2000],['Te doy mi corazón',2001],['Seduciendo a Mr. Bridgerton',2002],['A Sir Phillip, con amor',2003],['El corazón de una Bridgerton',2004],['Por un beso',2005],['Buscando esposa',2006]]}];
+const nrm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim();
+const lastName=a=>nrm(a).split(' ').pop();
+/* ¿a qué saga pertenece un libro? por título (empieza por el título de la saga) y, si hay autor, que coincida el apellido */
+function sagaOf(b){if(!b?.t)return null;const t=nrm(b.t),au=(b.a||[]).map(lastName);
+  for(const s of BSAG){const sl=lastName(s.au);if(au.length&&!au.includes(sl)&&!au.some(x=>nrm(s.au).includes(x)))continue;
+    const i=s.b.findIndex(([x])=>{const n=nrm(x);return t===n||t.startsWith(n+' ')||(n.length>14&&t.includes(n))});if(i>=0)return {s,i}}
+  return null}
+function sagaSearch(q){const n=nrm(q).replace(/^(el|la|los|las|saga|universo) /,'');if(n.length<3)return [];
+  return BSAG.filter(s=>[s.n,...s.al].some(a=>{const x=nrm(a);return x===n||x.startsWith(n)||n.startsWith(x)||(n.length>4&&x.includes(n))}))}
+const BSR={};/* libro de una saga → ficha (búsqueda en castellano, caché) */
+async function sagaResolve(s,i){const [t]=s.b[i],ck='bs:'+s.k+':'+i;if(BSR[ck])return BSR[ck];const c=S.cache[ck];if(c&&Date.now()-c.t<30*864e5){bReg(c.v);return BSR[ck]=c.v}
+  const d=await gb({q:'intitle:"'+t+'" inauthor:"'+lastName(s.au)+'"',langRestrict:'es',maxResults:10});
+  let L=d.items.filter(x=>nrm(x.t).startsWith(nrm(t)));if(!L.length){const d2=await gb({q:t+' '+s.au,maxResults:10});L=d2.items.filter(x=>nrm(x.t).includes(nrm(t)))}
+  const v=L.sort((a,b)=>(b.c?2:0)+(b.lang==='es'?1:0)-(a.c?2:0)-(a.lang==='es'?1:0))[0];if(!v)return null;
+  S.cache[ck]={t:Date.now(),v:{...v,desc:''}};saveLocal();bReg(v);return BSR[ck]=v}
+let BSO='pub';
+function sagaSheet(k){const s=BSAG.find(x=>x.k===k);if(!s)return;BCUR=null;cur=null;const P=$('#panel');P.className='panel tall bsaga';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
+  const ord=BSO==='chr'&&s.c?s.c:s.b.map((_,i)=>i);
+  P.innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><p class="small muted" style="margin:0">Saga · ${esc(s.au)}</p><h2>${esc(s.n)}</h2><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
+   <div class="pbody"><div class="seg" style="margin:4px 0 6px"><button class="${BSO==='pub'?'on':''}" data-bso="pub">Orden de publicación</button><button class="${BSO==='chr'?'on':''}" data-bso="chr">Cronológico</button></div>
+   ${BSO==='chr'&&!s.c?'<p class="muted small">En esta saga el orden cronológico coincide con el de publicación.</p>':''}
+   <div class="bslist">${ord.map((i,n)=>{const [t,y]=s.b[i],r=BSR['bs:'+s.k+':'+i],m=r&&S.books[r.id]?.st;
+     return `<div class="bsi" data-bsi="${s.k}:${i}"><span class="bsn">${n+1}</span><span class="bsc" id="bsc-${s.k}-${i}"${r?.c?` style="background-image:url('${esc(r.c)}')"`:''}></span><div><b>${esc(t)}</b><span class="muted small">${y}${m?' · <b class="lsoon">'+LST[m]+'</b>':''}</span></div><span class="chev" aria-hidden="true">›</span></div>`}).join('')}</div></div>`;
+  ord.forEach(i=>sagaResolve(s,i).then(r=>{const el=document.getElementById('bsc-'+s.k+'-'+i);if(r?.c&&el)el.style.backgroundImage=`url('${r.c}')`},()=>{}))}
+document.addEventListener('click',async e=>{const o=e.target.closest('[data-bso]');if(o&&$('#panel').classList.contains('bsaga')){BSO=o.dataset.bso;const k=$('#panel .bsi')?.dataset.bsi.split(':')[0];sagaSheet(k);return}
+  const sb=e.target.closest('[data-bsag]');if(sb){sagaSheet(sb.dataset.bsag);return}
+  const it=e.target.closest('[data-bsi]');if(it){const [k,i]=it.dataset.bsi.split(':'),s=BSAG.find(x=>x.k===k);it.classList.add('wait');
+    try{const r=await sagaResolve(s,+i);if(r)openBook(r.id);else toast('No encuentro ese libro ahora mismo')}catch(err){toast(err.message)}finally{it.classList.remove('wait')}}});
 /* --- Ficha de libro --- */
 let BCUR=null;
 const bOpen=id=>BCUR===id&&!$('#sheet').hidden&&$('#panel').classList.contains('bkp');
@@ -2688,7 +2752,7 @@ async function openBook(id){const b0=BK.get(id)||S.books[id];if(!b0)return;BCUR=
   cur=null;$('#panel').className='panel tall big bkp';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawBook();$('#panel').scrollTop=0;
   if(!b0.full&&id.startsWith('ol:')){try{const r=await fetch('https://openlibrary.org/works/'+encodeURIComponent(id.slice(3))+'.json');if(r.ok){const w=await r.json();let ds=typeof w.description==='string'?w.description:(w.description?.value||'');ds=ds.replace(/\(\[source\]\[\d+\]\)|\[source\]\[\d+\]/g,'').replace(/-{5,}[\s\S]*$/,'').replace(/\[([^\]]+)\]\[\d+\]/g,'$1').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').trim();bReg({id,desc:ds,full:true});if(bOpen(id))drawBook(true)}}catch(e){}}
   else if(!b0.full){try{const r=await fetch(GB+'/'+encodeURIComponent(id));if(r.ok){const d=fromGB(await r.json());d.desc=d.desc.replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").trim();d.full=true;bReg(d);if(S.books[id]&&d.p&&!S.books[id].p){S.books[id].p=d.p;saveLocal()}if(bOpen(id))drawBook(true)}}catch(e){}}
-  const a=(BK.get(id)||b0).a[0];if(a){try{const d=await gb({q:'inauthor:"'+a+'"',maxResults:20});if(!bOpen(id))return;const L=cleanB(d.items.filter(x=>x.id!==id&&x.c)).slice(0,10);const el=$('#bmore');if(el)el.innerHTML=L.length?`<h3 class="lh">Más de ${esc(a)}</h3><div class="lrow">${L.map(x=>bcard(x)).join('')}</div>`:''}catch(e){}}}
+  const a=(BK.get(id)||b0).a[0];if(a){try{const d=await gb({q:'inauthor:"'+a+'"',maxResults:20,langRestrict:'es'});if(!bOpen(id))return;const L=cleanB(d.items.filter(x=>x.id!==id&&x.c)).slice(0,10);const el=$('#bmore');if(el)el.innerHTML=L.length?`<h3 class="lh">Más de ${esc(a)}</h3><div class="lrow">${L.map(x=>bcard(x)).join('')}</div>`:''}catch(e){}}}
 function drawBook(keep){const id=BCUR,b={...(S.books[id]||{}),...(BK.get(id)||{})},m=S.books[id],P=$('#panel'),top=P.scrollTop,more=$('#bmore')?.innerHTML||'';
   const stars=b.r?`<div class="bkrate"><span aria-hidden="true">${'★'.repeat(Math.round(b.r))}${'☆'.repeat(5-Math.round(b.r))}</span> <b>${b.r.toFixed(1).replace('.',',')}</b> <span class="muted small">· ${b.rn} ${b.rn===1?'voto':'votos'} en Google Books</span></div>`:'';
   const facts=[['Autor',b.a.join(', ')],['Publicado',b.d?(b.d.length===10?fmt(b.d,{day:'numeric',month:'long',year:'numeric'}):b.y):''],['Páginas',b.p||''],['Editorial',b.pub],['Género',bCat(b.cat)]].filter(x=>x[1]);
@@ -2696,6 +2760,7 @@ function drawBook(keep){const id=BCUR,b={...(S.books[id]||{}),...(BK.get(id)||{}
    <div class="bktop">${b.c?`<img class="ph" src="${esc(b.c.replace('zoom=1','zoom=2').replace('-M.jpg','-L.jpg'))}" alt="" onerror="this.src='${esc(b.c)}'">`:'<div class="ph"></div>'}
    <div><h2>${esc(b.t)}</h2>${stars}<dl class="bigfacts">${facts.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div>
    <div class="pbody"><div class="bst">${Object.entries(LST).map(([k,l])=>`<button class="${m?.st===k?'on':''}" data-bst="${k}">${m?.st===k?ico('i-check',16):''}${l}</button>`).join('')}</div>
+   ${(()=>{const sg=sagaOf(b);return sg?`<button class="bsbub" data-bsag="${sg.s.k}"><svg width="18" height="18"><use href="#b-lib"/></svg><span>Saga · <b>${esc(sg.s.n)}</b></span><span class="small">Libro ${sg.i+1} de ${sg.s.b.length}</span></button>`:''})()}
    ${m?.st==='reading'?`<div class="bpg"><span>Voy por la página</span><input type="number" inputmode="numeric" min="0" max="${b.p||99999}" value="${m.pg||0}" id="bpg"><span class="muted">${b.p?'de '+b.p:''}</span></div>`:''}
    ${m?.st?`<button class="lnk small" data-bst="">Quitar de mi estantería</button>`:''}
    ${b.desc?`<h3 class="lh">Sinopsis</h3><div class="bdesc"><p>${esc(b.desc).replace(/\n{2,}/g,'</p><p>').replace(/\n/g,'<br>')}</p></div>`:''}
