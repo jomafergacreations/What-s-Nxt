@@ -510,7 +510,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.16.0';
+const VERSION='1.17.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -603,10 +603,37 @@ function themeOf(v,f){
   return 'base';
 }
 const isBig=(v,th,e)=>th==='heroes'||(v.pop||0)>=60||(e.first&&(v.pop||0)>=25);
+/* series que continúan con otro nombre: las bases de datos las tratan como serie nueva.
+   a = serie original, b = continuación, q = búsqueda. Para añadir otra, una línea más. */
+const CONT=[
+  {a:/interview with the vampire|entrevista con el vampiro/i,b:/vampire lestat|vampiro lestat/i,q:'The Vampire Lestat',es:'Entrevista con el vampiro'}
+];
+const contOf=(f,v)=>CONT.find(c=>c.a.test(v?.orig||'')||c.a.test(f.name));
+const contFrom=(f,v)=>CONT.find(c=>c.b.test(v?.orig||'')||c.b.test(f.name));
+async function linkCont(f,v,force){
+  if(f.type!=='tv')return;
+  const L=contOf(f,v);if(!L||L.b.test(f.name)||L.b.test(v.orig||''))return;
+  /* si la fuente ya trae la continuación dentro de la misma serie (no está finalizada), no se une nada */
+  if(!/Finalizada|Cancelada/.test(v.status||''))return;
+  let g=null;
+  if(f.src==='tmdb'){const r=await tmdb('/search/tv',{query:L.q});const h=(r.results||[]).find(x=>L.b.test(x.name||'')||L.b.test(x.original_name||''));if(h)g={src:'tmdb',type:'tv',id:h.id,name:h.name,poster:h.poster_path?IMG+'w342'+h.poster_path:''}}
+  else{const h=await maze('/singlesearch/shows?q='+encodeURIComponent(L.q)).catch(()=>null);if(h&&L.b.test(h.name||''))g={src:'maze',type:'tv',id:h.id,name:h.name,poster:h.image?.medium||''}}
+  if(!g||(g.src===f.src&&g.id===f.id))return;
+  const w=await info(g,force);
+  const ss=v.eps?v.eps.map(x=>x[0]):(v.seasons||[]).map(x=>x.n);const off=Math.max(0,...ss);
+  v.cont={name:g.name,src:g.src,id:g.id,off,poster:g.poster};
+  for(const e of w.events||[])v.events.push({...e,s:e.s+off,label:'T'+(e.s+off)+' · E'+e.e,first:e.first});
+  if(v.eps)for(const x of w.eps||[])if(x[0]>0)v.eps.push([x[0]+off,x[1],x[2],x[3]]);
+  if(v.seasons)for(const x of w.seasons||[])v.seasons.push({...x,n:x.n+off});
+  if(w.last)v.last=[w.last[0]+off,w.last[1]];
+  v.ns=(v.ns||0)+(w.ns||0);v.ne=(v.ne||0)+(w.ne||0);
+  v.status=w.status;v.lastAir=w.lastAir;
+  for(const p of w.provs||[])if(!v.provs.includes(p))v.provs.push(p);
+}
 async function info(f,force){
   const ck=fkey(f),c=S.cache[ck];
-  if(!force&&c&&c.v&&c.v.ver===8&&Date.now()-c.t<TTL)return c.v;
-  const v={ver:8,events:[],status:'',provs:[],overview:'',origin:'',country:''};
+  if(!force&&c&&c.v&&c.v.ver===9&&Date.now()-c.t<TTL)return c.v;
+  const v={ver:9,events:[],status:'',provs:[],overview:'',origin:'',country:''};
   if(f.src==='tmdb'&&f.type==='tv'){
     const d=await tmdb('/tv/'+f.id,{append_to_response:'watch/providers,external_ids,keywords'});
     tmdbMeta(v,d,d.keywords?.results);
@@ -658,6 +685,7 @@ async function info(f,force){
       if(date)v.events.push({date,time:e.airstamp?hm(new Date(e.airstamp)):'',s:e.season,e:e.number,label:'T'+e.season+' · E'+e.number,title:e.name||'',first:e.number===1});
     }
   }
+  try{await linkCont(f,v,force)}catch(e){}
   S.cache[ck]={t:Date.now(),v};save();
   return v;
 }
@@ -690,7 +718,7 @@ async function loadCal(force){
   if(force){for(const k in S.cache)if(!k.startsWith('season:'))delete S.cache[k]}
   if(!S.follows.length){RES=[];renderAll();return}
   if(!RES.length){const sk='<div class="sk skl" style="height:72px;margin-top:12px"></div>'.repeat(3);$('#upcoming').innerHTML=sk;$('#h-soon').innerHTML=sk;$('#calinfo').textContent='Consultando '+S.follows.length+' títulos…'}
-  if(!loading)loading=Promise.all(S.follows.map(f=>info(f,force).then(v=>({f,v}),e=>({f,err:e.message})))).then(r=>{RES=r;loading=null});
+  if(!loading)loading=Promise.all(S.follows.map(f=>info(f,force).then(v=>({f,v}),e=>({f,err:e.message})))).then(r=>{const mg=new Set(r.filter(x=>x.v?.cont).map(x=>x.v.cont.src+':tv:'+x.v.cont.id));RES=r.filter(x=>!mg.has(fkey(x.f)));loading=null});
   await loading;
   renderAll();
 }
@@ -1010,16 +1038,20 @@ async function extras(f,v){
     if(S.key&&v?.imdb){try{const fd=await tmdb('/find/'+v.imdb,{external_source:'imdb_id'});const t=fd.tv_results?.[0];
       if(t){const vd=await tmdb('/tv/'+t.id+'/videos',vp);x.vids=vids(vd.results);if(!Object.keys(x.sp).length){const dd=await tmdb('/tv/'+t.id);for(const se of dd.seasons||[])if(se.poster_path)x.sp[se.season_number]=IMG+'w342'+se.poster_path}}}catch(e){}}
   }
+  if(v?.cont){try{const y=await extras({src:v.cont.src,type:'tv',id:v.cont.id,name:v.cont.name},null);
+    for(const k in y.sp)x.sp[+k+v.cont.off]=y.sp[k];if(!x.sp[v.cont.off+1]&&v.cont.poster)x.sp[v.cont.off+1]=v.cont.poster;
+    x.vids=y.vids.concat(x.vids).slice(0,5);const seen=new Set(x.cast.map(p=>p.n));x.cast=x.cast.concat(y.cast.filter(p=>!seen.has(p.n))).slice(0,24)}catch(e){}}
   S.cache[ck]={t:Date.now(),v:x};save();return x;
 }
 const seasonList=v=>v.eps?[...new Set(v.eps.filter(x=>x[0]>0).map(x=>x[0]))]:(v.seasons||[]).map(s=>s.n);
 async function loadSeason(){
   const {f,v}=cur,n=cur.season;if(n==null)return;
   if(v.eps){cur.eps=v.eps.filter(x=>x[0]===n);return}
-  const ck='season:'+f.id+':'+n,c=S.cache[ck];
-  if(c&&Date.now()-c.t<TTL){cur.eps=c.v;return}
+  const C=v.cont&&n>v.cont.off?v.cont:null,sid=C?C.id:f.id,sn=C?n-C.off:n;
+  const ck='season:'+sid+':'+sn,c=S.cache[ck];
+  if(c&&Date.now()-c.t<TTL){cur.eps=c.v.map(x=>[n,x[1],x[2],x[3]]);return}
   cur.eps=null;drawSheet(true);
-  try{const s=await tmdb('/tv/'+f.id+'/season/'+n);cur.eps=(s.episodes||[]).map(e=>[n,e.episode_number,e.air_date||'',e.name||'']);S.cache[ck]={t:Date.now(),v:cur.eps};save()}catch(e){cur.eps=[];cur.err=e.message}
+  try{const s=await tmdb('/tv/'+sid+'/season/'+sn);const rows=(s.episodes||[]).map(e=>[sn,e.episode_number,e.air_date||'',e.name||'']);S.cache[ck]={t:Date.now(),v:rows};save();cur.eps=rows.map(x=>[n,x[1],x[2],x[3]])}catch(e){cur.eps=[];cur.err=e.message}
 }
 function drawSheet(keepScroll){
   if(!cur)return;
@@ -1050,6 +1082,8 @@ function drawSheet(keepScroll){
        const nx=nxt[0],last=v.eps?[...v.eps].reverse().find(x=>x[2]&&x[2]<=today):null;
        w+=`<p><b>Estreno original${o?' ('+esc(o)+')':''}:</b> ${nx?`T${nx.s} · E${nx.e} el ${fd(nx.date)}${nx.time?' a las '+esc(nx.time)+' (hora de España)':''}`:(/Finalizada|Cancelada/.test(v.status)?esc(v.status.toLowerCase()):'sin fecha anunciada para el próximo capítulo')}.${nx?' <span class="muted">Es la fecha que usa el calendario.</span>':''}</p>`;
      }else if(v.world)w+=`<p><b>Estreno original${o?' ('+esc(o)+')':''}:</b> ${fd(v.world)}</p>`;
+     if(v.cont)w+=`<p><b>Continúa como «${esc(v.cont.name)}»:</b> desde la temporada ${v.cont.off+1}. <span class="muted">Se estrenó con otro título y las bases de datos la tratan como serie aparte; aquí la ves unida como una temporada más.</span></p>`;
+     {const B=f.type==='tv'&&contFrom(f,v);if(B)w+=`<p><b>Es la continuación de «${esc(B.es)}».</b> <span class="muted">Si sigues «${esc(B.es)}», ya la tienes unida allí como una temporada más.</span></p>`}
      w+=`<p><b>En España:</b> ${v.provs.length?esc(v.provs.join(', ')):'aún no está en ninguna plataforma de suscripción'}${f.type==='tv'&&v.provs.length?'. <span class="muted">Las plataformas no publican la fecha de cada capítulo en España; suelen subirlos el mismo día o unos días o semanas después.</span>':''}</p>`;
      h+=`<div class="box" style="padding:14px 16px;margin:8px 0 14px"><h3 style="font-size:22px">Dónde y cuándo</h3>${w}</div>`;}
     {const x=cur.x,yt='https://www.youtube.com/results?search_query='+encodeURIComponent((v.orig||f.name)+' '+(f.year||'')+' official trailer');
@@ -1136,6 +1170,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.17.0',items:['Series que continúan con otro nombre se unen en una sola: «Entrevista con el vampiro» incluye «The Vampire Lestat» como temporada 3.']},
  {v:'1.16.0',items:['Tráilers oficiales en cada serie y película (se abren en YouTube).','Reparto con foto y personaje.','Cada temporada con su portada, como en TMDB.']},
  {v:'1.15.0',items:['Al bajar por una ficha, pasa a pantalla completa y la cabecera ya no se queda fija.','Botón flotante para cerrar la ficha en pantalla completa (arriba a la derecha).','Buscador en «Mis plataformas» para encontrarlas escribiendo su nombre.']},
  {v:'1.14.0',items:['Catálogo: vuelven todas las plataformas. En «Mis plataformas» marcas las que tienes y solo esas salen arriba.']},
