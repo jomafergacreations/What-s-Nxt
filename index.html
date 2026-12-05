@@ -38,6 +38,8 @@
    TYPE Big Shoulders Display + Figtree
    LAYOUT app de pantalla completa: barra roja arriba (logo, lupa, tuerca), contenido con scroll, pestañas abajo en móvil */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#111111,#f2f2f2);--soft:light-dark(#5c5c5c,#a3a3a3);--line:light-dark(#e2e2e2,#2a2a2a);--panel:light-dark(#f4f4f2,#1c1c1c);--panel2:light-dark(#ebebe8,#262626);--red:#e8341c;--yel:#ffd23f;--hi:light-dark(#ffd23f,#5c4a00);--ok:light-dark(#16794a,#4ad295)}
+/* iOS 26 difumina una franja bajo la barra de estado en apps de pantalla de inicio: bajamos el contenido para que quede fuera */
+@media(display-mode:standalone){:root{--edge:16px}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:var(--app-h,100%);margin:0}
@@ -58,7 +60,7 @@ button:disabled{opacity:.45;cursor:default}
 input,select,textarea{min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:8px;background:var(--panel);width:100%}
 input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
 /* barra superior */
-header{grid-area:head;background:var(--red);color:#fff;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));position:relative;z-index:5}
+header{grid-area:head;background:var(--red);color:#fff;display:flex;align-items:center;gap:8px;padding:calc(8px + var(--edge,0px) + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));position:relative;z-index:5}
 header h1{font-size:32px;font-weight:900;margin-right:auto}
 header h1 a{text-decoration:none}
 header .tools{display:flex;gap:2px}
@@ -266,9 +268,9 @@ body.sch .hsearch{display:flex}
 .sheet.full .panel.tall{min-height:100%}
 /* pantalla completa al desplazar el contenido de la ficha */
 .panel{transition:max-height .3s cubic-bezier(.2,.9,.25,1),border-radius .3s,padding-top .3s}
-.sheet.full .panel{max-height:100%;height:100%;border-radius:0;padding-top:env(safe-area-inset-top,0px)}
+.sheet.full .panel{max-height:100%;height:100%;border-radius:0;padding-top:calc(env(safe-area-inset-top,0px) + var(--edge,0px))}
 .sheet.full .grab{visibility:hidden}
-.fx{position:fixed;z-index:22;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(14px,env(safe-area-inset-right,0px));width:42px;height:42px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgb(20 20 20/.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgb(0 0 0/.3);opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.25,1.3)}
+.fx{position:fixed;z-index:22;top:calc(env(safe-area-inset-top,0px) + var(--edge,0px) + 10px);right:max(14px,env(safe-area-inset-right,0px));width:42px;height:42px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgb(20 20 20/.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgb(0 0 0/.3);opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.25,1.3)}
 .sheet.full .fx{opacity:1;transform:none;pointer-events:auto}
 .chg{padding:0 20px}
 .chg h3{margin:14px 0 4px}
@@ -605,7 +607,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.23.3';
+const VERSION='1.23.4';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1546,6 +1548,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.23.4',items:['El título y los iconos de la barra roja ya no se ven borrosos: quedan por debajo del difuminado que pone el iPhone bajo la hora y la batería.']},
  {v:'1.23.3',items:['Las fichas se abren directamente a su tamaño: ya no se quedan un momento abajo mientras cargan.']},
  {v:'1.23.2',items:['Las plataformas ya no salen repetidas con sus variantes (Netflix con anuncios, Movistar Plus+ Ficción Total, canales de Amazon…).','El buscador ya no muestra «temas» sin sentido como «Lady»: solo temas reales (dinosaurios, espadas…).']},
  {v:'1.23.1',items:['El buscador aparece ahora dentro de la barra roja de arriba al pulsar la lupa, siempre a mano.']},
