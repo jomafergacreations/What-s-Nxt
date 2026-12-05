@@ -455,6 +455,26 @@ img.fade.ld{opacity:1;filter:none}
 .bigrate{display:grid;gap:2px;margin:10px 0 6px}.bigrate .stars{font-size:18px}.bigrate b{font-size:20px}
 .bigfacts{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:6px 0;font-size:14px}.bigfacts dt{color:var(--soft)}.bigfacts dd{margin:0;font-weight:700}
 .pbtns{margin-top:10px}
+/* filtros del catálogo */
+.fbtn{min-height:44px;padding:0 14px;gap:8px;border-color:var(--line);text-transform:uppercase;font-size:14px;letter-spacing:.04em}
+.fbtn span[hidden]{display:none}
+.fbtn span{min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.fchips:empty{display:none}
+.fchip{min-height:32px;padding:0 10px;font-size:13px;border-color:var(--line);border-radius:99px;gap:6px}.fchip span{color:var(--soft);font-size:16px}
+.fpanel{display:flex;flex-direction:column;padding:0!important;overflow:hidden!important}
+.fhead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.fhead b{display:flex;align-items:center;gap:8px;font-size:16px}.fhead .x{position:static}
+.fbody{flex:1;overflow-y:auto;padding:0 16px}
+.fsec{border-bottom:1px solid var(--line)}
+.fhd{width:100%;min-height:56px;border:0;border-radius:0;padding:0;justify-content:flex-start;gap:10px;background:none;text-align:left;white-space:nowrap}
+.fhd .muted{overflow:hidden;text-overflow:ellipsis;font-weight:500;flex:1}.fhd i{font-style:normal;font-size:22px;font-weight:400;margin-left:auto}
+.fbd{padding:0 0 16px}
+.frad{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.frad input{width:20px;height:20px;accent-color:var(--ink);margin:0}
+.fgrid{display:flex;flex-wrap:wrap;gap:8px}
+.fopt{min-height:38px;padding:0 12px;font-size:14px;font-weight:600;border:1px solid var(--line);border-radius:4px}
+.fopt.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ffoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
+.ffoot .lnk{text-decoration:underline;font-weight:600}.ffoot .pri{flex:1;max-width:240px;text-transform:uppercase;letter-spacing:.04em;font-size:14px;border-radius:4px}
 /* «Quiero empezar a ver anime» */
 .stbtn{display:none}
 :root.ani .stbtn{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;min-height:64px;margin:6px 0 14px;padding:10px 16px;text-align:left;white-space:normal;border:0;border-radius:16px;color:#fff;background:linear-gradient(115deg,#ff2e88,#b23bff 70%,#5a4bff)}
@@ -465,7 +485,6 @@ img.fade.ld{opacity:1;filter:none}
 .stc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.stc::-webkit-scrollbar{display:none}
 .stc button{flex:none;min-height:34px;padding:0 12px;font-size:14px;border-color:var(--line);border-radius:99px}
 .stc button.on{background:var(--red);border-color:var(--red);color:#fff}
-.stc.gens{margin:12px -16px 4px;padding:0 16px 4px}
 .sti{display:grid;grid-template-columns:22px 64px 1fr;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .sti .stn{font:400 18px "Dela Gothic One","Big Shoulders Display",sans-serif;color:var(--red);padding-top:2px}
 .sti .stp{width:64px;height:92px;border-radius:10px;background:var(--panel2) center/cover}
@@ -624,8 +643,8 @@ button:active{transform:scale(.96)}
       <p class="muted small" id="catinfo">Elige tus plataformas: puedes marcar varias.</p>
       <div class="provs" id="provs"></div>
       <div class="row between"><div class="seg"><button id="t-tv" class="on">Series</button><button id="t-movie">Películas</button></div>
-        <select id="sort" style="width:auto;min-height:44px"><option value="popularity.desc">Más populares</option><option value="first_air_date.desc">Más recientes</option><option value="vote_average.desc">Mejor valoradas</option></select></div>
-      <div class="stc gens" id="gens" aria-label="Géneros"></div>
+        <button class="fbtn" id="fbtn" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Filtrar<span id="fcount" hidden></span></button></div>
+      <div class="fchips" id="fchips"></div>
       <div class="cards" id="catalog"></div>
       <div class="row" style="justify-content:center;margin-top:24px"><button id="more" hidden>Cargar más</button></div>
     </div>
@@ -678,7 +697,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.34.2';
+const VERSION='1.35.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1499,7 +1518,7 @@ $('#sform').onsubmit=e=>{e.preventDefault();clearTimeout(stimer);search();$('#q'
 $('#q').addEventListener('input',()=>{$('#qclr').hidden=!$('#q').value;clearTimeout(stimer);stimer=setTimeout(search,450)});
 $('#qclr').addEventListener('pointerdown',e=>e.preventDefault());
 $('#qclr').onclick=()=>{$('#q').value='';$('#qclr').hidden=true;clearTimeout(stimer);sq++;$('#results').innerHTML='';$('#sextra').innerHTML='';$('#sinfo').textContent='';$('#q').focus()};
-let cat={prov:null,type:'tv',page:1,provs:[],key:null,gen:''};
+let cat={prov:null,type:'tv',page:1,provs:[],key:null};
 /* Las 15 plataformas más usadas en España, en este orden */
 const TOP=[/^Netflix$/i,/^Amazon Prime Video$/i,/^Disney Plus$/i,/^(HBO )?Max$/i,/^Apple TV( Plus|\+)$/i,/^Movistar Plus\+?$/i,/^SkyShowtime$/i,/^Filmin$/i,/^Crunchyroll$/i,/^Atres ?Player$/i,/^RTVE( Play)?$/i,/^(Mitele|Mediaset Infinity)$/i,/^Rakuten TV$/i,/^Pluto TV$/i,/^MUBI$/i];
 async function loadProvs(){
@@ -1567,35 +1586,77 @@ function pickProv(id){
 function reloadCat(){const vi=visIds();let my=(S.myprovs||[]).filter(x=>vi.has(x));
   if(!my.length){const f0=visProvs().map(p=>String(p.provider_id)).find(x=>S.shownprovs.includes(x))||visProvs()[0]&&String(visProvs()[0].provider_id);if(f0){my=[f0];if(!S.myprovs.includes(f0)){S.myprovs.push(f0);save()}drawProvs(false)}}
   cat.prov=my.join('|');if(!cat.prov)return;cat.page=1;$('#catalog').innerHTML='';loadCat()}
-/* géneros del catálogo: lista oficial de TMDB en español para series y películas.
-   TMDB no tiene «Terror», «Romance» ni «Suspense» como género de series: para series se buscan por palabra clave. */
+/* ---------- filtros del catálogo: panel «Filtrar y ordenar» (estilo tienda: secciones plegables + «Ver N resultados») ----------
+   Géneros: lista oficial de TMDB en español. TMDB no tiene «Terror», «Romance» ni «Suspense» como género de series: ahí van por palabra clave. */
 const GKW={tv:[['kw:horror','Terror'],['kw:romance','Romance'],['kw:thriller','Suspense']]};
 const GHIDE={tv:[10763,10767],movie:[10770]};/* noticias, talk shows, telefilmes */
+const FSORT=[['popularity.desc','Más populares'],['date.desc','Más recientes'],['vote_average.desc','Mejor valoradas'],['date.asc','Más antiguas']];
+const FERA=[['now','Este año'],['2020','Años 2020'],['2010','Años 2010'],['2000','Años 2000'],['1990','Años 90'],['old','Antes de 1990']];
+const FVOTE=[['6','6 o más'],['7','7 o más'],['8','8 o más']];
+cat.f={sort:'popularity.desc',gens:[],era:'',vote:''};
 async function loadGens(){const t=cat.type,ck='gen:'+t,c=S.cache[ck];let L;
   if(c&&Date.now()-c.t<30*864e5)L=c.v;
   else{try{const d=await tmdb('/genre/'+t+'/list');L=(d.genres||[]).filter(g=>!GHIDE[t].includes(g.id)).map(g=>[String(g.id),GEN[g.id]||g.name]);S.cache[ck]={t:Date.now(),v:L};saveLocal()}catch(e){L=[]}}
-  L=L.concat(GKW[t]||[]).filter(([id])=>!(S.anime&&id==='16')).sort((a,b)=>a[1].localeCompare(b[1],'es'));
-  if(cat.gen&&!L.some(([id])=>id===cat.gen))cat.gen='';
-  $('#gens').innerHTML=`<button class="${cat.gen?'':'on'}" data-gen="">Todos los géneros</button>`+L.map(([id,n])=>`<button class="${cat.gen===id?'on':''}" data-gen="${esc(id)}">${esc(n)}</button>`).join('')}
+  cat.genList=L.concat(GKW[t]||[]).filter(([id])=>!(S.anime&&id==='16')).sort((a,b)=>a[1].localeCompare(b[1],'es'));
+  cat.f.gens=cat.f.gens.filter(g=>cat.genList.some(([id])=>id===g));drawFchips()}
 const KWID={};
 async function kwId(q){if(KWID[q])return KWID[q];const ck='kwid:'+q;if(S.cache[ck])return KWID[q]=S.cache[ck];
   const d=await tmdb('/search/keyword',{query:q});const h=(d.results||[]).find(k=>k.name.toLowerCase()===q)||(d.results||[])[0];if(!h)return null;S.cache[ck]=h.id;saveLocal();return KWID[q]=h.id}
-async function genParams(){const g=cat.gen,base=S.anime?['16']:[];
-  if(!g)return base.length?{with_genres:base.join(',')}:{};
-  if(g.startsWith('kw:')){const id=await kwId(g.slice(3));return {...(base.length?{with_genres:base.join(',')}:{}),...(id?{with_keywords:id}:{})}}
-  return {with_genres:base.concat(g).join(',')}}
-$('#gens').addEventListener('click',e=>{const b=e.target.closest('[data-gen]');if(!b)return;cat.gen=b.dataset.gen;
-  $('#gens').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});reloadCat()});
+async function filterParams(F){const P={},mv=cat.type==='movie',dk=mv?'primary_release_date':'first_air_date';
+  const g=F.gens.filter(x=>!x.startsWith('kw:')),k=F.gens.filter(x=>x.startsWith('kw:'));
+  const gs=g.length?g.join('|'):'';P.with_genres=S.anime?(gs?'16,'+gs:'16'):gs;if(!P.with_genres)delete P.with_genres;
+  if(k.length){const ids=(await Promise.all(k.map(x=>kwId(x.slice(3))))).filter(Boolean);if(ids.length)P.with_keywords=ids.join('|')}
+  P.sort_by=F.sort.replace('date',dk);
+  if(F.sort.startsWith('vote'))P['vote_count.gte']=mv?100:30;
+  let lte=F.sort.startsWith('date')?today:'',gte='';const y=new Date().getFullYear();
+  if(F.era==='now')gte=y+'-01-01';else if(F.era==='old')lte='1989-12-31';else if(F.era){gte=F.era+'-01-01';const e=(+F.era+9)+'-12-31';lte=lte&&lte<e?lte:e}
+  if(gte)P[dk+'.gte']=gte;if(lte)P[dk+'.lte']=lte;
+  if(F.vote){P['vote_average.gte']=F.vote;P['vote_count.gte']=Math.max(P['vote_count.gte']||0,mv?50:20)}
+  return P}
+const discover=async(F,page)=>tmdb('/discover/'+cat.type,{...(S.anime?{with_origin_country:'JP'}:{}),...await filterParams(F),watch_region:S.region,with_watch_providers:cat.prov,with_watch_monetization_types:'flatrate|free|ads',page});
+const fLabel=(L,v)=>(L.find(x=>x[0]===v)||[])[1]||'';
+const fActive=F=>F.gens.length+(F.era?1:0)+(F.vote?1:0)+(F.sort!=='popularity.desc'?1:0);
+function drawFchips(){const F=cat.f,n=fActive(F);$('#fcount').hidden=!n;$('#fcount').textContent=n;
+  const ch=[];if(F.sort!=='popularity.desc')ch.push(['sort',fLabel(FSORT,F.sort)]);
+  for(const g of F.gens)ch.push(['g:'+g,fLabel(cat.genList||[],g)||g]);
+  if(F.era)ch.push(['era',fLabel(FERA,F.era)]);if(F.vote)ch.push(['vote','Nota '+fLabel(FVOTE,F.vote)]);
+  $('#fchips').innerHTML=ch.map(([k,l])=>`<button class="fchip" data-fx="${esc(k)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')+(ch.length>1?'<button class="lnk small" data-fx="all">Quitar todos</button>':'')}
+$('#fchips').addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;const k=b.dataset.fx,F=cat.f;
+  if(k==='all')cat.f={sort:'popularity.desc',gens:[],era:'',vote:''};else if(k==='sort')F.sort='popularity.desc';else if(k==='era')F.era='';else if(k==='vote')F.vote='';else if(k.startsWith('g:'))F.gens=F.gens.filter(x=>x!==k.slice(2));
+  drawFchips();reloadCat()});
+let FD=null,fcT=0,fcSeq=0;
+function filterSheet(){
+  FD={draft:JSON.parse(JSON.stringify(cat.f)),open:FD?.open||{sort:false,gen:true,era:false,vote:false}};
+  cur=null;$('#panel').className='panel tall fpanel';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawFilter();$('#panel').scrollTop=0;fCount()}
+function drawFilter(){const D=FD.draft,O=FD.open;
+  const sec=(k,t,val,body)=>`<div class="fsec${O[k]?' open':''}"><button class="fhd" data-fo="${k}"><b>${t}</b><span class="muted small">${esc(val)}</span><i aria-hidden="true">${O[k]?'−':'+'}</i></button>${O[k]?`<div class="fbd">${body}</div>`:''}</div>`;
+  const radio=(k,L,v)=>L.map(([id,l])=>`<label class="frad"><input type="radio" name="${k}" value="${esc(id)}"${v===id?' checked':''} data-fr="${k}"><span>${esc(l)}</span></label>`).join('');
+  const chips=(k,L,on)=>`<div class="fgrid">${L.map(([id,l])=>`<button class="fopt${on(id)?' on':''}" data-fc="${k}" data-v="${esc(id)}">${esc(l)}</button>`).join('')}</div>`;
+  $('#panel').innerHTML=`<div class="fhead"><b><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg> Filtrar y ordenar</b><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="fbody">
+   ${sec('sort','Ordenar por',fLabel(FSORT,D.sort),radio('sort',FSORT,D.sort))}
+   ${sec('gen','Género',D.gens.length?D.gens.map(g=>fLabel(cat.genList||[],g)).join(', '):'Todos',chips('gen',cat.genList||[],id=>D.gens.includes(id))+'<p class="muted small">'+(D.gens.some(x=>x.startsWith('kw:'))&&D.gens.some(x=>!x.startsWith('kw:'))?'Terror, Romance y Suspense se combinan con el resto: se muestran las series que tengan ambas cosas.':'Puedes marcar varios: se muestran los que tengan cualquiera de ellos.')+'</p>')}
+   ${sec('era','Época',D.era?fLabel(FERA,D.era):'Todas',chips('era',FERA,id=>D.era===id))}
+   ${sec('vote','Puntuación',D.vote?fLabel(FVOTE,D.vote):'Cualquiera',chips('vote',FVOTE,id=>D.vote===id))}
+  </div><div class="ffoot"><button class="lnk" id="fclear">Limpiar filtros</button><button class="pri" id="fgo">Ver resultados</button></div>`}
+async function fCount(){const my=++fcSeq;clearTimeout(fcT);$('#fgo')&&($('#fgo').textContent='Ver resultados');
+  fcT=setTimeout(async()=>{try{const d=await discover(FD.draft,1);if(my!==fcSeq||!$('#fgo'))return;const n=d.total_results||0;$('#fgo').textContent=n?`Ver ${n.toLocaleString('es-ES')} resultado${n>1?'s':''}`:'Sin resultados';$('#fgo').disabled=!n}catch(e){}},250)}
+document.addEventListener('click',e=>{if(!FD||!e.target.closest('.fpanel'))return;const D=FD.draft;
+  const o=e.target.closest('[data-fo]');if(o){FD.open[o.dataset.fo]=!FD.open[o.dataset.fo];const st=$('#panel').querySelector('.fbody').scrollTop;drawFilter();$('#panel').querySelector('.fbody').scrollTop=st;return}
+  const c=e.target.closest('[data-fc]');if(c){const k=c.dataset.fc,v=c.dataset.v;
+    if(k==='gen')D.gens=D.gens.includes(v)?D.gens.filter(x=>x!==v):D.gens.concat(v);else if(k==='era')D.era=D.era===v?'':v;else if(k==='vote')D.vote=D.vote===v?'':v;
+    const st=$('#panel').querySelector('.fbody').scrollTop;drawFilter();$('#panel').querySelector('.fbody').scrollTop=st;fCount();return}
+  if(e.target.closest('#fclear')){FD.draft={sort:'popularity.desc',gens:[],era:'',vote:''};drawFilter();fCount();return}
+  if(e.target.closest('#fgo')){cat.f=FD.draft;closeSheet();drawFchips();reloadCat()}});
+document.addEventListener('change',e=>{const r=e.target.closest('[data-fr]');if(!r||!FD)return;FD.draft.sort=r.value;drawFilter();fCount()});
+$('#fbtn').onclick=()=>filterSheet();
 async function loadCat(){
   $('#catalog').insertAdjacentHTML('beforeend',skel(cat.page===1?8:4).replaceAll('class="card"','class="card skc"'));
-  const sort=$('#sort').value.replace('first_air_date',cat.type==='movie'?'primary_release_date':'first_air_date');
   const rm=()=>$('#catalog').querySelectorAll('.skc').forEach(x=>x.remove());
   try{
-    const gp=await genParams();
-    const d=await tmdb('/discover/'+cat.type,{...(S.anime?{with_origin_country:'JP'}:{}),...gp,watch_region:S.region,with_watch_providers:cat.prov,with_watch_monetization_types:'flatrate|free|ads',sort_by:sort,page:cat.page,'vote_count.gte':sort.startsWith('vote')?50:0,...(sort.includes('date')?{[cat.type==='movie'?'primary_release_date.lte':'first_air_date.lte']:today}:{})});
+    const d=await discover(cat.f,cat.page);
     rm();
     const names=visProvs().filter(x=>(S.myprovs||[]).includes(String(x.provider_id))).map(x=>PN[x.provider_name]||x.provider_name);
-    $('#catinfo').textContent=d.total_results.toLocaleString('es-ES')+(S.anime?(cat.type==='tv'?' series de anime':' películas de anime'):(cat.type==='tv'?' series':' películas'))+(cat.gen?' · '+($('#gens .on')?.textContent||''):'')+' en '+(names.length>2?names.slice(0,-1).join(', ')+' y '+names[names.length-1]:names.join(' y '))+' · '+$('#region').selectedOptions[0].text+(names.length>1?' · toca una plataforma para quitarla o añadirla':'');
+    $('#catinfo').textContent=d.total_results.toLocaleString('es-ES')+(S.anime?(cat.type==='tv'?' series de anime':' películas de anime'):(cat.type==='tv'?' series':' películas'))+' en '+(names.length>2?names.slice(0,-1).join(', ')+' y '+names[names.length-1]:names.join(' y '))+' · '+$('#region').selectedOptions[0].text+(names.length>1?' · toca una plataforma para quitarla o añadirla':'');
     const n0=$('#catalog').children.length;
     $('#catalog').insertAdjacentHTML('beforeend',d.results.filter(r=>S.anime?isAniR(r):!isAniR(r)).map(r=>card(fromTmdb(r,cat.type))).join(''));
     [...$('#catalog').children].slice(n0).forEach((c,i)=>c.style.setProperty('--i',i%16));
@@ -1604,7 +1665,6 @@ async function loadCat(){
 }
 $('#provs').addEventListener('click',e=>{if(e.target.closest('#editprovs')){provsSheet();return}const b=e.target.closest('button[data-p]');if(b){pickProv(b.dataset.p);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}});
 $('#more').onclick=()=>{cat.page++;loadCat()};
-$('#sort').onchange=()=>reloadCat();
 for(const t of ['tv','movie'])$('#t-'+t).onclick=()=>{cat.type=t;loadGens();$('#t-tv').classList.toggle('on',t==='tv');$('#t-movie').classList.toggle('on',t==='movie');reloadCat()};
 
 /* ---------- siguiendo ---------- */
@@ -2002,6 +2062,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.35.0',items:['Filtros del catálogo más claros: un botón «Filtrar» abre el panel «Filtrar y ordenar» con secciones plegables (Ordenar por, Género, Época y Puntuación).','Puedes marcar varios géneros a la vez, y el botón de abajo te dice cuántos resultados vas a ver antes de aplicarlo.','Los filtros activos aparecen debajo como etiquetas que se quitan con un toque.']},
  {v:'1.34.2',items:['La portada ya no parpadea al abrir una ficha mientras termina de cargar sus datos.']},
  {v:'1.34.1',items:['Crunchyroll solo aparece en el catálogo con el modo anime activo; en el modo normal ya no se muestra.']},
  {v:'1.34.0',items:['El catálogo tiene filtro por género (terror, drama, comedia, crimen, ciencia ficción, documental, western…), con todos los géneros de TMDB para series y películas.','Funciona igual en el modo anime, combinado con el anime.']},
