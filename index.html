@@ -235,6 +235,19 @@ label{font-weight:700;display:block;margin-bottom:6px}
 .searchbar .clr{position:absolute;right:4px;top:50%;translate:0 -50%;width:44px;height:44px;padding:0;border:0;border-radius:50%;color:var(--soft)}
 .searchbar .clr svg{position:static;translate:none;width:20px;height:20px;background:var(--panel2);border-radius:50%;padding:3px;color:var(--ink)}
 .searchbar .clr[hidden]{display:none}
+/* buscador integrado en la barra roja */
+.hsearch{display:none;flex:1;align-items:center;gap:4px;min-width:0}
+body.sch header h1,body.sch #tb-buscar{display:none!important}
+body.sch .hsearch{display:flex}
+.hsearch .hback{flex:none;margin-left:-8px}
+.searchbar.hbar{margin:0;flex:1;min-width:0}
+.searchbar.hbar svg{color:rgb(255 255 255/.85);left:12px;width:20px;height:20px}
+.searchbar.hbar input{min-height:42px;height:42px;padding:6px 44px 6px 40px;border:0;border-radius:21px;background:rgb(255 255 255/.2);color:#fff;font-weight:600;caret-color:#fff}
+.searchbar.hbar input::placeholder{color:rgb(255 255 255/.75)}
+.searchbar.hbar input:focus{background:rgb(255 255 255/.28);border:0}
+.searchbar.hbar .clr{color:#fff;width:40px;height:40px}
+.searchbar.hbar .clr svg{background:rgb(255 255 255/.3);color:#fff}
+#v-buscar{padding-top:4px}
 /* ficha */
 .sheet{position:fixed;inset:0;z-index:20;display:grid;align-items:end;justify-items:center}
 .sheet[hidden]{display:none}
@@ -405,6 +418,7 @@ body{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minma
 header{display:contents}
 header h1,header .tools{background:var(--red);padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px;display:flex;align-items:center}
 header h1{grid-area:head;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:24px;margin:0}
+body.sch .hsearch{grid-area:head;background:var(--red);padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px max(24px,env(safe-area-inset-left,0px));min-width:280px}
 header .tools{grid-area:tools;gap:4px;padding-right:max(16px,env(safe-area-inset-right,0px))}
 #tabs{background:var(--red);border:0;display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px}
 #tabs a{flex-direction:row;color:#fff;font-size:15px;padding:0}
@@ -483,10 +497,12 @@ button:active{transform:scale(.96)}
   <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-ref" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></symbol>
 </svg>
 <header>
   <h1><a href="#inicio">What's Nxt</a></h1>
+  <div class="hsearch"><button type="button" class="ib hback" id="hback" aria-label="Cerrar búsqueda"><svg><use href="#i-back"/></svg></button><form id="sform" class="searchbar hbar" role="search"><svg><use href="#i-search"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Series y películas" autocomplete="off"><button type="button" class="clr" id="qclr" aria-label="Borrar búsqueda" hidden><svg><use href="#i-x"/></svg></button></form></div>
   <div class="tools">
     <a class="ib" href="#buscar" id="tb-buscar" aria-label="Buscar" style="display:grid;place-items:center"><svg><use href="#i-search"/></svg></a>
     <a class="ib" href="#ajustes" id="tb-ajustes" aria-label="Ajustes" style="display:grid;place-items:center"><svg><use href="#i-gear"/></svg></a>
@@ -540,9 +556,7 @@ button:active{transform:scale(.96)}
   </section>
 
   <section class="view" id="v-buscar">
-    <h2>Buscar</h2>
-    <form id="sform" class="searchbar" role="search"><svg><use href="#i-search"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Series y películas" autocomplete="off"><button type="button" class="clr" id="qclr" aria-label="Borrar búsqueda" hidden><svg><use href="#i-x"/></svg></button></form>
-    <p class="muted small" id="sinfo"></p>
+        <p class="muted small" id="sinfo"></p>
     <div id="sextra"></div>
     <div class="cards" id="results"></div>
   </section>
@@ -588,7 +602,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.23.0';
+const VERSION='1.23.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1524,6 +1538,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.23.1',items:['El buscador aparece ahora dentro de la barra roja de arriba al pulsar la lupa, siempre a mano.']},
  {v:'1.23.0',items:['Los próximos estrenos se revisan más a menudo (cada 2 horas) para tener siempre la última fecha.','Si un estreno que sigues se retrasa o se adelanta, te avisa y aparece en «Cambios de fecha» en Inicio.']},
  {v:'1.22.2',items:['Películas: el estreno original es ahora el de cines en su país de origen, no el de premieres o festivales (p. ej. Dune: Parte Tres, 18 de diciembre).']},
  {v:'1.22.1',items:['Al cambiar de pestaña, la tarjeta de «Lo siguiente» ya no parpadea ni se vuelve a cargar.']},
@@ -1678,19 +1693,23 @@ if(AU&&supaOn())pullSync(!S.syncAt);
 {let lastPull=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AU&&Date.now()-lastPull>60e3){lastPull=Date.now();pullSync(false)}})}
 
 /* ---------- navegación ---------- */
+let lastNonSearch='#inicio';
+/* la lupa abre el buscador dentro de la barra roja; el foco en el mismo toque para que iOS saque el teclado */
+$('#tb-buscar').addEventListener('click',e=>{e.preventDefault();document.body.classList.add('sch');$('#q').focus();if(location.hash!=='#buscar')location.hash='#buscar'});
+$('#hback').onclick=()=>{$('#q').blur();location.hash=lastNonSearch&&lastNonSearch!=='#buscar'?lastNonSearch:'#inicio'};
 const VIEWS=['inicio','calendario','catalogo','buscar','siguiendo','ajustes'];
 const curView=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
 function route(){
   const v=curView();closeSheet();
   VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));
-  $('#tb-buscar').classList.toggle('on',v==='buscar');$('#tb-ajustes').classList.toggle('on',v==='ajustes');
+  $('#tb-buscar').classList.toggle('on',v==='buscar');document.body.classList.toggle('sch',v==='buscar');if(v==='buscar')lastNonSearch=lastNonSearch||'#inicio';else lastNonSearch='#'+v;$('#tb-ajustes').classList.toggle('on',v==='ajustes');
   $('#main').scrollTop=0;
   if(v==='calendario'||v==='inicio')loadCal();
   if(v==='catalogo'&&cat.key!==S.key+S.region)loadProvs();
   if(v==='catalogo'&&!S.key)loadProvs();
   if(v==='siguiendo')renderFollows();
-  if(v==='buscar'&&!$('#q').value&&matchMedia('(min-width:900px)').matches)$('#q').focus();
+  if(v==='buscar'&&!$('#q').value&&document.activeElement!==$('#q'))setTimeout(()=>$('#q').focus(),50);
 }
 addEventListener('hashchange',route);
 /* iOS: tras cerrar el teclado, devolver la vista a su sitio */
