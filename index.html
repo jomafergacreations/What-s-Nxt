@@ -647,7 +647,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.27.0';
+const VERSION='1.27.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1306,7 +1306,7 @@ let sq=0,stimer;
 async function search(){
   const q=$('#q').value.trim(),my=++sq;
   if(q.length<2){$('#sinfo').textContent='';$('#results').innerHTML='';$('#sextra').innerHTML='';return}
-  SX={u:univSearch(q),t:topicSearch(q)};$('#sextra').innerHTML=sextraHTML(SX.u,SX.t);
+  SX=S.anime?{u:[],t:[]}:{u:univSearch(q),t:topicSearch(q)};$('#sextra').innerHTML=sextraHTML(SX.u,SX.t);
   $('#sinfo').textContent='Buscando…';$('#results').innerHTML=skel(6);
   try{
     let list;
@@ -1322,10 +1322,12 @@ async function search(){
             if(r2){hit=fromTmdb(r2,a.format==='MOVIE'?'movie':'tv');if(!list.some(f=>fkey(f)===fkey(hit)))list.push(hit);else hit=list.find(f=>fkey(f)===fkey(hit))}}
           if(hit&&a.title?.romaji)hit.ro=a.title.romaji}
       }catch(e){}
-      list.sort((a,b)=>(b.ani?1:0)-(a.ani?1:0))}}
-    else{const d=await maze('/search/shows?q='+encodeURIComponent(q));list=d.map(({show:s})=>({src:'tvmaze',type:'tv',id:s.id,name:s.name,year:(s.premiered||'').slice(0,4),poster:s.image?.medium||'',plat:s.webChannel?.name||s.network?.name||''}))}
+      }}
+    else{const d=await maze('/search/shows?q='+encodeURIComponent(q));list=d.map(({show:s})=>({ani:(s.genres||[]).includes('Anime')||s.type==='Animation'&&(s.network?.country?.code||s.webChannel?.country?.code)==='JP',src:'tvmaze',type:'tv',id:s.id,name:s.name,year:(s.premiered||'').slice(0,4),poster:s.image?.medium||'',plat:s.webChannel?.name||s.network?.name||''}))}
     if(my!==sq)return;
-    $('#sinfo').textContent=list.length?list.length+' resultados'+(S.key?'':' · solo series (añade tu clave de TMDB para películas)'):'Sin resultados para «'+q+'».';
+    /* el buscador respeta el modo: en anime solo anime; en normal, nada de anime */
+    list=list.filter(f=>!!f.ani===!!S.anime);
+    $('#sinfo').textContent=list.length?list.length+' resultados'+(S.key?'':' · solo series (añade tu clave de TMDB para películas)'):'Sin resultados para «'+q+'»'+(S.anime?' en anime. Desactiva el modo anime para buscar el resto.':'. Si es un anime, activa el modo anime.');
     $('#results').innerHTML=list.map(f=>card(f,f.plat?' · '+esc(f.plat):'')).join('');stag($('#results'));
   }catch(err){if(my!==sq)return;$('#results').innerHTML='';$('#sinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
 }
@@ -1701,6 +1703,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.27.1',items:['El buscador respeta el modo: con el modo anime activo solo encuentra anime, y en el modo normal no aparece ningún anime.']},
  {v:'1.27.0',items:['En el modo anime, cada anime muestra su nombre original (en romaji y en japonés) en el catálogo, en Siguiendo y en los resultados de búsqueda.','La ficha incluye el título en romaji.','Con el modo anime activo, el buscador encuentra el anime también por su nombre original (por ejemplo, «Kimetsu no Yaiba» o «鬼滅の刃») y lo muestra primero.']},
  {v:'1.26.3',items:['«OVAs y pelis» incluye también los episodios especiales y OVAs que las bases de datos guardan dentro de la propia serie (temporada 0), no solo los que tienen ficha aparte.']},
  {v:'1.26.2',items:['«OVAs y pelis» vuelve a mostrar resultados: ahora los datos vienen de AniList, que encuentra el anime por su título japonés, inglés o español, y carga mucho más rápido.']},
