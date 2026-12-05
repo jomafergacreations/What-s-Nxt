@@ -678,7 +678,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.34.0';
+const VERSION='1.34.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1524,20 +1524,25 @@ async function loadProvs(){
     reloadCat();
   }catch(err){cat.key=null;$('#catinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
 }
+/* Crunchyroll solo en el modo anime (decisión del usuario): fuera de él no se muestra ni se consulta */
+const ANIP=/crunchyroll/i;
+const visProvs=()=>cat.provs.filter(p=>S.anime||!ANIP.test(p.provider_name));
+const visIds=()=>new Set(visProvs().map(p=>String(p.provider_id)));
 function drawProvs(anim){
-  const sh=cat.provs.filter(p=>S.shownprovs.includes(String(p.provider_id)));
+  const sh=visProvs().filter(p=>S.shownprovs.includes(String(p.provider_id)));
   $('#provs').innerHTML=`<button class="addp" id="editprovs">${ico('i-gear',18)}Mis plataformas</button>`+sh.map(p=>`<button data-p="${p.provider_id}" aria-pressed="${S.myprovs.includes(String(p.provider_id))}" class="${S.myprovs.includes(String(p.provider_id))?'on':''}">${p.logo_path?`<img src="${IMG}w92${esc(p.logo_path)}" alt="">`:''}${esc(PN[p.provider_name]||p.provider_name)}</button>`).join('');
   if(anim)stag($('#provs'));
 }
 function provsSheet(){
+  const VP=visProvs(),NT=VP.filter(p=>cat.provs.indexOf(p)<cat.top).length;
   cur=null;$('#panel').className='panel';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
   const nrm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
   const nm=p=>PN[p.provider_name]||p.provider_name;
   const row=p=>{const id=String(p.provider_id),on=S.shownprovs.includes(id);return `<button class="pv${on?' on':''}" data-sp="${id}" aria-pressed="${on}">${p.logo_path?`<img src="${IMG}w92${esc(p.logo_path)}" alt="">`:'<span class="noimg"></span>'}<span class="nm">${esc(nm(p))}</span><i>${ico('i-check',16)}</i></button>`};
   $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>Mis plataformas</h2><p class="muted small">Marca las que tienes: solo esas salen arriba en el catálogo.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pvs"><div class="sbox"><input type="search" id="pvq" placeholder="Buscar plataforma" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="sx" id="pvx" hidden aria-label="Borrar">${ico('i-x',16)}</button></div></div><div class="pvl" id="pvl"></div>`;
   const draw=()=>{const q=nrm($('#pvq').value);$('#pvx').hidden=!q;let h;
-    if(q){const m=cat.provs.filter(p=>nrm(nm(p)).includes(q)||nrm(p.provider_name).includes(q));h=m.length?`<h3>${m.length} resultado${m.length>1?'s':''}</h3>${m.map(row).join('')}`:'<p class="muted small" style="padding:16px 0">No hay ninguna plataforma con ese nombre en '+esc($('#region').selectedOptions[0].text)+'.</p>'}
-    else{const top=cat.provs.slice(0,cat.top),rest=cat.provs.slice(cat.top),base=rest.slice(0,25),extra=rest.slice(25).filter(p=>S.shownprovs.includes(String(p.provider_id)));
+    if(q){const m=VP.filter(p=>nrm(nm(p)).includes(q)||nrm(p.provider_name).includes(q));h=m.length?`<h3>${m.length} resultado${m.length>1?'s':''}</h3>${m.map(row).join('')}`:'<p class="muted small" style="padding:16px 0">No hay ninguna plataforma con ese nombre en '+esc($('#region').selectedOptions[0].text)+'.</p>'}
+    else{const top=VP.slice(0,NT),rest=VP.slice(NT),base=rest.slice(0,25),extra=rest.slice(25).filter(p=>S.shownprovs.includes(String(p.provider_id)));
       h=`<h3>Más usadas en España</h3>${top.map(row).join('')}${rest.length?`<h3>Otras plataformas</h3>${base.concat(extra).map(row).join('')}${rest.length>25?`<p class="muted small" style="padding:12px 0">Hay ${rest.length} más: escribe su nombre arriba para encontrarlas.</p>`:''}`:''}`}
     $('#pvl').innerHTML=h};
   draw();$('#panel').scrollTop=0;
@@ -1547,17 +1552,19 @@ function provsSheet(){
     if(m.has(id)){if(m.size===1){toast('Deja al menos una plataforma');return}m.delete(id)}else m.add(id);
     S.shownprovs=[...m];const on=m.has(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
     let ch=false;if(!on&&S.myprovs.includes(id)){S.myprovs=S.myprovs.filter(x=>x!==id);ch=true}
-    if(!S.myprovs.length){S.myprovs=[cat.provs.map(p=>String(p.provider_id)).find(x=>m.has(x))];ch=true}
+    if(!S.myprovs.some(x=>visIds().has(x))){const f0=VP.map(p=>String(p.provider_id)).find(x=>m.has(x));if(f0)S.myprovs.push(f0);ch=true}
     save();drawProvs(false);if(ch){clearTimeout(cat.t);cat.t=setTimeout(reloadCat,250)}};
 }
 function pickProv(id){
   id=String(id);const m=new Set(S.myprovs||[]);
-  if(m.has(id)){if(m.size===1){toast('Deja al menos una plataforma');return}m.delete(id)}else m.add(id);
+  if(m.has(id)){if([...m].filter(x=>visIds().has(x)).length===1){toast('Deja al menos una plataforma');return}m.delete(id)}else m.add(id);
   S.myprovs=[...m];save();
   document.querySelectorAll('#provs button').forEach(b=>{const on=m.has(b.dataset.p);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   clearTimeout(cat.t);cat.t=setTimeout(reloadCat,250);
 }
-function reloadCat(){cat.prov=(S.myprovs||[]).join('|');if(!cat.prov)return;cat.page=1;$('#catalog').innerHTML='';loadCat()}
+function reloadCat(){const vi=visIds();let my=(S.myprovs||[]).filter(x=>vi.has(x));
+  if(!my.length){const f0=visProvs().map(p=>String(p.provider_id)).find(x=>S.shownprovs.includes(x))||visProvs()[0]&&String(visProvs()[0].provider_id);if(f0){my=[f0];if(!S.myprovs.includes(f0)){S.myprovs.push(f0);save()}drawProvs(false)}}
+  cat.prov=my.join('|');if(!cat.prov)return;cat.page=1;$('#catalog').innerHTML='';loadCat()}
 /* géneros del catálogo: lista oficial de TMDB en español para series y películas.
    TMDB no tiene «Terror», «Romance» ni «Suspense» como género de series: para series se buscan por palabra clave. */
 const GKW={tv:[['kw:horror','Terror'],['kw:romance','Romance'],['kw:thriller','Suspense']]};
@@ -1585,7 +1592,7 @@ async function loadCat(){
     const gp=await genParams();
     const d=await tmdb('/discover/'+cat.type,{...(S.anime?{with_origin_country:'JP'}:{}),...gp,watch_region:S.region,with_watch_providers:cat.prov,with_watch_monetization_types:'flatrate|free|ads',sort_by:sort,page:cat.page,'vote_count.gte':sort.startsWith('vote')?50:0,...(sort.includes('date')?{[cat.type==='movie'?'primary_release_date.lte':'first_air_date.lte']:today}:{})});
     rm();
-    const names=cat.provs.filter(x=>(S.myprovs||[]).includes(String(x.provider_id))).map(x=>PN[x.provider_name]||x.provider_name);
+    const names=visProvs().filter(x=>(S.myprovs||[]).includes(String(x.provider_id))).map(x=>PN[x.provider_name]||x.provider_name);
     $('#catinfo').textContent=d.total_results.toLocaleString('es-ES')+(S.anime?(cat.type==='tv'?' series de anime':' películas de anime'):(cat.type==='tv'?' series':' películas'))+(cat.gen?' · '+($('#gens .on')?.textContent||''):'')+' en '+(names.length>2?names.slice(0,-1).join(', ')+' y '+names[names.length-1]:names.join(' y '))+' · '+$('#region').selectedOptions[0].text+(names.length>1?' · toca una plataforma para quitarla o añadirla':'');
     const n0=$('#catalog').children.length;
     $('#catalog').insertAdjacentHTML('beforeend',d.results.filter(r=>S.anime?isAniR(r):!isAniR(r)).map(r=>card(fromTmdb(r,cat.type))).join(''));
@@ -1990,6 +1997,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.34.1',items:['Crunchyroll solo aparece en el catálogo con el modo anime activo; en el modo normal ya no se muestra.']},
  {v:'1.34.0',items:['El catálogo tiene filtro por género (terror, drama, comedia, crimen, ciencia ficción, documental, western…), con todos los géneros de TMDB para series y películas.','Funciona igual en el modo anime, combinado con el anime.']},
  {v:'1.33.0',items:['El diseño de ficha con portada grande se aplica ya a todas las fichas, también a las series (con temporadas y capítulos junto a la portada).']},
  {v:'1.32.0',items:['Las fichas sin tema propio se tiñen con el color predominante de su portada: el fondo y los detalles de color se adaptan a cada título.']},
