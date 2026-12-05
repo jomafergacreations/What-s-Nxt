@@ -75,6 +75,9 @@ header .tools{display:flex;gap:2px}
 #tabs a .pill{display:grid;place-items:center;width:60px;height:32px;border-radius:16px}
 #tabs a.on .pill{background:color-mix(in srgb,var(--red) 14%,transparent)}
 main{grid-area:main;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+#ptr{position:sticky;top:0;height:0;z-index:6;display:flex;justify-content:center;pointer-events:none}
+#ptr span{margin-top:-44px;width:38px;height:38px;border-radius:50%;background:var(--panel);color:var(--red);display:grid;place-items:center;box-shadow:0 4px 14px rgb(0 0 0/.25);opacity:var(--o,0);transform:translateY(var(--p,0px)) rotate(var(--r,0deg))}
+#ptr.back span{transition:transform .25s,opacity .25s}#ptr.go svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .wrap{max-width:1240px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
 .view{display:none}.view.on{display:block}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -390,7 +393,7 @@ button:active{transform:scale(.96)}
   <a href="#catalogo"><span class="pill" data-l="Catálogo"><svg><use href="#i-cat"/></svg></span><span class="lb">Catálogo</span></a>
   <a href="#siguiendo"><span class="pill" data-l="Siguiendo"><svg><use href="#i-fol"/></svg></span><span class="lb">Siguiendo</span></a>
 </nav>
-<main id="main"><div class="wrap">
+<main id="main"><div id="ptr" aria-hidden="true"><span><svg width="20" height="20"><use href="#i-ref"/></svg></span></div><div class="wrap">
   <section class="view" id="v-inicio">
     <div class="hello"><h2 id="hi">Hola</h2><p class="muted" id="hisum"></p></div>
     <div id="h-hero"></div>
@@ -476,7 +479,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.12.1';
+const VERSION='1.13.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -794,6 +797,24 @@ const slide=c=>{const g=$('#grid');g.classList.remove('sl','sr');void g.offsetWi
 $('#prev').onclick=()=>{month.setMonth(month.getMonth()-1);drawMonth();slide('sl')};
 $('#next').onclick=()=>{month.setMonth(month.getMonth()+1);drawMonth();slide('sr')};
 $('#refresh').onclick=async()=>{const b=$('#refresh');if(b.disabled)return;b.disabled=true;toast('Actualizando episodios y estrenos…');try{await loadCal(true);toast(S.follows.length?'Datos actualizados':'No sigues nada todavía')}catch(e){toast('No se pudo actualizar')}b.disabled=false};
+/* tirar hacia abajo para actualizar (Inicio, Calendario, Catálogo, Siguiendo) */
+async function pullRefresh(){const v=curView();
+  if(v==='inicio'||v==='calendario'||v==='siguiendo'){await loadCal(true);if(v==='siguiendo')renderFollows()}
+  else if(v==='catalogo'){if(S.key&&(S.myprovs||[]).length){cat.prov=S.myprovs.join('|');cat.page=1;$('#catalog').innerHTML='';await loadCat()}else await loadProvs()}}
+{const M=$('#main'),R=$('#ptr'),SP=R.querySelector('span'),TH=70;let y0=null,x0=0,d=0,on=false,busy=false;
+ const set=(p,o,rot)=>{SP.style.setProperty('--p',p+'px');SP.style.setProperty('--o',o);SP.style.setProperty('--r',rot+'deg')};
+ const ok=()=>['inicio','calendario','catalogo','siguiendo'].includes(curView())&&$('#sheet').hidden;
+ M.addEventListener('touchstart',e=>{if(busy||M.scrollTop>0||!ok()||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0;on=false;R.classList.remove('back')},{passive:true});
+ M.addEventListener('touchmove',e=>{if(y0===null)return;const t=e.touches[0],dy=t.clientY-y0,dx=t.clientX-x0;
+  if(!on){if(Math.abs(dx)>Math.abs(dy)||dy<=0||M.scrollTop>0){if(Math.abs(dx)>8||dy<0)y0=null;return}if(dy<8)return;on=true}
+  e.preventDefault();d=Math.min(130,(dy-8)*0.5);set(d,Math.min(1,d/TH),d*4);
+  if(d>=TH&&!R.dataset.h){R.dataset.h=1;navigator.vibrate?.(8)}if(d<TH)delete R.dataset.h},{passive:false});
+ const end=async()=>{if(y0===null)return;y0=null;if(!on)return;on=false;delete R.dataset.h;R.classList.add('back');
+  if(d<TH){set(0,0,0);return}
+  busy=true;set(56,1,0);R.classList.add('go');
+  try{await pullRefresh()}catch(e){toast('No se pudo actualizar')}
+  R.classList.remove('go');set(0,0,0);busy=false};
+ M.addEventListener('touchend',end);M.addEventListener('touchcancel',end)}
 $('#ics').onclick=()=>{
   const up=EV.filter(e=>e.date>=today);if(!up.length){toast('No hay fechas próximas que exportar');return}
   const t=s=>s.replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,' ');
@@ -1014,6 +1035,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.13.0',items:['Desliza la pantalla hacia abajo para actualizar (en Inicio, Calendario, Catálogo y Siguiendo).']},
  {v:'1.12.1',items:['Nuevo logo más minimalista: fondo rojo con el texto y la flecha en blanco.']},
  {v:'1.12.0',items:['Desliza una ficha hacia abajo para cerrarla.','Desliza un aviso hacia arriba para quitarlo.','Esta ventana de novedades tras cada actualización (también en Ajustes).','Catálogo con las 15 plataformas más usadas en España.','El botón para actualizar los datos está ahora solo en Ajustes.']},
  {v:'1.11.0',items:['Puntuación en estrellas, título original, fechas y temporadas en cada ficha.','Enlaces a FilmAffinity e IMDb.','Sinopsis plegable.']},
