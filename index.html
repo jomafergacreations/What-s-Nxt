@@ -107,7 +107,7 @@ main{grid-area:main;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overfl
 .tag.hr{background:var(--ink);color:var(--bg);font-variant-numeric:tabular-nums}
 .grid>div[data-day]{cursor:pointer}
 .grid>div[data-day]:active{transform:scale(.96)}
-.dhead{padding:12px 20px 4px;position:sticky;top:14px;background:var(--bg);z-index:1}
+.dhead{padding:12px 20px 4px;position:relative;background:var(--bg)}
 .dhead h2{font-size:34px;padding-right:44px}
 .dl .ev{grid-template-columns:3.6em 44px minmax(0,1fr) auto;border-top:1px solid var(--line);padding:10px 0}
 .dl .tm{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
@@ -216,7 +216,8 @@ main{grid-area:main;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overfl
 .provs button.on img{box-shadow:0 0 0 2px var(--bg)}
 .provs img{width:32px;height:32px;border-radius:8px}
 .provs .addp{padding:0 14px 0 10px;gap:6px;border-style:dashed;color:var(--soft)}
-.pvl{padding:0 20px 8px}.pvl h3{margin:16px 0 6px;font-size:15px;color:var(--soft)}
+.pvs{padding:6px 20px 0}.pvs .sbox{position:relative}.pvs input{width:100%;padding-right:44px;font-size:16px}.pvs input::-webkit-search-cancel-button{display:none}.pvs .sx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--panel2);display:grid;place-items:center;color:var(--soft)}
+.pvl{padding:0 20px 8px;min-height:52vh}.pvl h3{margin:16px 0 6px;font-size:15px;color:var(--soft)}
 .pvl .pv{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);text-align:left;font-weight:600}
 .pvl .pv img,.pvl .noimg{width:36px;height:36px;border-radius:9px;flex:none;background:var(--panel)}
 .pvl .pv .nm{flex:1}
@@ -239,7 +240,7 @@ label{font-weight:700;display:block;margin-bottom:6px}
 .sheet[hidden]{display:none}
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
 .panel{position:relative;width:min(720px,100%);max-height:calc(100% - env(safe-area-inset-top,0px) - 24px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:18px 18px 0 0;padding:0 0 calc(24px + env(safe-area-inset-bottom,0px))}
-.ph-top{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:12px 20px 8px;position:sticky;top:14px;background:var(--bg);z-index:1}
+.ph-top{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:12px 20px 8px;position:relative;background:var(--bg)}
 .ph-top img,.ph-top .ph{width:110px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:var(--panel2)}
 .ph-top h2{font-size:32px;padding-right:44px}
 .x{position:absolute;top:14px;right:14px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:var(--panel)}
@@ -247,6 +248,12 @@ label{font-weight:700;display:block;margin-bottom:6px}
 .grab{height:22px;display:grid;place-items:center;position:sticky;top:0;z-index:2;background:var(--bg);margin-bottom:-8px}
 .grab::before{content:"";width:40px;height:5px;border-radius:3px;background:var(--line)}
 .panel.drag{transition:none!important}
+/* pantalla completa al desplazar el contenido de la ficha */
+.panel{transition:max-height .3s cubic-bezier(.2,.9,.25,1),border-radius .3s,padding-top .3s}
+.sheet.full .panel{max-height:100%;height:100%;border-radius:0;padding-top:env(safe-area-inset-top,0px)}
+.sheet.full .grab{visibility:hidden}
+.fx{position:fixed;z-index:22;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(14px,env(safe-area-inset-right,0px));width:42px;height:42px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgb(20 20 20/.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgb(0 0 0/.3);opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.25,1.3)}
+.sheet.full .fx{opacity:1;transform:none;pointer-events:auto}
 .chg{padding:0 20px}
 .chg h3{margin:14px 0 4px}
 .chg ul{margin:0 0 6px;padding-left:20px}
@@ -475,7 +482,7 @@ button:active{transform:scale(.96)}
   </section>
 </div></main>
 
-<div class="sheet" id="sheet" hidden><div class="scrim" data-close></div><div class="panel" role="dialog" aria-modal="true" id="panel"></div></div>
+<div class="sheet" id="sheet" hidden><div class="scrim" data-close></div><div class="panel" role="dialog" aria-modal="true" id="panel"></div><button class="fx" id="fx" data-close aria-label="Cerrar"><svg width="20" height="20"><use href="#i-x"/></svg></button></div>
 <div id="upd" hidden role="status"><img src="icons/icon-192.png?v=2" alt=""><span>Nueva versión disponible</span><button id="updgo">Actualizar</button><button id="updlater" aria-label="Más tarde"><svg width="16" height="16"><use href="#i-x"/></svg></button></div>
 <div class="sheet dialog" id="conf" hidden><div class="scrim"></div><div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="cft">
   <h3 id="cft"></h3>
@@ -486,7 +493,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.14.0';
+const VERSION='1.15.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -870,7 +877,7 @@ async function loadProvs(){
     const all=d.results.sort((a,b)=>(a.display_priorities?.[S.region]??999)-(b.display_priorities?.[S.region]??999));
     const top=TOP.map((r,i)=>all.find(p=>r.test(p.provider_name.trim())||(i===4&&p.provider_id===350))).filter(Boolean);
     cat.top=top.length;
-    cat.provs=top.concat(all.filter(p=>!top.includes(p)).slice(0,25));
+    cat.provs=top.concat(all.filter(p=>!top.includes(p)));
     const av=new Set(cat.provs.map(p=>String(p.provider_id)));
     S.myprovs=(S.myprovs||[]).map(String).filter(x=>av.has(x));
     if(!S.myprovs.length&&cat.provs[0])S.myprovs=[String(cat.provs[0].provider_id)];
@@ -889,10 +896,19 @@ function drawProvs(anim){
 }
 function provsSheet(){
   cur=null;const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
-  const row=p=>{const id=String(p.provider_id),on=S.shownprovs.includes(id);return `<button class="pv${on?' on':''}" data-sp="${id}" aria-pressed="${on}">${p.logo_path?`<img src="${IMG}w92${esc(p.logo_path)}" alt="">`:'<span class="noimg"></span>'}<span class="nm">${esc(PN[p.provider_name]||p.provider_name)}</span><i>${ico('i-check',16)}</i></button>`};
-  $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>Mis plataformas</h2><p class="muted small">Marca las que tienes: solo esas salen arriba en el catálogo.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pvl"><h3>Más usadas en España</h3>${cat.provs.slice(0,cat.top).map(row).join('')}${cat.provs.length>cat.top?`<h3>Otras plataformas</h3>${cat.provs.slice(cat.top).map(row).join('')}`:''}</div>`;
-  $('#panel').scrollTop=0;
-  $('#panel').querySelector('.pvl').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;const id=b.dataset.sp,m=new Set(S.shownprovs);
+  const nrm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const nm=p=>PN[p.provider_name]||p.provider_name;
+  const row=p=>{const id=String(p.provider_id),on=S.shownprovs.includes(id);return `<button class="pv${on?' on':''}" data-sp="${id}" aria-pressed="${on}">${p.logo_path?`<img src="${IMG}w92${esc(p.logo_path)}" alt="">`:'<span class="noimg"></span>'}<span class="nm">${esc(nm(p))}</span><i>${ico('i-check',16)}</i></button>`};
+  $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>Mis plataformas</h2><p class="muted small">Marca las que tienes: solo esas salen arriba en el catálogo.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pvs"><div class="sbox"><input type="search" id="pvq" placeholder="Buscar plataforma" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="sx" id="pvx" hidden aria-label="Borrar">${ico('i-x',16)}</button></div></div><div class="pvl" id="pvl"></div>`;
+  const draw=()=>{const q=nrm($('#pvq').value);$('#pvx').hidden=!q;let h;
+    if(q){const m=cat.provs.filter(p=>nrm(nm(p)).includes(q)||nrm(p.provider_name).includes(q));h=m.length?`<h3>${m.length} resultado${m.length>1?'s':''}</h3>${m.map(row).join('')}`:'<p class="muted small" style="padding:16px 0">No hay ninguna plataforma con ese nombre en '+esc($('#region').selectedOptions[0].text)+'.</p>'}
+    else{const top=cat.provs.slice(0,cat.top),rest=cat.provs.slice(cat.top),base=rest.slice(0,25),extra=rest.slice(25).filter(p=>S.shownprovs.includes(String(p.provider_id)));
+      h=`<h3>Más usadas en España</h3>${top.map(row).join('')}${rest.length?`<h3>Otras plataformas</h3>${base.concat(extra).map(row).join('')}${rest.length>25?`<p class="muted small" style="padding:12px 0">Hay ${rest.length} más: escribe su nombre arriba para encontrarlas.</p>`:''}`:''}`}
+    $('#pvl').innerHTML=h};
+  draw();$('#panel').scrollTop=0;
+  $('#pvq').oninput=draw;$('#pvx').onclick=()=>{$('#pvq').value='';draw();$('#pvq').focus()};
+  $('#pvq').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+  $('#pvl').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;const id=b.dataset.sp,m=new Set(S.shownprovs);
     if(m.has(id)){if(m.size===1){toast('Deja al menos una plataforma');return}m.delete(id)}else m.add(id);
     S.shownprovs=[...m];const on=m.has(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
     let ch=false;if(!on&&S.myprovs.includes(id)){S.myprovs=S.myprovs.filter(x=>x!==id);ch=true}
@@ -1052,6 +1068,10 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#conf').hidden)
       setTimeout(()=>{const sh=$('#sheet');sh.hidden=true;P.style.cssText='';SC.style.cssText='';const wasCur=cur;cur=null;if(wasCur)refreshView()},220)}
     else{P.style.transition='transform .25s cubic-bezier(.2,.9,.25,1)';P.style.transform='';SC.style.opacity='';setTimeout(()=>{P.style.transition=''},260)}});
 }
+/* al bajar por la ficha pasa a pantalla completa y aparece el botón flotante de cerrar */
+{const P=$('#panel'),SH=$('#sheet'),mob=matchMedia('(max-width:899px)');
+ P.addEventListener('scroll',()=>{if(!mob.matches)return;const t=P.scrollTop;if(t>16&&!SH.classList.contains('full'))SH.classList.add('full');else if(t<=0&&SH.classList.contains('full'))SH.classList.remove('full')},{passive:true});
+ new MutationObserver(()=>{if(SH.hidden)SH.classList.remove('full')}).observe(SH,{attributes:true,attributeFilter:['hidden']});}
 /* deslizar un aviso hacia arriba para quitarlo */
 for(const id of ['#toast','#upd']){
   const T=$(id);let y0=null,dy=0;
@@ -1063,6 +1083,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.15.0',items:['Al bajar por una ficha, pasa a pantalla completa y la cabecera ya no se queda fija.','Botón flotante para cerrar la ficha en pantalla completa (arriba a la derecha).','Buscador en «Mis plataformas» para encontrarlas escribiendo su nombre.']},
  {v:'1.14.0',items:['Catálogo: vuelven todas las plataformas. En «Mis plataformas» marcas las que tienes y solo esas salen arriba.']},
  {v:'1.13.0',items:['Desliza la pantalla hacia abajo para actualizar (en Inicio, Calendario, Catálogo y Siguiendo).']},
  {v:'1.12.1',items:['Nuevo logo más minimalista: fondo rojo con el texto y la flecha en blanco.']},
