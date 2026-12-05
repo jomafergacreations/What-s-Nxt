@@ -606,6 +606,9 @@ header{transition:background-color .4s}
 .gmscore .mc{position:static;display:inline-block;min-width:34px;height:30px;padding:0 6px;border-radius:7px;background:#f5a524;color:#111;font:700 16px/30px "Chakra Petch",system-ui,sans-serif;text-align:center}
 .gmr{font-weight:700}
 .gmfacts{margin:6px 0 4px}
+.gguide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.gguide a{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;border-radius:12px;background:var(--panel);color:var(--ink)!important;text-decoration:none;font-weight:700}
+.gguide a span{color:var(--acc,var(--red))}
 .gplay{margin:2px 0 8px}.gplay .lgen{margin-top:6px;flex-wrap:wrap}
 .gshots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
 .gshots img{flex:0 0 78%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;scroll-snap-align:start;background:var(--panel2)}
@@ -896,7 +899,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.42.0';
+const VERSION='1.43.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2335,6 +2338,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.43.0',items:['Videojuegos: solo salen juegos conocidos (los poco populares se ocultan en Lanzamientos, Explorar y el buscador).','Cada ficha de juego tiene un apartado «Guías»: guía en español, vídeo guía, wiki y cuánto dura.']},
  {v:'1.42.0',items:['Videojuegos: en la ficha de un juego de tu colección eliges en qué plataforma lo juegas, y se ve en sus tarjetas («En PlayStation 5»).','Búsqueda de juegos más ágil: cancela la búsqueda anterior al seguir escribiendo y pide menos resultados.']},
  {v:'1.41.0',items:['Cambiar de mundo es más fácil: toca el logo de arriba (pone debajo en qué mundo estás) y elige Series y pelis, Libros o Videojuegos. Ya no se cambia deslizando, para que no salte al bajar las notificaciones.','Libros: si Google Books está saturado, la app busca sola en Open Library.']},
  {v:'1.40.0',items:['Videojuegos ya funciona (con tu clave de RAWG): Inicio con lo que juegas y la cuenta atrás de tus próximos lanzamientos, Lanzamientos por mes y plataforma, Explorar por género y puntuación, y tu Colección (Jugando, Pendientes, Completados).']},
@@ -2719,19 +2723,21 @@ const GGEN=[['','Todos'],['action','Acción'],['adventure','Aventura'],['role-pl
 const GSORT=[['-added','Más populares'],['-rating','Mejor valorados'],['-released','Más recientes'],['-metacritic','Metacritic']];
 const GM=new Map();
 const GGT={Action:'Acción',Adventure:'Aventura',RPG:'Rol',Shooter:'Disparos',Puzzle:'Puzles',Racing:'Carreras',Sports:'Deportes',Strategy:'Estrategia',Simulation:'Simulación',Fighting:'Lucha',Indie:'Indie',Family:'Familiar',Platformer:'Plataformas',Arcade:'Arcade',Casual:'Casual','Massively Multiplayer':'Multijugador masivo','Board Games':'Juegos de mesa',Card:'Cartas',Educational:'Educativo'};
-const fromRW=g=>({id:String(g.id),t:g.name||'',c:g.background_image||'',d:g.released||'',y:(g.released||'').slice(0,4),tba:!!g.tba,pl:(g.parent_platforms||[]).map(p=>p.platform.name),gen:(g.genres||[]).map(x=>GGT[x.name]||x.name),r:g.rating||0,mc:g.metacritic||0,pt:g.playtime||0});
+const fromRW=g=>({ad:g.added||0,id:String(g.id),t:g.name||'',c:g.background_image||'',d:g.released||'',y:(g.released||'').slice(0,4),tba:!!g.tba,pl:(g.parent_platforms||[]).map(p=>p.platform.name),gen:(g.genres||[]).map(x=>GGT[x.name]||x.name),r:g.rating||0,mc:g.metacritic||0,pt:g.playtime||0});
 const gReg=g=>{const o=GM.get(g.id);GM.set(g.id,o?{...o,...Object.fromEntries(Object.entries(g).filter(([,x])=>x!==''&&x!==0&&!(Array.isArray(x)&&!x.length)))}:g);return g.id};
 async function rw(path,params={},ttl=6*36e5,signal){if(!S.rawg)throw new Error('Falta tu clave de RAWG.');
   const u=new URL(RW+path);const p={page_size:20,...params};for(const k in p)if(p[k]!==''&&p[k]!==undefined)u.searchParams.set(k,p[k]);
-  const ck='rw:'+path+'?'+u.searchParams.toString(),c=S.cache[ck];if(c&&Date.now()-c.t<ttl)return c.v;
+  const ck='rw2:'+path+'?'+u.searchParams.toString(),c=S.cache[ck];if(c&&Date.now()-c.t<ttl)return c.v;
   u.searchParams.set('key',S.rawg);
   let r;try{r=await track(fetch(u,signal?{signal}:undefined))}catch(e){if(e.name==='AbortError')throw e;throw new Error('Sin conexión con RAWG.')}
   if(r.status===401||r.status===403)throw new Error('RAWG no acepta la clave. Revísala en Videojuegos → Inicio.');
   if(!r.ok)throw new Error('RAWG respondió '+r.status);
   const d=await r.json();
-  for(const k in S.cache)if(k.startsWith('rw:')&&Date.now()-S.cache[k].t>ttl)delete S.cache[k];
+  for(const k in S.cache)if(k.startsWith('rw:')||(k.startsWith('rw2:')&&Date.now()-S.cache[k].t>ttl))delete S.cache[k];
   const v=d.results?{n:d.count||0,next:!!d.next,items:d.results.map(fromRW)}:d;
   if(d.results)S.cache[ck]={t:Date.now(),v};saveLocal();return v}
+/* solo juegos conocidos (petición del usuario: que todos tengan guía): «added» = jugadores de RAWG que lo tienen en su lista */
+const known=g=>(g.ad||0)>=(g.d&&g.d>today?40:300);
 const myG=st=>Object.values(S.games).filter(g=>g.st&&(!st||g.st===st)).sort((a,b)=>(b.at||0)-(a.at||0));
 const platQ=()=>S.gplat.length?S.gplat.join(','):'';
 const gDate=g=>g.d?(g.d.length===10?fmt(g.d,{day:'numeric',month:'short',year:'numeric'}):g.y):(g.tba?'Sin fecha':'');
@@ -2758,7 +2764,10 @@ $('#jkeyedit').onclick=()=>{$('#jsetup').hidden=false;$('#jkey').focus()};
 const JL={page:1,busy:false};
 async function loadJLanz(reset){if(gNeedKey($('#jlanz'))||JL.busy)return;JL.busy=true;if(reset){JL.page=1;$('#jlanz').innerHTML='';JL.last=''}
   $('#jlanz').insertAdjacentHTML('beforeend','<div class="cards skc2">'+skel(4)+'</div>');
-  try{const d=await rw('/games',{dates:addDays(today,-14)+','+addDays(today,365),ordering:'released',parent_platforms:platQ(),page:JL.page,page_size:30});
+  try{const base={dates:addDays(today,-14)+','+addDays(today,365),ordering:'-added',parent_platforms:platQ(),page_size:40};
+    const R=await Promise.all([1,2,3].map(pg=>rw('/games',{...base,page:pg}).catch(()=>({items:[]}))));
+    const seenG=new Set(),d={items:R.flatMap(x=>x.items).filter(g=>known(g)&&!seenG.has(g.id)&&seenG.add(g.id)).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9')),next:false};
+    if(!R.some(x=>x.items.length))throw new Error('RAWG no responde ahora mismo.');
     $('#jlanz .skc2')?.remove();
     const L=d.items.filter(g=>g.d&&g.c);let h='',open=false;
     for(const g of L){const mk=g.d.slice(0,7);if(mk!==JL.last||!open){if(open)h+='</div>';if(mk!==JL.last)h+=`<h3 class="lh jmon">${esc(fmt(mk+'-01',{month:'long',year:'numeric'}))}</h3>`;JL.last=mk;h+='<div class="cards">';open=true}
@@ -2781,7 +2790,8 @@ async function loadJExp(reset){if(gNeedKey($('#jres')))return;if(JE.busy&&!reset
     const d=await rw('/games',{...P,page:JE.page},6*36e5,ac.signal);if(ac!==JE.ac)return;
     $('#jres').querySelectorAll('.skc').forEach(x=>x.remove());
     $('#jinfo').textContent=q?(d.n?d.n.toLocaleString('es-ES')+' resultados':'Sin resultados. Prueba con otras palabras.'):'';
-    $('#jres').insertAdjacentHTML('beforeend',d.items.map(g=>gcard(g)).join(''));JE.page++;$('#jemore').hidden=!d.next||JE.page>10}
+    const K=d.items.filter(known);$('#jres').insertAdjacentHTML('beforeend',K.map(g=>gcard(g)).join(''));
+    if(q&&!K.length&&JE.page===1)$('#jinfo').textContent=d.items.length?'Solo mostramos juegos conocidos y no hay ninguno con ese nombre. Prueba con el título completo.':'Sin resultados. Prueba con otras palabras.';else if(q)$('#jinfo').textContent=K.length+' juegos conocidos';JE.page++;$('#jemore').hidden=!d.next||JE.page>10}
   catch(err){if(err.name==='AbortError'||ac!==JE.ac)return;$('#jres').querySelectorAll('.skc').forEach(x=>x.remove());$('#jinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
   finally{if(ac===JE.ac)JE.busy=false}}
 $('#jgen').addEventListener('click',e=>{const b=e.target.closest('[data-jg]');if(!b)return;JE.g=b.dataset.jg;JE.q='';$('#jq').value='';drawJGen();loadJExp(true)});
@@ -2813,6 +2823,7 @@ function drawGame(keep){const id=GCUR,g={...(S.games[id]||{}),...(GM.get(id)||{}
    ${m?.st&&(g.pla||g.pl||[]).length?`<div class="gplay"><span class="small muted">${m.st==='done'?'Lo jugaste en':m.st==='want'?'Lo jugarás en':'Lo estás jugando en'}</span><div class="lgen">${(g.pla||g.pl).map(x=>`<button class="${m.plat===x?'on':''}" data-gplay="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`:''}
    ${m?.st?`<button class="lnk small" data-gst="">Quitar de mi colección</button>`:''}
    <dl class="bigfacts gmfacts">${facts.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+   <h3 class="lh">Guías</h3><div class="gguide">${[['Guía en español','https://www.google.com/search?hl=es&q='+encodeURIComponent('guía completa '+g.t)],['Vídeo guía','https://www.youtube.com/results?search_query='+encodeURIComponent('guía '+g.t+' español')],['Wiki','https://community.fandom.com/wiki/Special:Search?scope=cross-wiki&query='+encodeURIComponent(g.t)],['Cuánto dura','https://howlongtobeat.com/?q='+encodeURIComponent(g.t)]].map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${l}<span aria-hidden="true">↗</span></a>`).join('')}</div>
    ${(g.shots||[]).length?`<h3 class="lh">Imágenes</h3><div class="gshots">${g.shots.map(u=>`<img src="${esc(u.replace('/media/screenshots/','/media/crop/600/400/screenshots/'))}" alt="" loading="lazy">`).join('')}</div>`:''}
    ${g.desc?`<h3 class="lh">De qué va</h3><div class="bdesc"><p>${esc(g.desc).replace(/\n{2,}/g,'</p><p>').replace(/\n/g,'<br>')}</p></div><p class="muted small">Descripción de RAWG (en inglés).</p>`:(g.full?'':'<p class="muted small">Cargando detalles…</p>')}
    ${g.web?`<p><a href="${esc(g.web)}" target="_blank" rel="noopener">Web oficial</a></p>`:''}</div>`;
@@ -2828,7 +2839,7 @@ function jRefresh(v){if(v==='j-inicio')drawJHome();if(v==='j-coleccion')drawJLib
 function jRoute(v){if(v==='j-inicio')drawJHome();if(v==='j-lanz'){drawPlat('#jplat');if(!$('#jlanz').children.length)loadJLanz(true)}
   if(v==='j-explorar'){drawPlat('#jplat2');drawJGen();if(!$('#jres').children.length)loadJExp(true)}if(v==='j-coleccion')drawJLib()}
 $('#jkeyf').addEventListener('submit',e=>{e.preventDefault();S.rawg=$('#jkey').value.trim();saveLocal();
-  for(const k in S.cache)if(k.startsWith('rw:'))delete S.cache[k];$('#jlanz').innerHTML='';$('#jres').innerHTML='';drawJHome();toast(S.rawg?'Clave de RAWG guardada':'Clave borrada')});
+  for(const k in S.cache)if(k.startsWith('rw'))delete S.cache[k];$('#jlanz').innerHTML='';$('#jres').innerHTML='';drawJHome();toast(S.rawg?'Clave de RAWG guardada':'Clave borrada')});
 
 /* modo anime */
 function applyAni(){const av=(S.world||'av')==='av';document.documentElement.classList.toggle('ani',!!S.anime&&av);$('#tb-anime').setAttribute('aria-pressed',S.anime?'true':'false');
