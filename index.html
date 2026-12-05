@@ -664,7 +664,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.29.0';
+const VERSION='1.30.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -902,7 +902,135 @@ const UNIV=[
  {id:'anne',name:'Universo Anne Rice (Immortal Universe)',items:[
   {t:'tv',q:'Interview with the Vampire',y:2022,m:/interview with the vampire|entrevista con el vampiro/,n:'La temporada 3 es «The Vampire Lestat»'},
   {t:'tv',q:'Mayfair Witches',y:2023,m:/^mayfair witches$|^las brujas de mayfair$/},
-  {t:'tv',q:'Talamasca: The Secret Order',y:2025,m:/^talamasca/}]}
+  {t:'tv',q:'Talamasca: The Secret Order',y:2025,m:/^talamasca/}]},
+ /* universos de series (spin-offs). Orden = estreno; c = orden cronológico de la historia */
+ {id:'tvd',name:'Universo Crónicas vampíricas',items:[
+  {t:'tv',q:'The Vampire Diaries',y:2009,m:/^the vampire diaries$|^cronicas vampiricas$/,c:1},
+  {t:'tv',q:'The Originals',y:2013,m:/^the originals$|^los originales$/,n:'Spin-off de los Mikaelson; arranca durante la 4.ª temporada de Crónicas vampíricas',c:2},
+  {t:'tv',q:'Legacies',y:2018,m:/^legacies$/,n:'Años después, en el internado Salvatore',c:3}]},
+ {id:'gw',name:'Universo The Good Wife',items:[
+  {t:'tv',q:'The Good Wife',y:2009,m:/^the good wife$/,c:1},
+  {t:'tv',q:'The Good Fight',y:2017,m:/^the good fight$/,n:'Un año después del final, con Diane Lockhart',c:2},
+  {t:'tv',q:'Elsbeth',y:2024,m:/^elsbeth$/,n:'Elsbeth Tascioni investiga en Nueva York',c:3}]},
+ {id:'arrow',name:'Arrowverso (DC en The CW)',items:[
+  {t:'tv',q:'Arrow',y:2012,m:/^arrow$/,c:1},
+  {t:'tv',q:'The Flash',y:2014,m:/^the flash$/,c:2},
+  {t:'tv',q:'Supergirl',y:2015,m:/^supergirl$/,n:'En otra Tierra hasta el crossover «Crisis en Tierras Infinitas»',c:3},
+  {t:'tv',q:'Legends of Tomorrow',y:2016,m:/legends of tomorrow/,c:4},
+  {t:'tv',q:'Black Lightning',y:2018,m:/^black lightning$/,n:'En otra Tierra hasta «Crisis»',c:5},
+  {t:'tv',q:'Batwoman',y:2019,m:/^batwoman$/,c:6},
+  {t:'tv',q:'Superman & Lois',y:2021,m:/^superman (&|and|y) lois$/,c:7}]},
+ {id:'chi',name:'One Chicago',items:[
+  {t:'tv',q:'Chicago Fire',y:2012,m:/^chicago fire$/,c:1},
+  {t:'tv',q:'Chicago P.D.',y:2014,m:/^chicago p\.?d\.?$/,c:2},
+  {t:'tv',q:'Chicago Med',y:2015,m:/^chicago med$/,c:3},
+  {t:'tv',q:'Chicago Justice',y:2017,m:/^chicago justice$/,c:4}]},
+ {id:'ncis',name:'Universo NCIS',items:[
+  {t:'tv',q:'JAG',y:1995,m:/^jag$/,n:'Donde nació NCIS',c:1},
+  {t:'tv',q:'NCIS',y:2003,m:/^ncis$|^navy: investigacion criminal$/,c:3},
+  {t:'tv',q:'NCIS: Los Angeles',y:2009,m:/^ncis: los angeles$/,c:4},
+  {t:'tv',q:'NCIS: New Orleans',y:2014,m:/^ncis: new orleans$|^ncis: nueva orleans$/,c:5},
+  {t:'tv',q:'NCIS: Hawai\'i',y:2021,m:/^ncis: hawai/,c:6},
+  {t:'tv',q:'NCIS: Sydney',y:2023,m:/^ncis: sydney$|^ncis: sidney$/,c:7},
+  {t:'tv',q:'NCIS: Origins',y:2024,m:/^ncis: origins$|^ncis: origenes$/,n:'Precuela: el joven Gibbs en 1991',c:2},
+  {t:'tv',q:'NCIS: Tony & Ziva',y:2025,m:/^ncis: tony (&|and|y) ziva$/,c:8}]},
+ {id:'csi',name:'Universo CSI',items:[
+  {t:'tv',q:'CSI: Crime Scene Investigation',y:2000,m:/^csi: crime scene investigation$|^csi: las vegas$|^csi$/,c:1},
+  {t:'tv',q:'CSI: Miami',y:2002,m:/^csi: miami$/,c:2},
+  {t:'tv',q:'CSI: NY',y:2004,m:/^csi: ny$|^csi: nueva york$/,c:3},
+  {t:'tv',q:'CSI: Cyber',y:2015,m:/^csi: cyber$/,c:4},
+  {t:'tv',q:'CSI: Vegas',y:2021,m:/^csi: vegas$/,n:'Continuación de la serie original',c:5}]},
+ {id:'grey',name:'Universo Anatomía de Grey',items:[
+  {t:'tv',q:'Grey\'s Anatomy',y:2005,m:/^grey'?s anatomy$|^anatomia de grey$/,c:1},
+  {t:'tv',q:'Private Practice',y:2007,m:/^private practice$|^sin cita previa$/,n:'Addison se va a Los Ángeles',c:2},
+  {t:'tv',q:'Station 19',y:2018,m:/^station 19$|^estacion 19$/,n:'Bomberos de Seattle, con cruces constantes',c:3}]},
+ {id:'lo',name:'Universo Ley y orden',items:[
+  {t:'tv',q:'Law & Order',y:1990,m:/^law (&|and) order$|^ley y orden$/,c:1},
+  {t:'tv',q:'Law & Order: Special Victims Unit',y:1999,m:/special victims unit|unidad de victimas especiales/,c:2},
+  {t:'tv',q:'Law & Order: Criminal Intent',y:2001,m:/criminal intent|accion criminal/,c:3},
+  {t:'tv',q:'Law & Order: Organized Crime',y:2021,m:/organized crime|crimen organizado/,n:'Elliot Stabler vuelve tras SVU',c:4}]},
+ {id:'911',name:'Universo 9-1-1',items:[
+  {t:'tv',q:'9-1-1',y:2018,m:/^9-1-1$/,c:1},
+  {t:'tv',q:'9-1-1: Lone Star',y:2020,m:/^9-1-1: lone star$/,c:2},
+  {t:'tv',q:'9-1-1: Nashville',y:2025,m:/^9-1-1: nashville$/,c:3}]},
+ {id:'fbi',name:'Universo FBI',items:[
+  {t:'tv',q:'FBI',y:2018,m:/^fbi$/,c:1},
+  {t:'tv',q:'FBI: Most Wanted',y:2020,m:/^fbi: most wanted$/,c:2},
+  {t:'tv',q:'FBI: International',y:2021,m:/^fbi: international$|^fbi: internacional$/,c:3}]},
+ {id:'cm',name:'Universo Mentes criminales',items:[
+  {t:'tv',q:'Criminal Minds',y:2005,m:/^criminal minds$|^mentes criminales$/,c:1},
+  {t:'tv',q:'Criminal Minds: Suspect Behavior',y:2011,m:/suspect behavior|comportamiento sospechoso/,c:2},
+  {t:'tv',q:'Criminal Minds: Beyond Borders',y:2016,m:/beyond borders|sin fronteras/,c:3}]},
+ {id:'tbbt',name:'Universo The Big Bang Theory',items:[
+  {t:'tv',q:'The Big Bang Theory',y:2007,m:/^the big bang theory$/,c:2},
+  {t:'tv',q:'Young Sheldon',y:2017,m:/^young sheldon$|^el joven sheldon$/,n:'Precuela: Sheldon de niño en Texas',c:1},
+  {t:'tv',q:'Georgie & Mandy\'s First Marriage',y:2024,m:/^georgie (&|and|y) mandy/,n:'Tras el final de Young Sheldon',c:3}]},
+ {id:'pll',name:'Universo Pretty Little Liars',items:[
+  {t:'tv',q:'Pretty Little Liars',y:2010,m:/^pretty little liars$|^pequenas mentirosas$/,c:1},
+  {t:'tv',q:'Ravenswood',y:2013,m:/^ravenswood$/,c:2},
+  {t:'tv',q:'Pretty Little Liars: The Perfectionists',y:2019,m:/the perfectionists|las perfeccionistas/,c:3},
+  {t:'tv',q:'Pretty Little Liars: Original Sin',y:2022,m:/original sin|pecado original/,n:'Nueva generación en otro pueblo',c:4}]},
+ {id:'satc',name:'Universo Sexo en Nueva York',items:[
+  {t:'tv',q:'Sex and the City',y:1998,m:/^sex and the city$|^sexo en nueva york$/,c:2},
+  {t:'movie',q:'Sex and the City',y:2008,m:/^sex and the city$|^sexo en nueva york$/,n:'Película 1',c:3},
+  {t:'movie',q:'Sex and the City 2',y:2010,m:/^sex and the city 2$|^sexo en nueva york 2$/,n:'Película 2',c:4},
+  {t:'tv',q:'The Carrie Diaries',y:2013,m:/^the carrie diaries$|^los diarios de carrie$/,n:'Precuela: Carrie en el instituto',c:1},
+  {t:'tv',q:'And Just Like That...',y:2021,m:/^and just like that/,c:5}]},
+ {id:'kk',name:'Universo Karate Kid',items:[
+  {t:'movie',q:'The Karate Kid',y:1984,m:/^the karate kid$|^karate kid$/,c:1},
+  {t:'movie',q:'The Karate Kid Part II',y:1986,m:/karate kid,? part ii|karate kid ii/,c:2},
+  {t:'movie',q:'The Karate Kid Part III',y:1989,m:/karate kid,? part iii|karate kid iii/,c:3},
+  {t:'tv',q:'Cobra Kai',y:2018,m:/^cobra kai$/,n:'34 años después',c:4},
+  {t:'movie',q:'Karate Kid: Legends',y:2025,m:/^karate kid: legends$|^karate kid: leyendas$/,n:'Tras el final de Cobra Kai',c:5}]},
+ {id:'suits',name:'Universo Suits',items:[
+  {t:'tv',q:'Suits',y:2011,m:/^suits$/,c:1},
+  {t:'tv',q:'Pearson',y:2019,m:/^pearson$/,n:'Jessica Pearson en Chicago',c:2},
+  {t:'tv',q:'Suits LA',y:2025,m:/^suits la$/,c:3}]},
+ {id:'sn',name:'Universo Sobrenatural',items:[
+  {t:'tv',q:'Supernatural',y:2005,m:/^supernatural$|^sobrenatural$/,c:2},
+  {t:'tv',q:'The Winchesters',y:2022,m:/^the winchesters$/,n:'Precuela: los padres de Sam y Dean',c:1}]},
+ {id:'brid',name:'Universo Los Bridgerton',items:[
+  {t:'tv',q:'Bridgerton',y:2020,m:/^bridgerton$|^los bridgerton$/,c:2},
+  {t:'tv',q:'Queen Charlotte: A Bridgerton Story',y:2023,m:/queen charlotte|la reina carlota/,n:'Precuela: la juventud de la reina Carlota',c:1}]},
+ {id:'witcher',name:'Universo The Witcher',items:[
+  {t:'tv',q:'The Witcher',y:2019,m:/^the witcher$/,c:3},
+  {t:'movie',q:'The Witcher: Nightmare of the Wolf',y:2021,m:/nightmare of the wolf|la pesadilla del lobo/,n:'Animación: el pasado de Vesemir',c:2},
+  {t:'tv',q:'The Witcher: Blood Origin',y:2022,m:/blood origin|el origen de la sangre/,n:'1.200 años antes',c:1}]},
+ {id:'outl',name:'Universo Outlander',items:[
+  {t:'tv',q:'Outlander',y:2014,m:/^outlander$/,c:2},
+  {t:'tv',q:'Outlander: Blood of My Blood',y:2025,m:/blood of my blood|sangre de mi sangre/,n:'Precuela: los padres de Jamie y Claire',c:1}]},
+ {id:'vik',name:'Universo Vikingos',items:[
+  {t:'tv',q:'Vikings',y:2013,m:/^vikings$|^vikingos$/,c:1},
+  {t:'tv',q:'Vikings: Valhalla',y:2022,m:/^vikings: valhalla$|^vikingos: valhalla$/,n:'Unos 100 años después',c:2}]},
+ {id:'soa',name:'Universo Hijos de la Anarquía',items:[
+  {t:'tv',q:'Sons of Anarchy',y:2008,m:/^sons of anarchy$|^hijos de la anarquia$/,c:1},
+  {t:'tv',q:'Mayans M.C.',y:2018,m:/^mayans m\.?c\.?$/,n:'Tres años después del final',c:2}]},
+ {id:'power',name:'Universo Power',items:[
+  {t:'tv',q:'Power',y:2014,m:/^power$/,c:2},
+  {t:'tv',q:'Power Book II: Ghost',y:2020,m:/power book ii/,c:3},
+  {t:'tv',q:'Power Book III: Raising Kanan',y:2021,m:/power book iii|raising kanan/,n:'Precuela en los 90',c:1},
+  {t:'tv',q:'Power Book IV: Force',y:2022,m:/power book iv/,c:4}]},
+ {id:'himym',name:'Universo Cómo conocí a vuestra madre',items:[
+  {t:'tv',q:'How I Met Your Mother',y:2005,m:/^how i met your mother$|^como conoci a vuestra madre$/,c:1},
+  {t:'tv',q:'How I Met Your Father',y:2022,m:/^how i met your father$|^como conoci a vuestro padre$/,n:'Mismo universo, nuevos protagonistas',c:2}]},
+ {id:'t70',name:'Universo That \'70s Show',items:[
+  {t:'tv',q:'That \'70s Show',y:1998,m:/^that '?70'?s show$|^aquellos maravillosos 70$/,c:1},
+  {t:'tv',q:'That \'90s Show',y:2023,m:/^that '?90'?s show$|^aquellos maravillosos 90$/,n:'La hija de Eric y Donna en 1995',c:2}]},
+ {id:'narcos',name:'Universo Narcos',items:[
+  {t:'tv',q:'Narcos',y:2015,m:/^narcos$/,c:1},
+  {t:'tv',q:'Narcos: Mexico',y:2018,m:/^narcos: mexico$/,c:2}]},
+ {id:'lcdp',name:'Universo La casa de papel',items:[
+  {t:'tv',q:'Money Heist',y:2017,m:/^la casa de papel$|^money heist$/,c:2},
+  {t:'tv',q:'Berlin',y:2023,m:/^berlin$/,n:'Precuela: un golpe de Berlín antes de la Casa de la Moneda',c:1}]},
+ {id:'avatar',name:'Universo Avatar: la leyenda de Aang',items:[
+  {t:'tv',q:'Avatar: The Last Airbender',y:2005,m:/^avatar: the last airbender$|^avatar: la leyenda de aang$/,c:1},
+  {t:'tv',q:'The Legend of Korra',y:2012,m:/legend of korra|la leyenda de korra/,n:'70 años después',c:2}]},
+ {id:'sop',name:'Universo Los Soprano',items:[
+  {t:'tv',q:'The Sopranos',y:1999,m:/^the sopranos$|^los soprano$/,c:2},
+  {t:'movie',q:'The Many Saints of Newark',y:2021,m:/many saints of newark|santos de newark/,n:'Precuela: Tony de joven',c:1}]},
+ {id:'frasier',name:'Universo Cheers',items:[
+  {t:'tv',q:'Cheers',y:1982,m:/^cheers$/,c:1},
+  {t:'tv',q:'Frasier',y:1993,m:/^frasier$/,y2:2023,n:'Spin-off de Cheers (y su secuela de 2023)',c:2}]}
 ];
 const nrmT=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function univOf(f,v){const a=nrmT(v?.orig),b=nrmT(f.name);
@@ -955,7 +1083,7 @@ const UAL={mcu:['ucm','mcu','marvel','universo marvel','universo cinematografico
  hp:['harry potter','mundo magico','wizarding world','animales fantasticos','hogwarts'],
  jp:['jurassic','jurassic park','jurassic world','parque jurasico'],
  twd:['walking dead','twd','muertos vivientes'],bb:['breaking bad','better call saul','heisenberg'],dex:['dexter'],
- ys:['yellowstone','taylor sheridan','dutton'],boys:['the boys','gen v'],anne:['anne rice','immortal universe','vampiro lestat','vampire lestat','mayfair']};
+ ys:['yellowstone','taylor sheridan','dutton'],tvd:['cronicas vampiricas','vampire diaries','the originals','legacies'],gw:['the good wife','the good fight','elsbeth'],arrow:['arrowverse','arrowverso','arrow','the flash','supergirl','legends of tomorrow'],chi:['one chicago','chicago fire','chicago pd','chicago med'],ncis:['ncis','navy investigacion criminal'],csi:['csi'],grey:['anatomia de grey','greys anatomy','grey s anatomy','station 19'],lo:['ley y orden','law and order','law order','svu'],911:['9 1 1','911'],fbi:['fbi'],cm:['mentes criminales','criminal minds'],tbbt:['big bang','young sheldon','el joven sheldon'],pll:['pretty little liars','pequenas mentirosas'],satc:['sexo en nueva york','sex and the city','carrie diaries'],kk:['karate kid','cobra kai'],suits:['suits'],sn:['sobrenatural','supernatural','winchesters'],brid:['bridgerton','reina carlota'],witcher:['witcher','geralt'],outl:['outlander'],vik:['vikingos','vikings'],soa:['hijos de la anarquia','sons of anarchy','mayans'],power:['power book'],himym:['como conoci a vuestra madre','how i met your mother'],t70:['aquellos maravillosos','that 70s show'],narcos:['narcos'],lcdp:['la casa de papel','money heist'],avatar:['avatar la leyenda de aang','last airbender','korra'],sop:['los soprano','sopranos'],frasier:['frasier','cheers'],boys:['the boys','gen v'],anne:['anne rice','immortal universe','vampiro lestat','vampire lestat','mayfair']};
 const TOPIC={dinosaurio:['dinosaur','Dinosaurios'],dino:['dinosaur','Dinosaurios'],espada:['sword fight','Espadas y duelos'],espadachin:['swordsman','Espadachines'],
  zombi:['zombie','Zombis'],zombie:['zombie','Zombis'],vampiro:['vampire','Vampiros'],hombre_lobo:['werewolf','Hombres lobo'],licantropo:['werewolf','Hombres lobo'],
  bruja:['witch','Brujas'],magia:['magic','Magia'],mago:['wizard','Magos'],dragon:['dragon','Dragones'],pirata:['pirate','Piratas'],robot:['robot','Robots'],
@@ -970,7 +1098,7 @@ const TOPIC={dinosaurio:['dinosaur','Dinosaurios'],dino:['dinosaur','Dinosaurios
  inteligencia_artificial:['artificial intelligence (a.i.)','Inteligencia artificial'],ia:['artificial intelligence (a.i.)','Inteligencia artificial'],
  segunda_guerra_mundial:['world war ii','Segunda Guerra Mundial'],guerra_civil:['spanish civil war','Guerra Civil española'],oeste:['western','Western'],vaquero:['cowboy','Vaqueros']};
 function univSearch(q){const n=nrmT(q).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();if(n.length<2)return [];
-  const out=[];for(const id in UAL){const hit=UAL[id].some(a=>a===n||(a.startsWith(n)&&(a.includes(' ')?n.length>=6:n.length>=3))||(a.length>=4&&n.includes(a)));if(hit)out.push(KWU[id]||UNIV.find(u=>u.id===id))}
+  const out=[];for(const id in UAL){const hit=UAL[id].flatMap(a=>[a,a.replace(/^(the|el|la|los|las) /,'')]).some(a=>a===n||(a.startsWith(n)&&(a.includes(' ')?n.length>=6:n.length>=3))||(a.length>=4&&n.includes(a)));if(hit)out.push(KWU[id]||UNIV.find(u=>u.id===id))}
   return out.filter(Boolean)}
 function topicSearch(q){const n=nrmT(q).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();if(n.length<3)return [];
   const k=n.replace(/ /g,'_'),cands=[k,k.replace(/es$/,''),k.replace(/s$/,''),k.replace(/_/g,'').replace(/s$/,'')];
@@ -1796,6 +1924,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.30.0',items:['30 universos de series nuevos, con el aviso de universo en la ficha y su orden de visionado.','Entre ellos: Crónicas vampíricas (con The Originals y Legacies), The Good Wife (con The Good Fight y Elsbeth), Arrowverso, One Chicago, NCIS, CSI, Anatomía de Grey, Ley y orden, 9-1-1, The Big Bang Theory, Cobra Kai, Los Bridgerton, The Witcher, La casa de papel y Berlín, y más.','También se pueden buscar por su nombre.']},
  {v:'1.29.0',items:['Modo anime: nuevo «Quiero empezar a ver anime» en Inicio y en Catálogo.','Es una selección de los animes más recomendados para empezar, ordenada por recomendación.','Puedes filtrarla por género, duración (corta, media, larga o película) y época. Toca cualquiera para abrir su ficha y seguirlo.']},
  {v:'1.28.0',items:['Logo nuevo: el botón de «siguiente» (▶|) en blanco sobre rojo, en el icono de la app, la pantalla de inicio y la barra superior.']},
  {v:'1.27.1',items:['El buscador respeta el modo: con el modo anime activo solo encuentra anime, y en el modo normal no aparece ningún anime.']},
