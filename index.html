@@ -645,7 +645,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.26.1';
+const VERSION='1.26.2';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1467,57 +1467,64 @@ async function loadSeason(){
   cur.eps=null;drawSheet(true);
   try{const s=await tmdb('/tv/'+sid+'/season/'+sn);const rows=(s.episodes||[]).map(e=>[sn,e.episode_number,e.air_date||'',e.name||'']);S.cache[ck]={t:Date.now(),v:rows};save();cur.eps=rows.map(x=>[n,x[1],x[2],x[3]])}catch(e){cur.eps=[];cur.err=e.message}
 }
-/* ---------- anime: OVAs, especiales y películas (MyAnimeList vía Jikan, sin clave) ----------
-   Canon según cómo MyAnimeList relaciona cada título con la serie:
-   secuela/precuela = canónica · historia paralela, spin-off o versión alternativa = no canónica · resumen = recopilatorio.
+/* ---------- anime: OVAs, especiales y películas (AniList, sin clave) ----------
+   Una sola consulta trae la serie, sus relaciones y las relaciones de sus secuelas.
+   Canon según cómo AniList relaciona cada título con la serie:
+   secuela/precuela/serie madre = canónica · historia paralela, spin-off o versión alternativa = no canónica · resumen/compilación = recopilatorio.
    MALC corrige a mano los casos famosos en que esa regla falla (true = canónica). */
-const JK='https://api.jikan.moe/v4',MALTTL=7*864e5;
+const AL='https://graphql.anilist.co',MALTTL=7*864e5;
 const MALC=[[/mugen ressha|mugen train/i,true],[/jujutsu kaisen 0/i,true],[/^the last: naruto the movie/i,true],[/^boruto: naruto the movie/i,true]];
-const MTY={OVA:'OVA',Movie:'Película',Special:'Especial','TV Special':'Especial',ONA:'ONA'};
-const CANR={Sequel:'c',Prequel:'c','Parent story':'c','Full story':'c',Summary:'r','Side story':'n','Spin-off':'n','Alternative version':'n','Alternative setting':'n',Other:'n',Character:'n'};
+const MTY={OVA:'OVA',MOVIE:'Película',SPECIAL:'Especial',ONA:'ONA'};
+const CANR={SEQUEL:'c',PREQUEL:'c',PARENT:'c',SUMMARY:'r',COMPILATION:'r',SIDE_STORY:'n',SPIN_OFF:'n',ALTERNATIVE:'n',OTHER:'n',CHARACTER:'n'};
 const zz=ms=>new Promise(r=>setTimeout(r,ms));
 let jq=Promise.resolve();
-function jik(path){const run=async()=>{for(let i=0;i<3;i++){let r;try{r=await fetch(JK+path)}catch(e){throw new Error('Sin conexión con MyAnimeList.')}
-    if(r.status===429){await zz(1500);continue}if(!r.ok)throw new Error('MyAnimeList respondió '+r.status);return r.json()}throw new Error('MyAnimeList está saturado; prueba en un rato.')};
-  const p=jq.then(run);jq=p.then(()=>zz(420),()=>zz(420));return p}
-const malTitle=d=>d.title_english||d.title||'';
-function malCanon(d,rel){const t=[d.title,d.title_english,...(d.titles||[]).map(x=>x.title)].filter(Boolean).join(' | ');
+function anl(query,variables){const run=async()=>{for(let i=0;i<3;i++){let r;
+    try{r=await fetch(AL,{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify({query,variables})})}catch(e){throw new Error('Sin conexión con AniList.')}
+    if(r.status===429){await zz(Math.min(60,+(r.headers.get('retry-after')||5))*1000);continue}
+    const j=await r.json().catch(()=>null);if(!r.ok||!j||j.errors&&!j.data)throw new Error('AniList respondió '+r.status);return j.data}
+    throw new Error('AniList está saturado; prueba en un rato.')};
+  const p=jq.then(run);jq=p.then(()=>zz(700),()=>zz(700));return p}
+const NF='id format title{romaji english native} startDate{year month day} episodes coverImage{medium} siteUrl';
+const QREL=`query($id:Int){Media(id:$id){${NF} relations{edges{relationType node{${NF} type relations{edges{relationType node{${NF} type}}}}}}}}`;
+const QFIND=`query($q:String,$f:[MediaFormat]){Page(perPage:10){media(search:$q,type:ANIME,format_in:$f,sort:SEARCH_MATCH){${NF} popularity}}}`;
+const malTitle=d=>d.title?.english||d.title?.romaji||d.title?.native||'';
+function malCanon(d,rel){const t=[d.title?.romaji,d.title?.english].filter(Boolean).join(' | ');
   for(const [re,c] of MALC)if(re.test(t))return c?'c':'n';
   return CANR[rel]||'n'}
 async function malFind(f,v,want){
-  const y=(v.first||'').slice(0,4),qs=[...new Set([v.orig,f.name].filter(Boolean))];
-  for(const q of qs){const d=await jik('/anime?limit=10&q='+encodeURIComponent(q.slice(0,80)));
-    const L=(d.data||[]).filter(a=>want.includes(a.type));if(!L.length)continue;
-    const yr=a=>String(a.aired?.prop?.from?.year||a.year||'');
-    return (L.find(a=>y&&yr(a)===y)||L.sort((a,b)=>(b.members||0)-(a.members||0))[0]).mal_id}
+  const y=+(v.first||'').slice(0,4)||0,qs=[v.orig,f.name];
+  if(S.key&&f.src==='tmdb'){try{const d=await tmdb('/'+f.type+'/'+f.id,{language:'en-US'});qs.splice(1,0,d.name||d.title)}catch(e){}}
+  for(const q of [...new Set(qs.filter(Boolean))]){const d=await anl(QFIND,{q:q.slice(0,80),f:want});
+    const L=d?.Page?.media||[];if(!L.length)continue;
+    return L.find(a=>y&&a.startDate?.year===y)||L.find(a=>y&&Math.abs((a.startDate?.year||0)-y)<=1)||L[0]}
   return null}
-const malItem=(d,rel)=>({id:d.mal_id,t:malTitle(d),o:d.title&&d.title!==malTitle(d)?d.title:'',ty:MTY[d.type]||d.type,y:(d.aired?.from||'').slice(0,10),ep:d.episodes||0,img:d.images?.jpg?.image_url||'',rel,c:malCanon(d,rel)});
+const malItem=(d,rel)=>({id:d.id,u:d.siteUrl||'https://anilist.co/anime/'+d.id,t:malTitle(d),o:d.title?.romaji&&d.title.romaji!==malTitle(d)?d.title.romaji:'',ty:MTY[d.format]||d.format,y:d.startDate?.year?[d.startDate.year,pad(d.startDate.month||1),pad(d.startDate.day||1)].join('-'):'',ep:d.episodes||0,img:d.coverImage?.medium||'',rel,c:malCanon(d,rel)});
 async function loadMal(c){
-  const {f,v}=c,ck='mal:'+fkey(f),hit=S.cache[ck];
+  const {f,v}=c,ck='al:'+fkey(f),hit=S.cache[ck];
   if(hit&&Date.now()-hit.t<MALTTL){c.mal=hit.v;return}
   const redraw=()=>{if(cur===c)drawSheet(true)};
   try{
     if(f.type==='movie'){
-      const id=await malFind(f,v,['Movie']);if(!id){c.mal={none:1};return}
-      const d=(await jik('/anime/'+id+'/full')).data,R=d.relations||[];
-      const has=k=>R.some(x=>x.relation===k&&x.entry.some(e=>e.type==='anime'));
-      const ov=MALC.find(([re])=>re.test([d.title,d.title_english].join(' | ')));
-      const cn=ov?(ov[1]?'c':'n'):has('Full story')?'r':(has('Sequel')||has('Prequel'))?'c':'n';
-      const par=(R.find(x=>/Parent story|Prequel|Full story/.test(x.relation))?.entry||[]).find(e=>e.type==='anime');
-      c.mal={movie:1,id,c:cn,par:par?.name||''};
+      const m=await malFind(f,v,['MOVIE']);if(!m){c.mal={none:1};redraw();return}
+      const d=(await anl(QREL,{id:m.id})).Media,E=(d.relations?.edges||[]).filter(e=>e.node.type==='ANIME');
+      const has=k=>E.some(e=>e.relationType===k);
+      const ov=MALC.find(([re])=>re.test([d.title?.romaji,d.title?.english].join(' | ')));
+      const cn=ov?(ov[1]?'c':'n'):(has('SEQUEL')||has('PREQUEL'))?'c':(has('SUMMARY')||has('COMPILATION'))?'r':'n';
+      const par=E.find(e=>/PARENT|PREQUEL|SOURCE/.test(e.relationType)&&/TV/.test(e.node.format||''))?.node;
+      c.mal={movie:1,id:d.id,c:cn,par:par?malTitle(par):'',src:malTitle(d)};
     }else{
-      const id=await malFind(f,v,['TV']);if(!id){c.mal={none:1};return}
-      const out=[],seen=new Set([id]),q=[id];let n=0;c.mal={items:out,busy:1};redraw();
-      while(q.length&&n<28){const nid=q.shift();n++;
-        const d=(await jik('/anime/'+nid+'/full')).data;if(!d)continue;
-        for(const g of d.relations||[])for(const e of g.entry){if(e.type!=='anime'||seen.has(e.mal_id))continue;seen.add(e.mal_id);
-          if(n>=28)break;n++;
-          const x=(await jik('/anime/'+e.mal_id+'/full')).data;if(!x)continue;
-          if(x.type==='TV'){if(/Sequel|Prequel|Parent story/.test(g.relation))q.push(x.mal_id);continue}
-          if(!MTY[x.type])continue;
-          out.push(malItem(x,g.relation));out.sort((a,b)=>(a.y||'9').localeCompare(b.y||'9'));redraw()}
-      }
-      c.mal={items:out};
+      const m=await malFind(f,v,['TV','TV_SHORT','ONA']);if(!m){c.mal={none:1};redraw();return}
+      const out=[],seen=new Set([m.id]),q=[m.id];let n=0;c.mal={items:out,busy:1,src:malTitle(m)};redraw();
+      const add=(node,rel)=>{if(seen.has(node.id)||node.type&&node.type!=='ANIME')return null;seen.add(node.id);
+        if(/^TV/.test(node.format||'')){if(/SEQUEL|PREQUEL|PARENT/.test(rel))return node.id;return null}
+        if(MTY[node.format])out.push(malItem(node,rel));return null};
+      while(q.length&&n<6){const id=q.shift();n++;
+        const d=(await anl(QREL,{id})).Media;if(!d)continue;
+        for(const e of d.relations?.edges||[]){const nx=add(e.node,e.relationType);if(nx)q.push(nx);
+          /* relaciones de segundo nivel: OVAs y pelis de las secuelas sin otra consulta */
+          if(/^TV/.test(e.node.format||'')&&/SEQUEL|PREQUEL/.test(e.relationType))for(const e2 of e.node.relations?.edges||[])if(!/^TV/.test(e2.node.format||''))add(e2.node,e2.relationType)}
+        out.sort((a,b)=>(a.y||'9').localeCompare(b.y||'9'));redraw()}
+      c.mal={items:out,src:malTitle(m)};
     }
     S.cache[ck]={t:Date.now(),v:c.mal};saveLocal();
   }catch(e){c.mal={err:e.message}}
@@ -1525,14 +1532,14 @@ async function loadMal(c){
 }
 const CANL={c:['Canónica','can-c'],n:['No canónica','can-n'],r:['Recopilatorio','can-r']};
 function malHTML(m){
-  if(!m||m.busy&&!m.items?.length)return `<p class="muted small">Buscando OVAs, especiales y películas en MyAnimeList…</p>`+'<div class="sk skl" style="height:64px"></div>'.repeat(3);
+  if(!m||m.busy&&!m.items?.length)return `<p class="muted small">Buscando OVAs, especiales y películas en AniList…</p>`+'<div class="sk skl" style="height:64px"></div>'.repeat(3);
   if(m.err)return `<p class="err small">${esc(m.err)}</p>`;
-  if(m.none)return '<p class="muted small">No he encontrado este anime en MyAnimeList.</p>';
+  if(m.none)return '<p class="muted small">No he encontrado este anime en AniList.</p>';
   const L=m.items||[];
-  let h=L.length?`<div class="mal">${L.map(x=>`<a class="mi" href="https://myanimelist.net/anime/${x.id}" target="_blank" rel="noopener">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<div><b>${esc(x.t)}</b><div><span class="tag ty">${esc(x.ty)}</span><span class="tag ${CANL[x.c][1]}">${CANL[x.c][0]}</span></div><span class="muted small">${esc([x.y?x.y.slice(0,4):'',x.ep>1?x.ep+' cap.':'',x.o].filter(Boolean).join(' · '))}</span></div></a>`).join('')}</div>`
+  let h=L.length?`<div class="mal">${L.map(x=>`<a class="mi" href="${esc(x.u||'https://anilist.co/anime/'+x.id)}" target="_blank" rel="noopener">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<div><b>${esc(x.t)}</b><div><span class="tag ty">${esc(x.ty)}</span><span class="tag ${CANL[x.c][1]}">${CANL[x.c][0]}</span></div><span class="muted small">${esc([x.y?x.y.slice(0,4):'',x.ep>1?x.ep+' cap.':'',x.o].filter(Boolean).join(' · '))}</span></div></a>`).join('')}</div>`
     :(m.busy?'':'<p class="muted">No tiene OVAs, especiales ni películas.</p>');
   if(m.busy)h+='<p class="muted small">Buscando más…</p>';
-  return h+'<p class="muted small" style="margin-top:12px">Datos de MyAnimeList. Canónica = continúa o completa la historia de la serie; no canónica = historia aparte o versión alternativa; recopilatorio = resume capítulos ya emitidos.</p>';
+  return h+'<p class="muted small" style="margin-top:12px">Datos de AniList'+(m.src?' («'+esc(m.src)+'»)':'')+'. Canónica = continúa o completa la historia de la serie; no canónica = historia aparte o versión alternativa; recopilatorio = resume capítulos ya emitidos.</p>';
 }
 function drawSheet(keepScroll){
   if(!cur)return;
@@ -1664,6 +1671,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.26.2',items:['«OVAs y pelis» vuelve a mostrar resultados: ahora los datos vienen de AniList, que encuentra el anime por su título japonés, inglés o español, y carga mucho más rápido.']},
  {v:'1.26.1',items:['Al cambiar de pestaña, las series ya cargadas aparecen todas a la vez: la animación de entrada solo se ve la primera vez.','«Mis plataformas» vuelve a estar a la vista: ahora es el primer botón de la fila de plataformas del catálogo, en lugar del último.']},
  {v:'1.26.0',items:['Las fichas de anime tienen una pestaña nueva, «OVAs y pelis», con sus OVAs, especiales y películas.','Cada uno indica si es canónico, no canónico o un recopilatorio. Las películas de anime lo indican en su propia ficha.']},
  {v:'1.25.0',items:['Nuevo modo anime: actívalo con el botón «Anime» de la barra superior.','Con el modo activo, Inicio, Calendario, Catálogo y Siguiendo muestran solo anime; sin él, el anime no aparece mezclado con el resto.','La interfaz cambia a estilo anime: rosa neón, titulares de cartel japonés, líneas de velocidad y trama de puntos.']},
