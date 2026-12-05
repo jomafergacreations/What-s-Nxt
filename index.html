@@ -193,9 +193,16 @@ label{font-weight:700;display:block;margin-bottom:6px}
 .ep.seen .tt b{text-decoration:line-through;text-decoration-thickness:1px}
 .ep.fut .no{color:var(--red)}
 /* avisos */
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 72px);translate:-50% 0;z-index:40;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
-#toast[hidden]{display:none}
-#toast button{border-color:var(--bg);color:var(--bg);min-height:36px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 66px);translate:-50% 0;z-index:40;background:rgba(24,24,24,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;max-width:min(340px,calc(100% - 48px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:opacity .25s}
+#toast span{overflow:hidden;text-overflow:ellipsis}
+#toast.bye{opacity:0}
+#toast[hidden],#upd[hidden]{display:none}
+#upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 66px);translate:-50% 0;z-index:41;display:flex;align-items:center;gap:8px;background:rgba(24,24,24,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;border-radius:99px;padding:4px 4px 4px 6px;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#upd img{width:26px;height:26px;border-radius:7px}
+#upd button{border:0;min-height:32px;padding:0 10px;font-size:14px;color:#fff}
+#upd #updgo{background:var(--red);border-radius:99px}
+#upd #updlater{width:32px;padding:0;opacity:.7}
+#toast button{border:0;background:none;color:var(--yel);min-height:32px;padding:0 4px;font-size:14px}
 .dialog .panel{border-radius:18px;margin:auto;width:min(420px,calc(100% - 32px));padding:24px;text-align:center}
 .sheet.dialog{align-items:center}
 .dialog img{width:84px;height:84px;border-radius:20px;margin-bottom:12px}
@@ -263,6 +270,7 @@ button:active{transform:scale(.96)}
 .sheet:not([hidden]) .scrim{animation:fadein .25s both}@keyframes fadein{from{opacity:0}}
 .sheet:not([hidden]) .panel{animation:up .4s cubic-bezier(.2,.9,.25,1) both}@keyframes up{from{transform:translateY(60px);opacity:0}}
 .sheet.closing .scrim{animation:fadein .2s reverse both}.sheet.closing .panel{animation:up .2s reverse both}
+#upd:not([hidden]){animation:drop .35s cubic-bezier(.2,.9,.25,1)}
 #toast:not([hidden]){animation:drop .35s cubic-bezier(.2,.9,.25,1)}@keyframes drop{from{opacity:0;translate:-50% -16px}}
 .prog i{transition:width .6s cubic-bezier(.2,.8,.2,1)}
 #splash .bar.t{animation:film 1s linear infinite}#splash .bar.b{animation:film 1s linear infinite reverse}
@@ -376,12 +384,7 @@ button:active{transform:scale(.96)}
 </div></main>
 
 <div class="sheet" id="sheet" hidden><div class="scrim" data-close></div><div class="panel" role="dialog" aria-modal="true" id="panel"></div></div>
-<div class="sheet dialog" id="upd" hidden><div class="scrim"></div><div class="panel" role="dialog" aria-modal="true" aria-labelledby="updt">
-  <img src="icons/icon-192.png" alt="">
-  <h3 id="updt">Hay una versión nueva</h3>
-  <p class="muted">Actualiza para tener las últimas mejoras. Tu lista y tus capítulos vistos se mantienen.</p>
-  <div class="row"><button class="ghost" id="updlater">Más tarde</button><button class="pri" id="updgo">Actualizar ahora</button></div>
-</div></div>
+<div id="upd" hidden role="status"><img src="icons/icon-192.png" alt=""><span>Nueva versión disponible</span><button id="updgo">Actualizar</button><button id="updlater" aria-label="Más tarde"><svg width="16" height="16"><use href="#i-x"/></svg></button></div>
 <div class="sheet dialog" id="conf" hidden><div class="scrim"></div><div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="cft">
   <h3 id="cft"></h3>
   <p class="muted" id="cfx"></p>
@@ -391,7 +394,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.6.0';
+const VERSION='1.6.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -419,10 +422,11 @@ const img=(src,cls)=>src?`<img class="${cls} fade" src="${esc(src)}" alt="" load
 
 /* ---------- avisos ---------- */
 let tt;
-function toast(msg,act,fn,ms=3500){
+function toast(msg,act,fn,ms=1800){
   const t=$('#toast');$('#tmsg').textContent=msg;const b=$('#tact');
-  b.hidden=!act;b.textContent=act||'';b.onclick=()=>{t.hidden=true;fn&&fn()};
-  t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,act?6000:ms);
+  const hide=()=>{t.classList.add('bye');clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;t.classList.remove('bye')},250)};
+  b.hidden=!act;b.textContent=act||'';b.onclick=e=>{e.stopPropagation();hide();fn&&fn()};
+  t.onclick=hide;t.classList.remove('bye');t.hidden=false;clearTimeout(tt);tt=setTimeout(hide,act?4000:ms);
 }
 
 function confirmBox(title,text,yes,no){
@@ -549,7 +553,6 @@ async function loadCal(force){
   if(!loading)loading=Promise.all(S.follows.map(f=>info(f,force).then(v=>({f,v}),e=>({f,err:e.message})))).then(r=>{RES=r;loading=null});
   await loading;
   renderAll();
-  if(force)toast('Datos actualizados');
 }
 const loadAll=loadCal;
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
@@ -883,7 +886,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ymd(new D
 let swReg=null,waiting=null;
 function askUpdate(w){waiting=w;$('#upd').hidden=false}
 $('#updlater').onclick=()=>{$('#upd').hidden=true};
-$('#updgo').onclick=()=>{$('#updgo').disabled=true;$('#updgo').textContent='Actualizando…';if(waiting)waiting.postMessage('skip');else location.reload()};
+$('#updgo').onclick=()=>{$('#updgo').disabled=true;$('#updgo').textContent='…';if(waiting)waiting.postMessage('skip');setTimeout(()=>location.reload(),1200)};
 $('#chkupd').onclick=async()=>{
   if(!swReg){toast('Las actualizaciones automáticas solo funcionan en la app instalada');return}
   toast('Buscando…');
