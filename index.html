@@ -576,7 +576,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.22.1';
+const VERSION='1.22.2';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -924,8 +924,8 @@ $('#panel').addEventListener('click',e=>{if(!UV||cur)return;const b=e.target.clo
   if(b.dataset.uo){const f=ITEMS.get(b.dataset.uo);UV=null;if(f)openSheet(f)}});
 async function info(f,force){
   const ck=fkey(f),c=S.cache[ck];
-  if(!force&&c&&c.v&&c.v.ver===11&&Date.now()-c.t<TTL)return c.v;
-  const v={ver:11,events:[],status:'',provs:[],overview:'',origin:'',country:''};
+  if(!force&&c&&c.v&&c.v.ver===12&&Date.now()-c.t<TTL)return c.v;
+  const v={ver:12,events:[],status:'',provs:[],overview:'',origin:'',country:''};
   if(f.src==='tmdb'&&f.type==='tv'){
     const d=await tmdb('/tv/'+f.id,{append_to_response:'watch/providers,external_ids,keywords'});
     tmdbMeta(v,d,d.keywords?.results);
@@ -957,10 +957,14 @@ async function info(f,force){
     if(d.belongs_to_collection)v.coll={id:d.belongs_to_collection.id,name:d.belongs_to_collection.name};
     v.status=STATUS[d.status]||d.status;v.provs=provNames(d['watch/providers']);v.overview=d.overview||'';
     const rel=(d.release_dates?.results||[]).find(r=>r.iso_3166_1===S.region)?.release_dates||[];
-    v.country=(d.production_countries||[])[0]?.iso_3166_1||'';v.world=d.release_date||'';
+    v.country=(d.origin_country||[])[0]||(d.production_countries||[])[0]?.iso_3166_1||'';
+    /* estreno original = estreno en cines en su país de origen (no premieres ni festivales, que TMDB a veces pone como fecha principal) */
+    {const oc=(d.release_dates?.results||[]).find(x=>x.iso_3166_1===v.country)?.release_dates||[];
+     const first=t=>oc.filter(x=>x.type===t).map(x=>x.release_date.slice(0,10)).sort()[0];
+     v.world=first(3)||first(2)||first(4)||d.release_date||'';if(v.world)v.first=v.world}
     const pick=t=>rel.filter(r=>r.type===t).map(r=>r.release_date.slice(0,10)).sort()[0];
     const th=pick(3),dg=pick(4);
-    if(d.release_date)v.events.push({date:d.release_date,label:'Estreno original',title:'Primer estreno en el mundo',first:true,mk:'orig'});
+    if(v.world)v.events.push({date:v.world,label:'Estreno original',title:'Primer estreno en el mundo',first:true,mk:'orig'});
     if(th)v.events.push({date:th,label:'Cines en España',title:'Estreno en cines en España',first:true,mk:'cine'});
     if(dg)v.events.push({date:dg,label:'Digital en España',title:'Llega a plataformas o alquiler en España',first:true,mk:'dig'});
       }else{
@@ -1484,6 +1488,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.22.2',items:['Películas: el estreno original es ahora el de cines en su país de origen, no el de premieres o festivales (p. ej. Dune: Parte Tres, 18 de diciembre).']},
  {v:'1.22.1',items:['Al cambiar de pestaña, la tarjeta de «Lo siguiente» ya no parpadea ni se vuelve a cargar.']},
  {v:'1.22.0',items:['Cuentas: inicia sesión en Ajustes → Cuenta para no tener que poner la clave de TMDB.','Tus series, capítulos vistos y plataformas se sincronizan entre móviles.']},
  {v:'1.21.0',items:['El buscador encuentra universos: escribe «UCM», «MCU», «Star Wars», «Tierra Media»… y aparece el universo con su orden.','También temas: «dinosaurios», «espadas», «zombis», «vampiros», «piratas»… muestran películas y series de ese tema.','Todos los universos tienen otra vez el selector «Orden de estreno / Cronológico», también Marvel y DC.']},
