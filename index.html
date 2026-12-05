@@ -285,6 +285,7 @@ button.lnk{border:0;min-height:36px;padding:0;color:var(--red);font-weight:700;m
 .univ{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 6px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-align:left;min-height:60px}
 .univ>svg{color:var(--red);flex:none}.univ>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}.univ .chev{font-size:26px;color:var(--soft);line-height:1}
 .uni{list-style:none;margin:0;padding:0}
+.acc{padding:14px 16px;margin:0}
 #sextra:empty{display:none}
 .sx-row{display:flex;gap:10px;overflow-x:auto;margin:4px -16px 4px;padding:4px 16px 8px;scrollbar-width:none}.sx-row::-webkit-scrollbar{display:none}
 .ucard{flex:none;display:flex;align-items:center;gap:10px;min-width:220px;max-width:280px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-align:left;white-space:normal}
@@ -543,6 +544,7 @@ button:active{transform:scale(.96)}
   <section class="view" id="v-ajustes">
     <h2>Ajustes</h2>
     <div class="set">
+      <div id="acct"></div>
       <div><label for="key">Clave de TMDB</label>
         <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="API Key (v3) o token de lectura (v4)">
         <p class="small" id="keymsg"></p>
@@ -574,16 +576,21 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.21.0';
+const VERSION='1.22.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
+   vive como secreto del servidor (función «tmdb»). */
+const SUPA={url:'',anon:''};
+const PROXY='@cuenta';
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
 let S={key:'',region:'ES',follows:[],seen:{},cache:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 S.seen=S.seen||{};
 /* Los datos del usuario (lista, vistos, clave) viven en localStorage con la clave fija 'whatsnxt.v1'. Nunca cambiar ese nombre ni borrarlo al actualizar. */
 try{navigator.storage?.persist?.()}catch(e){}
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){try{S.cache={};localStorage.setItem(LS,JSON.stringify(S))}catch(e2){}}};
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){try{S.cache={};localStorage.setItem(LS,JSON.stringify(S))}catch(e2){}}};
+const save=()=>{saveLocal();if(typeof syncSoon==='function')syncSoon()};
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -620,6 +627,15 @@ let busy=0;
 const track=async p=>{busy++;document.body.classList.add('loading');try{return await p}finally{if(!--busy)document.body.classList.remove('loading')}};
 async function tmdb(path,params={},key=S.key){
   if(!key)throw new Error('Falta la clave de TMDB (Ajustes).');
+  if(key===PROXY){
+    const t=await authToken();if(!t)throw new Error('Inicia sesión de nuevo en Ajustes → Cuenta.');
+    const u=new URL(SUPA.url+'/functions/v1/tmdb');u.searchParams.set('path',path);
+    const p={language:'es-ES',...params};for(const k in p)u.searchParams.set(k,p[k]);
+    let r;try{r=await track(fetch(u,{headers:{Authorization:'Bearer '+t,apikey:SUPA.anon}}))}catch(e){throw new Error('Sin conexión con el servidor.')}
+    if(r.status===401)throw new Error('Tu sesión ha caducado. Entra de nuevo en Ajustes → Cuenta.');
+    if(!r.ok)throw new Error('El servidor respondió '+r.status);
+    return r.json();
+  }
   const u=new URL('https://api.themoviedb.org/3'+path);
   const p={language:'es-ES',...params};
   const bearer=key.startsWith('eyJ');
@@ -1196,7 +1212,7 @@ const TOP=[/^Netflix$/i,/^Amazon Prime Video$/i,/^Disney Plus$/i,/^(HBO )?Max$/i
 async function loadProvs(){
   const has=!!S.key;
   $('#catui').hidden=!has;
-  $('#catkey').innerHTML=has?'':`<div class="box" style="margin-top:16px"><h3>Conecta TMDB para ver los catálogos</h3><p>El catálogo de cada plataforma (Netflix, Prime Video, Disney+, HBO Max, Crunchyroll…) viene de TMDB y necesita una clave gratuita.</p><ol class="small"><li>Crea una cuenta en themoviedb.org.</li><li>En tu perfil: Ajustes → API → pide una clave (uso personal).</li><li>Pégala en Ajustes de esta app. Se guarda sola.</li></ol><a href="#ajustes"><button class="pri">Ir a Ajustes</button></a></div>`;
+  $('#catkey').innerHTML=has?'':`<div class="box" style="margin-top:16px"><h3>Conecta TMDB para ver los catálogos</h3>${supaOn()?'<p><b>Lo más fácil:</b> inicia sesión en <a href="#ajustes">Ajustes → Cuenta</a> y no necesitas clave.</p>':''}<p>El catálogo de cada plataforma (Netflix, Prime Video, Disney+, HBO Max, Crunchyroll…) viene de TMDB y necesita una clave gratuita.</p><ol class="small"><li>Crea una cuenta en themoviedb.org.</li><li>En tu perfil: Ajustes → API → pide una clave (uso personal).</li><li>Pégala en Ajustes de esta app. Se guarda sola.</li></ol><a href="#ajustes"><button class="pri">Ir a Ajustes</button></a></div>`;
   if(!has)return;
   cat.key=S.key+S.region;
   try{
@@ -1464,6 +1480,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.22.0',items:['Cuentas: inicia sesión en Ajustes → Cuenta para no tener que poner la clave de TMDB.','Tus series, capítulos vistos y plataformas se sincronizan entre móviles.']},
  {v:'1.21.0',items:['El buscador encuentra universos: escribe «UCM», «MCU», «Star Wars», «Tierra Media»… y aparece el universo con su orden.','También temas: «dinosaurios», «espadas», «zombis», «vampiros», «piratas»… muestran películas y series de ese tema.','Todos los universos tienen otra vez el selector «Orden de estreno / Cronológico», también Marvel y DC.']},
  {v:'1.20.0',items:['Universos y spin-offs: en la ficha de series y películas con spin-offs o sagas aparece un botón con todos los títulos del universo y su orden para verlos (de estreno o cronológico).','Fichas tematizadas para Star Wars, Marvel (MCU) y DC, con su universo completo.','También tematizadas: Harry Potter, la Tierra Media, Juego de tronos, The Walking Dead, Jurassic Park, Lost, Star Trek, Breaking Bad, Dexter, Yellowstone, The Boys y el universo de Anne Rice.']},
  {v:'1.19.1',items:['Las series que siguen con otro nombre ya no salen como «Finalizada»: pone «Continúa como» y el nuevo nombre.']},
@@ -1495,8 +1512,8 @@ document.addEventListener('click',e=>{
   const fb=e.target.closest('button[data-k]');
   if(fb){
     const k=fb.dataset.k,f=ITEMS.get(k);if(!f)return;
-    if(isF(f)){S.follows=S.follows.filter(x=>fkey(x)!==k);toast('Has dejado de seguir «'+f.name+'»','Deshacer',()=>{S.follows.push(f);save();drawSheet(true);refreshView()})}
-    else{S.follows.push(f);toast('Añadida a Siguiendo')}
+    if(isF(f)){S.follows=S.follows.filter(x=>fkey(x)!==k);(S.unf||(S.unf={}))[k]=Date.now();toast('Has dejado de seguir «'+f.name+'»','Deshacer',()=>{f.at=Date.now();S.follows.push(f);save();drawSheet(true);refreshView()})}
+    else{f.at=Date.now();S.follows.push(f);toast('Añadida a Siguiendo')}
     save();RES=RES.filter(r=>isF(r.f));if(isF(f)&&!RES.some(r=>fkey(r.f)===k))info(f).then(v=>{RES.push({f,v})},()=>{});
     drawSheet(true);$('#panel').querySelector('[data-k]')?.classList.add('pop');return;
   }
@@ -1515,25 +1532,103 @@ document.addEventListener('click',e=>{
 /* ---------- ajustes ---------- */
 $('#ver').textContent=VERSION;
 $('#seechg').onclick=()=>showChanges(true);
-$('#key').value=S.key;$('#region').value=S.region;
+$('#key').value=S.key===PROXY?'':S.key;$('#region').value=S.region;
 let kt;
 async function checkKey(){
   const k=$('#key').value.trim();
   if(k===S.key&&$('#keymsg').dataset.ok)return;
-  if(!k){S.key='';save();$('#keymsg').textContent='';cat.key=null;return}
+  if(!k){S.key=AU?PROXY:'';save();$('#keymsg').textContent='';cat.key=null;return}
   $('#keymsg').innerHTML='<span class="muted">Comprobando…</span>';
   try{await tmdb('/configuration',{},k);S.key=k;S.cache={};save();cat.key=null;cat.provs=[];$('#keymsg').innerHTML='<span class="ok">✓ Clave válida y guardada</span>';$('#keymsg').dataset.ok=1;toast('Clave de TMDB guardada')}
   catch(e){$('#keymsg').innerHTML='<span class="err">'+esc(e.message.includes('rechaza')?'Esa clave no es válida. Cópiala de nuevo desde TMDB.':e.message)+'</span>'}
 }
 $('#key').addEventListener('input',()=>{delete $('#keymsg').dataset.ok;clearTimeout(kt);kt=setTimeout(checkKey,600)});
 $('#key').addEventListener('change',checkKey);
-if(S.key)$('#keymsg').innerHTML='<span class="ok">✓ Clave guardada</span>';
+if(S.key&&S.key!==PROXY)$('#keymsg').innerHTML='<span class="ok">✓ Clave guardada</span>';
 $('#region').onchange=()=>{S.region=$('#region').value;S.cache={};cat={prov:null,type:'tv',page:1,provs:[],key:null};save();toast('País cambiado')};
 $('#clear').onclick=()=>{S.cache={};save();RES=[];EV=[];toast('Caché vaciada')};
 $('#bcopy').onclick=async()=>{const t=JSON.stringify({follows:S.follows,seen:S.seen});$('#backup').value=t;try{await navigator.clipboard.writeText(t);toast('Copia guardada en el portapapeles')}catch(e){toast('Selecciona el texto y cópialo')}};
 $('#bload').onclick=()=>{try{let a=JSON.parse($('#backup').value);const seen=Array.isArray(a)?{}:(a.seen||{});if(!Array.isArray(a))a=a.follows;if(!Array.isArray(a))throw 0;
   const have=new Set(S.follows.map(fkey));for(const f of a)if(f&&f.src&&f.id&&!have.has(fkey(f)))S.follows.push({src:String(f.src),type:String(f.type),id:f.id,name:String(f.name||''),year:String(f.year||''),poster:String(f.poster||'')});
   for(const k in seen)if(seen[k]&&typeof seen[k]==='object')S.seen[k]={...(S.seen[k]||{}),...seen[k]};save();toast('Copia importada')}catch(e){toast('Ese texto no es una copia válida')}};
+
+/* ---------- cuenta: inicio de sesión y sincronización (Supabase) ---------- */
+const LA='whatsnxt.auth';
+var AU=null;try{AU=JSON.parse(localStorage.getItem(LA)||'null')}catch(e){}
+const saveAU=()=>{if(AU)localStorage.setItem(LA,JSON.stringify(AU));else localStorage.removeItem(LA)};
+const supaOn=()=>!!(SUPA.url&&SUPA.anon);
+async function authApi(path,body,token){
+  const r=await fetch(SUPA.url+'/auth/v1/'+path,{method:'POST',headers:{'content-type':'application/json',apikey:SUPA.anon,...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body||{})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const m=d.msg||d.error_description||d.message||'';throw new Error(/invalid login/i.test(m)?'Email o contraseña incorrectos.':/not confirmed/i.test(m)?'Confirma tu email: te enviamos un enlace al registrarte.':/already registered/i.test(m)?'Ese email ya tiene cuenta: pulsa Entrar.':/password/i.test(m)&&/6/.test(m)?'La contraseña debe tener al menos 6 caracteres.':m||'Error '+r.status)}
+  return d}
+function setSession(d){AU={at:d.access_token,rt:d.refresh_token,exp:Date.now()+((d.expires_in||3600)-60)*1000,email:d.user?.email||AU?.email||'',uid:d.user?.id||AU?.uid||''};saveAU();
+  if(!S.key){S.key=PROXY;saveLocal();cat.key=null}}
+async function authToken(){if(!AU)return null;
+  if(Date.now()<AU.exp)return AU.at;
+  try{setSession(await authApi('token?grant_type=refresh_token',{refresh_token:AU.rt}));return AU.at}catch(e){return null}}
+async function logout(){const t=AU?.at;AU=null;saveAU();if(S.key===PROXY){S.key='';cat.key=null}delete S.syncAt;saveLocal();drawAcct();try{if(t)await authApi('logout',{},t)}catch(e){}toast('Sesión cerrada. Tus series siguen en este móvil.')}
+/* sincronización: series seguidas, vistos y preferencias (nunca la clave de TMDB) */
+const SYNCF=['follows','unf','seen','myprovs','shownprovs','dmode','region'];
+const syncData=()=>Object.fromEntries(SYNCF.filter(k=>S[k]!==undefined).map(k=>[k,S[k]]));
+var lastSent='',syncT=null,syncing=false;
+function syncSoon(){if(!AU||!supaOn())return;const j=JSON.stringify(syncData());if(j===lastSent)return;clearTimeout(syncT);syncT=setTimeout(pushSync,1500)}
+async function rest(method,q,body){const t=await authToken();if(!t)throw new Error('Sesión caducada');
+  const r=await fetch(SUPA.url+'/rest/v1/user_data'+q,{method,headers:{apikey:SUPA.anon,Authorization:'Bearer '+t,'content-type':'application/json',...(method==='POST'?{Prefer:'resolution=merge-duplicates,return=representation'}:{})},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error('Sincronización: error '+r.status);return r.json()}
+async function pushSync(){if(!AU||syncing)return;syncing=true;
+  try{const cur0=await rest('GET','?select=data,updated_at&user_id=eq.'+encodeURIComponent(AU.uid));
+    if(cur0[0]&&cur0[0].updated_at!==S.syncAt){mergeInto(cur0[0].data||{},false);saveLocal();RES=[]}}catch(e){}
+  const data=syncData(),j=JSON.stringify(data);
+  try{const rows=await rest('POST','',{user_id:AU.uid,data,updated_at:new Date().toISOString()});lastSent=j;S.syncAt=rows?.[0]?.updated_at||new Date().toISOString();saveLocal();drawAcct()}catch(e){}
+  syncing=false}
+/* une los datos de otro móvil con los de este: lo seguido en cualquiera de los dos se queda,
+   salvo que se dejara de seguir después (marca de tiempo en S.unf) */
+function mergeInto(d,remotePrefs){
+  const unf={...(d.unf||{})};for(const k in S.unf||{})unf[k]=Math.max(unf[k]||0,S.unf[k]);
+  const m=new Map();for(const f of [...(d.follows||[]),...S.follows]){if(!f||!f.src)continue;const k=fkey(f),o=m.get(k);if(!o||(f.at||0)>=(o.at||0))m.set(k,f)}
+  S.follows=[...m.values()].filter(f=>!((unf[fkey(f)]||0)>(f.at||0)));S.unf=unf;
+  for(const k in d.seen||{})S.seen[k]={...(d.seen[k]||{}),...(S.seen[k]||{})};
+  for(const k of ['myprovs','shownprovs','dmode','region'])if(d[k]!==undefined&&(remotePrefs||S[k]===undefined))S[k]=d[k]}
+async function pullSync(first){if(!AU||!supaOn())return;
+  try{const rows=await rest('GET','?select=data,updated_at&user_id=eq.'+encodeURIComponent(AU.uid));const row=rows[0];
+    if(!row){await pushSync();return}
+    if(row.updated_at===S.syncAt&&!first)return;
+    const before=JSON.stringify(syncData());
+    mergeInto(row.data||{},!first);if(S.region!==$('#region').value){$('#region').value=S.region;S.cache={};cat.key=null}
+    S.syncAt=row.updated_at;saveLocal();
+    if(JSON.stringify(syncData())!==JSON.stringify(row.data||{}))await pushSync();else lastSent=JSON.stringify(syncData());
+    if(before===JSON.stringify(syncData())&&!first){drawAcct();return}
+    RES=[];refreshAfterSync()}catch(e){}}
+function refreshAfterSync(){const v=curView();if(v==='inicio'||v==='calendario')loadCal();if(v==='siguiendo')renderFollows();drawAcct()}
+function drawAcct(){const A=$('#acct');if(!A)return;
+  if(!supaOn()){A.innerHTML='';return}
+  if(AU){A.innerHTML=`<label>Cuenta</label><div class="box acc"><p style="margin:0 0 6px">Conectado como <b>${esc(AU.email)}</b></p><p class="muted small" style="margin:0 0 10px">Tus series y capítulos vistos se guardan en tu cuenta y se sincronizan entre móviles.${S.syncAt?' Última sincronización: '+esc(new Date(S.syncAt).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'.':''}${S.key===PROXY?' Los datos de TMDB llegan a través de tu cuenta: no necesitas clave.':''}</p><div class="row"><button class="ghost sm" id="asyn">Sincronizar ahora</button><button class="ghost sm" id="aout">Cerrar sesión</button></div></div>`;
+    $('#asyn').onclick=async()=>{await pullSync(false);await pushSync();toast('Sincronizado')};$('#aout').onclick=logout;return}
+  A.innerHTML=`<label>Cuenta</label><div class="box acc"><p class="muted small" style="margin:0 0 10px">Inicia sesión para no tener que poner la clave de TMDB y tener tus series en todos tus móviles.</p>
+    <form id="aform" autocomplete="on"><input id="aem" type="email" autocomplete="username" placeholder="Email" autocapitalize="off" spellcheck="false" required style="margin-bottom:8px"><input id="apw" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6 caracteres)" required minlength="6" style="margin-bottom:10px">
+    <div class="row"><button type="submit" class="sm" id="ain">Entrar</button><button type="button" class="ghost sm" id="aup">Crear cuenta</button><button type="button" class="lnk" id="arec">He olvidado la contraseña</button></div></form><p class="small" id="amsg" style="margin:8px 0 0"></p></div>`;
+  const msg=(t,c)=>{$('#amsg').innerHTML=`<span class="${c||'muted'}">${esc(t)}</span>`};
+  const cred=()=>({email:$('#aem').value.trim(),password:$('#apw').value});
+  $('#aform').onsubmit=async e=>{e.preventDefault();msg('Entrando…');try{setSession(await authApi('token?grant_type=password',cred()));msg('');drawAcct();toast('Sesión iniciada');await pullSync(true)}catch(err){msg(err.message,'err')}};
+  $('#aup').onclick=async()=>{const c=cred();if(!c.email||c.password.length<6){msg('Escribe tu email y una contraseña de al menos 6 caracteres.','err');return}msg('Creando la cuenta…');
+    try{const d=await authApi('signup',{...c});if(d.access_token){setSession(d);drawAcct();toast('Cuenta creada');await pullSync(true)}else msg('Te hemos enviado un email para confirmar la cuenta. Ábrelo, y después vuelve aquí y pulsa Entrar.','ok')}catch(err){msg(err.message,'err')}};
+  $('#arec').onclick=async()=>{const em=$('#aem').value.trim();if(!em){msg('Escribe tu email arriba.','err');return}try{await authApi('recover',{email:em});msg('Te hemos enviado un email para cambiar la contraseña.','ok')}catch(err){msg(err.message,'err')}};
+}
+/* enlaces del email (confirmar cuenta o cambiar contraseña) llegan con la sesión en la URL */
+{const h=new URLSearchParams(location.hash.slice(1));
+ if(supaOn()&&h.get('access_token')){
+   const d={access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600};
+   history.replaceState(null,'',location.pathname+'#ajustes');
+   fetch(SUPA.url+'/auth/v1/user',{headers:{apikey:SUPA.anon,Authorization:'Bearer '+d.access_token}}).then(r=>r.json()).then(async u=>{d.user=u;setSession(d);drawAcct();
+     if(h.get('type')==='recovery'){const pw=await askPassword();if(pw){try{const r=await fetch(SUPA.url+'/auth/v1/user',{method:'PUT',headers:{'content-type':'application/json',apikey:SUPA.anon,Authorization:'Bearer '+AU.at},body:JSON.stringify({password:pw})});toast(r.ok?'Contraseña cambiada':'No se pudo cambiar la contraseña')}catch(e){}}}
+     else toast('Cuenta confirmada');pullSync(true)}).catch(()=>{})}}
+function askPassword(){return new Promise(res=>{const sh=$('#sheet');cur=null;sh.hidden=false;$('#panel').className='panel';
+  $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>Nueva contraseña</h2><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pbody"><input id="npw" type="password" autocomplete="new-password" minlength="6" placeholder="Mínimo 6 caracteres" style="margin-bottom:10px"><button class="sm" id="npok">Guardar</button></div>`;
+  $('#npok').onclick=()=>{const v=$('#npw').value;if(v.length<6){toast('Mínimo 6 caracteres');return}closeSheet();res(v)}})}
+drawAcct();
+if(AU&&supaOn())pullSync(!S.syncAt);
+{let lastPull=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AU&&Date.now()-lastPull>60e3){lastPull=Date.now();pullSync(false)}})}
 
 /* ---------- navegación ---------- */
 const VIEWS=['inicio','calendario','catalogo','buscar','siguiendo','ajustes'];
