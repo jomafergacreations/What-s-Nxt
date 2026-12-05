@@ -443,6 +443,20 @@ img.fade.ld{opacity:1;filter:none}
 @media(max-width:440px){:root.ani header h1 a::after{display:none}}
 @keyframes anifx{from{opacity:.95;transform:scale(1.4)}to{opacity:0;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.anifx{display:none}}
+/* «Quiero empezar a ver anime» */
+.stbtn{display:none}
+:root.ani .stbtn{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;min-height:64px;margin:6px 0 14px;padding:10px 16px;text-align:left;white-space:normal;border:0;border-radius:16px;color:#fff;background:linear-gradient(115deg,#ff2e88,#b23bff 70%,#5a4bff)}
+:root.ani .stbtn>span:first-child{font-size:24px}
+:root.ani .stbtn b{display:block;font-size:17px}:root.ani .stbtn .muted{color:rgb(255 255 255/.85);font-weight:500}
+:root.ani .stbtn .chev{font-size:28px;background:none;color:#fff;width:auto;height:auto}
+.stl{font-size:16px!important;margin:14px 0 6px}
+.stc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.stc::-webkit-scrollbar{display:none}
+.stc button{flex:none;min-height:34px;padding:0 12px;font-size:14px;border-color:var(--line);border-radius:99px}
+.stc button.on{background:var(--red);border-color:var(--red);color:#fff}
+.sti{display:grid;grid-template-columns:22px 64px 1fr;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.sti .stn{font:400 18px "Dela Gothic One","Big Shoulders Display",sans-serif;color:var(--red);padding-top:2px}
+.sti .stp{width:64px;height:92px;border-radius:10px;background:var(--panel2) center/cover}
+.sti p{margin:6px 0 0;color:var(--soft)}
 /* nombre original del anime en tarjetas y listas */
 .orig{display:block;font-size:12px;line-height:1.3;color:var(--red);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* OVAs y películas de anime */
@@ -564,6 +578,7 @@ button:active{transform:scale(.96)}
 <main id="main"><div id="ptr" aria-hidden="true"><span><svg width="20" height="20"><use href="#i-ref"/></svg></span></div><div class="wrap">
   <section class="view" id="v-inicio">
     <div class="hello"><h2 id="hi">Hola</h2><p class="muted" id="hisum"></p></div>
+    <button class="stbtn" data-start type="button"><span>✦</span><span><b>Quiero empezar a ver anime</b><span class="muted small">Los más recomendados para empezar, por género, duración y época</span></span><span class="chev" aria-hidden="true">›</span></button>
     <div id="h-chg"></div>
     <div id="h-hero"></div>
     <div id="h-pending"></div>
@@ -590,6 +605,7 @@ button:active{transform:scale(.96)}
 
   <section class="view" id="v-catalogo">
     <h2>Catálogo</h2>
+    <button class="stbtn" data-start type="button"><span>✦</span><span><b>Quiero empezar a ver anime</b><span class="muted small">Los más recomendados para empezar, por género, duración y época</span></span><span class="chev" aria-hidden="true">›</span></button>
     <div id="catkey"></div>
     <div id="catui">
       <p class="muted small" id="catinfo">Elige tus plataformas: puedes marcar varias.</p>
@@ -648,7 +664,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.28.0';
+const VERSION='1.29.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1573,6 +1589,82 @@ function malHTML(m){
   if(m.busy)h+='<p class="muted small">Buscando más…</p>';
   return h+'<p class="muted small" style="margin-top:12px">Datos de AniList'+(m.src?' («'+esc(m.src)+'»)':'')+'. Canónica = continúa o completa la historia de la serie; no canónica = historia aparte o versión alternativa; recopilatorio = resume capítulos ya emitidos.</p>';
 }
+/* ---------- «Quiero empezar a ver anime»: selección hecha a mano ----------
+   q = título para buscar en TMDB (inglés), t = tipo (tv/movie), y = año de estreno, e = capítulos (aprox., temporadas emitidas a dic. 2026),
+   g = géneros, w = por qué es buena puerta de entrada. El orden del array es el de recomendación. */
+const STG={acc:'Acción',ave:'Aventura',com:'Comedia',dra:'Drama',rom:'Romance',fan:'Fantasía',cf:'Ciencia ficción',mis:'Misterio y suspense',ter:'Terror',dep:'Deportes',sol:'Vida cotidiana'};
+const STL={c:'Corta (hasta 13 cap.)',m:'Media (14–30 cap.)',l:'Larga (más de 30 cap.)',p:'Película'};
+const STE={n:'Recientes (desde 2015)',d:'2000–2014',c:'Clásicos (antes de 2000)'};
+const START=[
+ {n:'Fullmetal Alchemist: Brotherhood',q:'Fullmetal Alchemist: Brotherhood',t:'tv',y:2009,e:64,g:['acc','ave','fan','dra'],w:'La recomendación más repetida para empezar: historia cerrada, sin relleno y con un final redondo.'},
+ {n:'El viaje de Chihiro',q:'Spirited Away',t:'movie',y:2001,g:['fan','ave'],w:'Studio Ghibli en estado puro y Óscar a la mejor película de animación. Ideal para una tarde.'},
+ {n:'Death Note',q:'Death Note',t:'tv',y:2006,e:37,g:['mis','dra'],w:'Un duelo de inteligencia entre un estudiante y un detective. Engancha incluso a quien no ve anime.'},
+ {n:'Frieren',q:'Frieren: Beyond Journey\'s End',t:'tv',y:2023,e:28,g:['fan','ave','dra'],w:'Fantasía tranquila y emotiva sobre el paso del tiempo. De lo mejor de los últimos años.'},
+ {n:'Your Name',q:'Your Name.',t:'movie',y:2016,g:['rom','fan','dra'],w:'La película de Makoto Shinkai que conquistó medio mundo: romance, viajes en el tiempo y una animación preciosa.'},
+ {n:'Cowboy Bebop',q:'Cowboy Bebop',t:'tv',y:1998,e:26,g:['cf','acc'],w:'Cazarrecompensas en el espacio con banda sonora de jazz. Episodios casi independientes, muy fácil de ver.'},
+ {n:'Attack on Titan',q:'Attack on Titan',t:'tv',y:2013,e:89,g:['acc','dra','fan'],w:'La serie que llevó el anime al gran público. Oscura, épica y llena de giros.'},
+ {n:'Spy x Family',q:'Spy x Family',t:'tv',y:2022,e:50,g:['com','acc'],w:'Un espía, una asesina y una niña que lee mentes fingen ser familia. Ligera y divertidísima.'},
+ {n:'Guardianes de la noche (Demon Slayer)',q:'Demon Slayer: Kimetsu no Yaiba',t:'tv',y:2019,e:63,g:['acc','ave','fan'],w:'Combates espectaculares y una historia sencilla de seguir. Continúa en películas canónicas.'},
+ {n:'Steins;Gate',q:'Steins;Gate',t:'tv',y:2011,e:24,g:['cf','mis','dra'],w:'Viajes en el tiempo con un arranque lento y una segunda mitad que no se puede dejar.'},
+ {n:'Erased',q:'Erased',t:'tv',y:2016,e:12,g:['mis','dra'],w:'Un adulto vuelve a su infancia para evitar un crimen. Doce capítulos y una tarde de suspense.'},
+ {n:'One Punch Man',q:'One-Punch Man',t:'tv',y:2015,e:24,g:['acc','com'],w:'Parodia del género de superhéroes: un héroe que gana todos los combates de un puñetazo.'},
+ {n:'Jujutsu Kaisen',q:'Jujutsu Kaisen',t:'tv',y:2020,e:47,g:['acc','fan','ter'],w:'Lo más popular del shōnen actual: maldiciones, peleas muy bien animadas y buen ritmo.'},
+ {n:'Haikyu!!',q:'Haikyu!!',t:'tv',y:2014,e:85,g:['dep','com'],w:'Voleibol de instituto. Aunque no te guste el deporte, te tendrá gritando en cada partido.'},
+ {n:'La princesa Mononoke',q:'Princess Mononoke',t:'movie',y:1997,g:['fan','ave','acc'],w:'La épica de Ghibli sobre la naturaleza y el hombre. Un clásico imprescindible.'},
+ {n:'Violet Evergarden',q:'Violet Evergarden',t:'tv',y:2018,e:13,g:['dra','fan'],w:'Una exsoldado aprende a entender los sentimientos escribiendo cartas. Trae pañuelos.'},
+ {n:'Mob Psycho 100',q:'Mob Psycho 100',t:'tv',y:2016,e:37,g:['acc','com'],w:'Un chaval con poderes psíquicos que solo quiere ser normal. Divertida y con mucho corazón.'},
+ {n:'Neon Genesis Evangelion',q:'Neon Genesis Evangelion',t:'tv',y:1995,e:26,g:['cf','dra','acc'],w:'Robots gigantes y mucha psicología. El clásico que cambió el anime de los 90.'},
+ {n:'Your Lie in April',q:'Your Lie in April',t:'tv',y:2014,e:22,g:['dra','rom'],w:'Música clásica y un primer amor. Uno de los dramas más queridos.'},
+ {n:'Kaguya-sama: Love is War',q:'Kaguya-sama: Love Is War',t:'tv',y:2019,e:37,g:['com','rom'],w:'Dos genios del instituto se niegan a declararse. Comedia romántica muy inteligente.'},
+ {n:'Cyberpunk: Edgerunners',q:'Cyberpunk: Edgerunners',t:'tv',y:2022,e:10,g:['cf','acc'],w:'Diez capítulos intensos en Night City. Perfecta si vienes de los videojuegos (para adultos).'},
+ {n:'Chainsaw Man',q:'Chainsaw Man',t:'tv',y:2022,e:12,g:['acc','ter'],w:'Gamberra y sangrienta, con una animación de cine. Sigue en la película del arco de Reze (para adultos).'},
+ {n:'Dandadan',q:'Dan Da Dan',t:'tv',y:2024,e:24,g:['acc','com','cf'],w:'Fantasmas, alienígenas y una comedia romántica a toda velocidad.'},
+ {n:'Los diarios de la boticaria',q:'The Apothecary Diaries',t:'tv',y:2023,e:48,g:['mis','dra'],w:'Misterios en la corte imperial resueltos por una boticaria muy lista. Sin peleas, muy adictiva.'},
+ {n:'Hunter x Hunter',q:'Hunter x Hunter',t:'tv',y:2011,e:148,g:['ave','acc','fan'],w:'Aventura larga y muy bien escrita, con algunos de los mejores arcos del género.'},
+ {n:'Toradora!',q:'Toradora!',t:'tv',y:2008,e:25,g:['rom','com'],w:'La comedia romántica de instituto de referencia.'},
+ {n:'Akira',q:'Akira',t:'movie',y:1988,g:['cf','acc'],w:'La película que abrió Occidente al anime. Neo-Tokio, motos y ciencia ficción de culto.'},
+ {n:'A Silent Voice',q:'A Silent Voice',t:'movie',y:2016,g:['dra','rom'],w:'Sobre el acoso escolar y el perdón. Dura y preciosa.'},
+ {n:'Mi vecino Totoro',q:'My Neighbor Totoro',t:'movie',y:1988,g:['fan','sol'],w:'Ghibli para todas las edades. La mejor para ver en familia.'},
+ {n:'Perfect Blue',q:'Perfect Blue',t:'movie',y:1997,g:['mis','ter','dra'],w:'Thriller psicológico de Satoshi Kon que inspiró a Hollywood (para adultos).'},
+ {n:'Bocchi the Rock!',q:'Bocchi the Rock!',t:'tv',y:2022,e:12,g:['com','sol'],w:'Una guitarrista con ansiedad social forma un grupo. Tierna y muy graciosa.'},
+ {n:'Barakamon',q:'Barakamon',t:'tv',y:2014,e:12,g:['sol','com'],w:'Un calígrafo se muda a una isla. Relajante y feel-good.'},
+ {n:'Made in Abyss',q:'Made in Abyss',t:'tv',y:2017,e:25,g:['ave','fan','dra'],w:'Aventura bajo tierra con aspecto infantil y contenido muy duro. Impactante.'},
+ {n:'Code Geass',q:'Code Geass: Lelouch of the Rebellion',t:'tv',y:2006,e:50,g:['cf','mis','acc'],w:'Estrategia, rebelión y robots, con uno de los finales más comentados.'},
+ {n:'Monster',q:'Monster',t:'tv',y:2004,e:74,g:['mis','dra'],w:'Thriller adulto sobre un médico que persigue a un asesino por Alemania. Cine en formato serie.'},
+ {n:'Psycho-Pass',q:'Psycho-Pass',t:'tv',y:2012,e:22,g:['cf','mis'],w:'Una policía en un futuro que mide tu tendencia al crimen. Ciencia ficción con mucho fondo.'},
+ {n:'Samurai Champloo',q:'Samurai Champloo',t:'tv',y:2004,e:26,g:['acc','ave','com'],w:'Samuráis con hip-hop, del director de Cowboy Bebop.'},
+ {n:'Naruto',q:'Naruto',t:'tv',y:2002,e:220,g:['acc','ave'],w:'El shōnen clásico de los 2000. Largo y con relleno: hay guías para saltárselo.'},
+ {n:'Dragon Ball Z',q:'Dragon Ball Z',t:'tv',y:1989,e:291,g:['acc','ave','com'],w:'El clásico que muchos vimos de pequeños. Puerta de entrada nostálgica.'},
+ {n:'Kuroko no Basket',q:'Kuroko\'s Basketball',t:'tv',y:2012,e:75,g:['dep','acc'],w:'Baloncesto con jugadas casi de superpoderes. Muy entretenida.'},
+ {n:'Mushishi',q:'Mushi-Shi',t:'tv',y:2005,e:26,g:['sol','fan','mis'],w:'Historias tranquilas de un viajero que trata criaturas sobrenaturales. Contemplativa.'},
+ {n:'El chico y la garza',q:'The Boy and the Heron',t:'movie',y:2023,g:['fan','dra'],w:'Lo último de Miyazaki, Óscar a la mejor película de animación.'}
+];
+const stLen=x=>x.t==='movie'?'p':x.e<=13?'c':x.e<=30?'m':'l';
+const stEra=x=>x.y>=2015?'n':x.y>=2000?'d':'c';
+const STF={g:'',l:'',e:''};
+function startSheet(){
+  cur=null;$('#panel').className='panel tall';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
+  const chips=(k,M)=>`<div class="stc" data-stk="${k}"><button class="${STF[k]?'':'on'}" data-stv="">Todo</button>${Object.entries(M).map(([v,l])=>`<button class="${STF[k]===v?'on':''}" data-stv="${v}">${esc(l)}</button>`).join('')}</div>`;
+  $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>Quiero empezar a ver anime</h2><p class="muted small">Una selección de los títulos más recomendados para empezar. Filtra por lo que te apetezca.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
+   <div class="pbody"><h3 class="stl">Género</h3>${chips('g',STG)}<h3 class="stl">Duración</h3>${chips('l',STL)}<h3 class="stl">Época</h3>${chips('e',STE)}<div id="stres"></div></div>`;
+  $('#panel').scrollTop=0;drawStart();
+  $('#panel').querySelectorAll('.stc').forEach(c=>c.onclick=e=>{const b=e.target.closest('[data-stv]');if(!b)return;STF[c.dataset.stk]=b.dataset.stv;c.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));drawStart()});
+}
+function drawStart(){
+  const L=START.filter(x=>(!STF.g||x.g.includes(STF.g))&&(!STF.l||stLen(x)===STF.l)&&(!STF.e||stEra(x)===STF.e));
+  const el=$('#stres');if(!el)return;
+  el.innerHTML=`<p class="muted small" style="margin:14px 0 6px">${L.length?L.length+' recomendaciones':'Ninguna recomendación con esos filtros. Prueba a quitar alguno.'}</p>`+L.map((x,i)=>`<div class="sti" data-stq="${START.indexOf(x)}" style="--i:${i}"><span class="stn">${i+1}</span><span class="stp"${x.img?` style="background-image:url('${esc(x.img)}')"`:''}></span><div><b>${esc(x.n)}</b><div><span class="tag ty">${x.t==='movie'?'Película':x.e+' cap.'}</span><span class="tag">${x.y}</span>${x.g.map(g=>`<span class="tag">${esc(STG[g])}</span>`).join('')}</div><p class="small">${esc(x.w)}</p></div></div>`).join('');
+  if(S.key)L.slice(0,14).forEach(x=>stResolve(x).then(f=>{if(f&&f.poster&&!x.img){x.img=f.poster;const n=el.querySelector(`[data-stq="${START.indexOf(x)}"] .stp`);if(n)n.style.backgroundImage=`url('${f.poster}')`}},()=>{}));
+}
+async function stResolve(x){if(x.f)return x.f;const ck='st:'+x.q,c=S.cache[ck];
+  if(c&&Date.now()-c.t<30*864e5){x.f=c.v;return x.f}
+  const d=await tmdb('/search/'+x.t,{query:x.q,...(x.t==='movie'?{year:x.y}:{first_air_date_year:x.y})});
+  const R=(d.results||[]),r=R.find(isAniR)||R[0];if(!r)return null;
+  x.f=fromTmdb(r,x.t);x.f.ani=true;S.cache[ck]={t:Date.now(),v:x.f};saveLocal();return x.f}
+document.addEventListener('click',e=>{if(e.target.closest('[data-start]'))startSheet()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-stq]');if(!b)return;const x=START[+b.dataset.stq];
+  if(!S.key){toast('Añade tu clave de TMDB en Ajustes para abrir las fichas');return}
+  try{const f=await stResolve(x);if(f){reg(f);openSheet(f)}else toast('No lo encuentro en TMDB')}catch(err){toast(err.message)}});
 function drawSheet(keepScroll){
   if(!cur)return;
   const {f,v}=cur,P=$('#panel'),top=P.scrollTop,k=reg(f),fol=isF(f);
@@ -1704,6 +1796,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.29.0',items:['Modo anime: nuevo «Quiero empezar a ver anime» en Inicio y en Catálogo.','Es una selección de los animes más recomendados para empezar, ordenada por recomendación.','Puedes filtrarla por género, duración (corta, media, larga o película) y época. Toca cualquiera para abrir su ficha y seguirlo.']},
  {v:'1.28.0',items:['Logo nuevo: el botón de «siguiente» (▶|) en blanco sobre rojo, en el icono de la app, la pantalla de inicio y la barra superior.']},
  {v:'1.27.1',items:['El buscador respeta el modo: con el modo anime activo solo encuentra anime, y en el modo normal no aparece ningún anime.']},
  {v:'1.27.0',items:['En el modo anime, cada anime muestra su nombre original (en romaji y en japonés) en el catálogo, en Siguiendo y en los resultados de búsqueda.','La ficha incluye el título en romaji.','Con el modo anime activo, el buscador encuentra el anime también por su nombre original (por ejemplo, «Kimetsu no Yaiba» o «鬼滅の刃») y lo muestra primero.']},
