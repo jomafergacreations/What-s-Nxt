@@ -514,6 +514,8 @@ img.fade.ld{opacity:1;filter:none}
 .rbtns{display:flex;gap:10px;justify-content:center;margin:16px 0 6px}
 .rbtns button{flex:1;max-width:180px;min-height:48px}
 .ragain svg{vertical-align:-5px;margin-right:6px}
+.rseen{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:370px;margin:6px auto 8px;min-height:48px;border-radius:14px;border:1.5px dashed var(--line);background:var(--panel);color:var(--ink);font-weight:700}
+.rseen svg{color:var(--ok)}
 .rres.wait{opacity:.35}
 @media(prefers-reduced-motion:reduce){.rndbtn::before,.rdice{animation:none}}
 .stbtn{display:none}
@@ -739,7 +741,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.37.0';
+const VERSION='1.38.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1944,12 +1946,13 @@ async function stResolve(x){if(x.f)return x.f;const ck='st:'+x.q,c=S.cache[ck];
 document.addEventListener('click',e=>{if(e.target.closest('[data-start]'))startSheet()});
 /* «¿No sabes qué ver?»: ruleta de series y películas de las plataformas del usuario */
 const RND={type:'any',pool:{},busy:false};
+const rndSeen=f=>Object.keys(seenOf(f)).length>0;
 async function rndPool(t){const k=t+':'+(S.myprovs||[]).join('|')+(S.anime?':a':'');if(RND.pool[k]?.length>4)return RND.pool[k];
   const P={...(S.anime?{with_genres:'16',with_origin_country:'JP'}:{}),sort_by:'popularity.desc','vote_average.gte':S.anime?7:6.6,'vote_count.gte':t==='movie'?150:60,watch_region:S.region,with_watch_monetization_types:'flatrate|free|ads'};
   if((S.myprovs||[]).length)P.with_watch_providers=S.myprovs.join('|');
   const d1=await tmdb('/discover/'+t,P),tp=Math.min(d1.total_pages||1,15);
   const pg=tp>1?1+Math.floor(Math.random()*tp):1,d2=pg>1?await tmdb('/discover/'+t,{...P,page:pg}):{results:[]};
-  const L=(d1.results||[]).concat(d2.results||[]).filter(r=>r.poster_path&&(S.anime?isAniR(r):!isAniR(r))).map(r=>({r,f:fromTmdb(r,t)})).filter(x=>!isF(x.f));
+  const L=(d1.results||[]).concat(d2.results||[]).filter(r=>r.poster_path&&(S.anime?isAniR(r):!isAniR(r))).map(r=>({r,f:fromTmdb(r,t)})).filter(x=>!isF(x.f)&&!rndSeen(x.f));
   for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
   return RND.pool[k]=L}
 function rndSheet(){
@@ -1960,14 +1963,17 @@ function rndSheet(){
    <div class="pbody"><div class="rtype">${T.map(([v,l])=>`<button data-rt="${v}" class="${RND.type===v?'on':''}">${l}</button>`).join('')}</div>
    <div class="rstage" id="rstage"><div class="rstrip" id="rstrip"><div>${ico('i-dice',56)}</div></div></div>
    <div class="rres" id="rres"></div>
-   <div class="rbtns"><button class="pri ragain" id="ragain">${ico('i-dice',20)}Otra vez</button><button id="ropen" disabled>Ver ficha</button></div></div>`;
+   <div class="rbtns"><button class="pri ragain" id="ragain">${ico('i-dice',20)}Otra vez</button><button id="ropen" disabled>Ver ficha</button></div><button class="rseen" id="rseen" disabled>${ico('i-check',18)}Ya la he visto · elige otra</button></div>`;
   $('#panel').scrollTop=0;rndSpin()}
 async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),strip=$('#rstrip'),res=$('#rres');
-  res.classList.add('wait');$('#ropen').disabled=true;st.classList.remove('landed');
+  res.classList.add('wait');$('#ropen').disabled=$('#rseen').disabled=true;st.classList.remove('landed');
   try{const t=RND.type==='any'?(Math.random()<.5?'tv':'movie'):RND.type;let L=await rndPool(t);
     if(!L.length&&RND.type==='any'){L=await rndPool(t==='tv'?'movie':'tv')}
     if(!$('#rstage'))return;
     if(!L.length){res.classList.remove('wait');res.innerHTML='<p class="muted">No he encontrado nada en tus plataformas. Prueba con otro tipo o añade plataformas en el Catálogo.</p>';return}
+    while(L.length&&rndSeen(L[L.length-1].f))L.pop();
+    if(!L.length){delete RND.pool[Object.keys(RND.pool).find(k=>RND.pool[k]===L)];L=await rndPool(t);while(L.length&&rndSeen(L[L.length-1].f))L.pop()}
+    if(!L.length){res.classList.remove('wait');res.innerHTML='<p class="muted">Ya has visto todo lo que tenía a mano. Tira otra vez para buscar más.</p>';return}
     const pick=L.pop(),filler=[];const all=Object.values(RND.pool).flat();
     for(let i=0;i<13;i++){const x=all[Math.floor(Math.random()*all.length)]||pick;filler.push(x.f.poster)}
     const frames=filler.concat(pick.f.poster);
@@ -1986,13 +1992,23 @@ async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),
     const g=(r.genre_ids||[]).map(id=>GEN[id]).filter(Boolean).slice(0,3).join(' · ');
     res.classList.remove('wait');
     res.innerHTML=`<h3>${esc(f.name)}</h3><div class="rmeta">${f.type==='movie'?'Película':'Serie'}${f.year?' · '+f.year:''}${r.vote_average?' · <b>★ '+r.vote_average.toFixed(1)+'</b>':''}${g?'<br>'+esc(g):''}</div>${r.overview?`<p>${esc(r.overview)}</p>`:''}`;
-    $('#ropen').disabled=false;
+    $('#ropen').disabled=$('#rseen').disabled=false;
   }catch(err){res.classList.remove('wait');res.innerHTML='<p class="err">'+esc(err.message)+'</p>'}
   finally{RND.busy=false}}
+/* «Ya la he visto»: la marca como vista (se guarda y se sincroniza como cualquier visto) y tira otra vez.
+   Películas: {movie:1}. Series: todos los capítulos emitidos según TMDB. */
+async function rndMarkSeen(f){const k=fkey(f),prev=S.seen[k]?{...S.seen[k]}:null;$('#rseen').disabled=true;
+  if(f.type==='movie')S.seen[k]={movie:1};
+  else{let L=[];try{const d=await tmdb('/tv/'+f.id),le=d.last_episode_to_air;
+      for(const x of d.seasons||[]){const sn=x.season_number;if(!sn||(le&&sn>le.season_number))continue;const n=le&&sn===le.season_number?le.episode_number:x.episode_count;for(let e=1;e<=n;e++)L.push([sn,e])}}catch(e){}
+    if(L.length)setSeen(f,L,true);else S.seen[k]={...(S.seen[k]||{}),all:1}}
+  save();toast('«'+f.name+'» marcada como vista','Deshacer',()=>{if(prev)S.seen[k]=prev;else delete S.seen[k];save()},3500);
+  rndSpin()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-rnd]')){rndSheet();return}
   if(!e.target.closest('.rndp'))return;
   const t=e.target.closest('[data-rt]');if(t){RND.type=t.dataset.rt;$('#panel').querySelectorAll('[data-rt]').forEach(b=>b.classList.toggle('on',b===t));rndSpin();return}
   if(e.target.closest('#ragain')){rndSpin();return}
+  if(e.target.closest('#rseen')&&RND.cur){rndMarkSeen(RND.cur);return}
   if(e.target.closest('#ropen')&&RND.cur)openSheet(RND.cur)});
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-stq]');if(!b)return;const x=START[+b.dataset.stq];
@@ -2163,6 +2179,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.38.0',items:['Ruleta «¿Qué vemos hoy?»: nuevo botón «Ya la he visto». La marca como vista en tu cuenta y elige otra; lo que ya has visto no vuelve a salir.']},
  {v:'1.37.0',items:['Nuevo en Inicio: «¿No sabes qué ver?». Pulsa el botón y una ruleta te elige una serie o película bien valorada de tus plataformas. Puedes pedir solo series o solo películas, tirar otra vez o abrir su ficha.']},
  {v:'1.36.0',items:['Nuevos filtros en el catálogo: «Basado en» hechos reales o en libros (dentro de Filtrar y ordenar).']},
  {v:'1.35.0',items:['Filtros del catálogo más claros: un botón «Filtrar» abre el panel «Filtrar y ordenar» con secciones plegables (Ordenar por, Género, Época y Puntuación).','Puedes marcar varios géneros a la vez, y el botón de abajo te dice cuántos resultados vas a ver antes de aplicarlo.','Los filtros activos aparecen debajo como etiquetas que se quitan con un toque.']},
