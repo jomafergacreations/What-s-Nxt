@@ -602,7 +602,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.23.1';
+const VERSION='1.23.2';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -688,7 +688,12 @@ const REG=(()=>{try{return new Intl.DisplayNames(['es'],{type:'region'})}catch(e
 const cname=c=>c?(c==='US'?'EE. UU.':c==='GB'?'Reino Unido':(REG?.of(c)||c)):'';
 const originTxt=v=>[v.origin,cname(v.country)].filter(Boolean).join(' · ');
 const PN={'Disney Plus':'Disney+','Amazon Prime Video':'Prime Video','Apple TV Plus':'Apple TV+','Paramount Plus':'Paramount+','Netflix basic with Ads':'Netflix','Amazon Prime Video with Ads':'Prime Video'};
-function provNames(wp){const r=wp?.results?.[S.region];return r?[...new Set((r.flatrate||[]).concat(r.free||[],r.ads||[]).map(p=>PN[p.provider_name]||p.provider_name))]:[]}
+/* una plataforma = un nombre: quita variantes (con anuncios, packs, canales dentro de otra tienda) */
+function provBase(n){n=String(n||'').trim();
+  n=n.replace(/\s+(standard|basic|básico|premium)?\s*with ads$/i,'').replace(/\s+(amazon|apple tv|roku premium|prime video)\s+channels?$/i,'').replace(/\s+(ficci[oó]n total|deportes|plus total|total|kids)$/i,'').replace(/\s+(standard|basic|premium)$/i,'').trim();
+  if(/^movistar\s*(plus|\+)/i.test(n))n='Movistar Plus+';if(/^(hbo\s*)?max$/i.test(n))n='HBO Max';if(/^atres ?player/i.test(n))n='Atresplayer';if(/^skyshowtime/i.test(n))n='SkyShowtime';
+  return PN[n]||n}
+function provNames(wp){const r=wp?.results?.[S.region];return r?[...new Set((r.flatrate||[]).concat(r.free||[],r.ads||[]).map(p=>provBase(p.provider_name)))]:[]}
 const MZG={Horror:27,'Science-Fiction':878,Fantasy:14,Supernatural:14,Anime:16,Comedy:35,Crime:80,Thriller:53,Mystery:9648,Drama:18,Romance:10749,Action:28,Adventure:12,Espionage:53};
 function tmdbMeta(v,d,kw){
   v.g=(d.genres||[]).map(g=>g.id);v.kw=(kw||[]).slice(0,40).map(k=>String(k.name).toLowerCase());
@@ -950,8 +955,8 @@ $('#panel').addEventListener('click',e=>{if(!UV||cur)return;const b=e.target.clo
   if(b.dataset.uo){const f=ITEMS.get(b.dataset.uo);UV=null;if(f)openSheet(f)}});
 async function info(f,force){
   const ck=fkey(f),c=S.cache[ck];
-  if(!force&&c&&c.v&&c.v.ver===12&&Date.now()-c.t<(c.v.events?.some(e=>e.date>=today&&e.date<=addDays(today,90))?2*3600e3:TTL))return c.v;
-  const v={ver:12,events:[],status:'',provs:[],overview:'',origin:'',country:''};
+  if(!force&&c&&c.v&&c.v.ver===13&&Date.now()-c.t<(c.v.events?.some(e=>e.date>=today&&e.date<=addDays(today,90))?2*3600e3:TTL))return c.v;
+  const v={ver:13,events:[],status:'',provs:[],overview:'',origin:'',country:''};
   if(f.src==='tmdb'&&f.type==='tv'){
     const d=await tmdb('/tv/'+f.id,{append_to_response:'watch/providers,external_ids,keywords'});
     tmdbMeta(v,d,d.keywords?.results);
@@ -1246,7 +1251,6 @@ async function search(){
   const q=$('#q').value.trim(),my=++sq;
   if(q.length<2){$('#sinfo').textContent='';$('#results').innerHTML='';$('#sextra').innerHTML='';return}
   SX={u:univSearch(q),t:topicSearch(q)};$('#sextra').innerHTML=sextraHTML(SX.u,SX.t);
-  if(S.key&&!SX.u.length&&!SX.t.length)topicKw(q).then(T=>{if(T&&my===sq){SX.t=[T];$('#sextra').innerHTML=sextraHTML(SX.u,SX.t)}}).catch(()=>{});
   $('#sinfo').textContent='Buscando…';$('#results').innerHTML=skel(6);
   try{
     let list;
@@ -1278,7 +1282,7 @@ async function loadProvs(){
     const all=d.results.sort((a,b)=>(a.display_priorities?.[S.region]??999)-(b.display_priorities?.[S.region]??999));
     const top=TOP.map((r,i)=>all.find(p=>r.test(p.provider_name.trim())||(i===4&&p.provider_id===350))).filter(Boolean);
     cat.top=top.length;
-    cat.provs=top.concat(all.filter(p=>!top.includes(p)));
+    {const seenB=new Set();cat.provs=top.concat(all.filter(p=>!top.includes(p))).filter(p=>{const b=provBase(p.provider_name).toLowerCase();if(seenB.has(b))return false;seenB.add(b);return true})}
     const av=new Set(cat.provs.map(p=>String(p.provider_id)));
     S.myprovs=(S.myprovs||[]).map(String).filter(x=>av.has(x));
     if(!S.myprovs.length&&cat.provs[0])S.myprovs=[String(cat.provs[0].provider_id)];
@@ -1538,6 +1542,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.23.2',items:['Las plataformas ya no salen repetidas con sus variantes (Netflix con anuncios, Movistar Plus+ Ficción Total, canales de Amazon…).','El buscador ya no muestra «temas» sin sentido como «Lady»: solo temas reales (dinosaurios, espadas…).']},
  {v:'1.23.1',items:['El buscador aparece ahora dentro de la barra roja de arriba al pulsar la lupa, siempre a mano.']},
  {v:'1.23.0',items:['Los próximos estrenos se revisan más a menudo (cada 2 horas) para tener siempre la última fecha.','Si un estreno que sigues se retrasa o se adelanta, te avisa y aparece en «Cambios de fecha» en Inicio.']},
  {v:'1.22.2',items:['Películas: el estreno original es ahora el de cines en su país de origen, no el de premieres o festivales (p. ej. Dune: Parte Tres, 18 de diciembre).']},
