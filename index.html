@@ -576,7 +576,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.22.0';
+const VERSION='1.22.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1063,7 +1063,11 @@ function pickEvents(f,v){
   const e=dmode()==='es'?(by('cine')||by('dig')||by('orig')):(by('orig')||by('cine')||by('dig'));
   return e?[e]:v.events.slice(0,1);
 }
-function renderAll(){
+/* no volver a pintar si nada ha cambiado: evita que la portada de «Lo siguiente» parpadee al cambiar de pestaña */
+let lastRender='';
+function renderAll(force){
+  const sig=JSON.stringify([RES.map(r=>[fkey(r.f),r.err||'',r.v?r.v.events:null,r.v?r.v.status:'']),S.seen,S.dmode||'',today,Math.floor(Date.now()/60000),S.follows.map(fkey)]);
+  if(!force&&sig===lastRender)return;lastRender=sig;
   EV=[];const nod=[],errs=[],pend=[];
   for(const {f,v,err} of RES){
     if(err){errs.push(f.name+': '+err);continue}
@@ -1480,6 +1484,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.22.1',items:['Al cambiar de pestaña, la tarjeta de «Lo siguiente» ya no parpadea ni se vuelve a cargar.']},
  {v:'1.22.0',items:['Cuentas: inicia sesión en Ajustes → Cuenta para no tener que poner la clave de TMDB.','Tus series, capítulos vistos y plataformas se sincronizan entre móviles.']},
  {v:'1.21.0',items:['El buscador encuentra universos: escribe «UCM», «MCU», «Star Wars», «Tierra Media»… y aparece el universo con su orden.','También temas: «dinosaurios», «espadas», «zombis», «vampiros», «piratas»… muestran películas y series de ese tema.','Todos los universos tienen otra vez el selector «Orden de estreno / Cronológico», también Marvel y DC.']},
  {v:'1.20.0',items:['Universos y spin-offs: en la ficha de series y películas con spin-offs o sagas aparece un botón con todos los títulos del universo y su orden para verlos (de estreno o cronológico).','Fichas tematizadas para Star Wars, Marvel (MCU) y DC, con su universo completo.','También tematizadas: Harry Potter, la Tierra Media, Juego de tronos, The Walking Dead, Jurassic Park, Lost, Star Trek, Breaking Bad, Dexter, Yellowstone, The Boys y el universo de Anne Rice.']},
