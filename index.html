@@ -74,6 +74,7 @@ header .tools{display:flex;gap:2px}
 #tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);z-index:5}
 #tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 6px;text-decoration:none;font:900 13px/1.1 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
 #tabs svg{width:25px;height:25px}
+#tabs .lb{display:block;height:15px;line-height:15px;white-space:nowrap}
 #tabs a.on{color:var(--red)}
 #tabs a .pill{display:grid;place-items:center;width:56px;height:34px;border-radius:10px;padding:0;min-height:0;background:transparent;font-size:inherit}
 #tabs a.on .pill{background:var(--red);color:#fff;box-shadow:0 4px 12px -4px rgb(232 52 28/.6)}
@@ -426,8 +427,10 @@ img.fade.ld{opacity:1;filter:none}
 :root.ani .anitg{background:#fff;color:var(--red);border-color:#fff}
 :root.ani{--red:#ff2e88;--yel:#7df9ff;--hi:light-dark(#c9f6ff,#123c4a);background:#ff2e88}
 :root.ani h1,:root.ani h2,:root.ani h3{font-family:"Dela Gothic One","Big Shoulders Display",Impact,sans-serif;font-weight:400;letter-spacing:0}
-:root.ani h2{font-size:clamp(26px,5.2vw,38px)}
-:root.ani h3{font-size:19px}
+:root.ani h2{font-size:clamp(26px,5.2vw,38px);line-height:calc(clamp(32px,6vw,46px)*1.05)}
+:root.ani .hello h2{line-height:calc(clamp(36px,8vw,52px)*1.05)}
+:root.ani .sec h3{line-height:29.4px}:root.ani .hero h3{line-height:31.5px}:root.ani .hero.big h3{line-height:calc(clamp(30px,7vw,44px)*1.05)}
+:root.ani h3{font-size:19px;line-height:25.2px}
 :root.ani header{background:repeating-linear-gradient(105deg,rgb(255 255 255/.08) 0 2px,transparent 2px 15px),linear-gradient(115deg,#ff2e88 0%,#b23bff 62%,#5a4bff 100%)}
 :root.ani header h1{font-size:23px;white-space:nowrap}
 :root.ani header h1 a::after{content:"アニメ";display:inline-block;margin-left:6px;padding:2px 5px 3px;border-radius:5px;background:#fff;color:#ff2e88;font:800 11px/1 system-ui,sans-serif;vertical-align:4px;transform:rotate(-4deg)}
@@ -439,9 +442,13 @@ img.fade.ld{opacity:1;filter:none}
 :root.ani #tabs a.on .pill{background:linear-gradient(120deg,#ff2e88,#b23bff);box-shadow:0 4px 14px -4px rgb(255 46 136/.7)}
 :root.ani #tabs a.on .lb{color:var(--red)}
 :root.ani .box{border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
-.anifx{position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 45%,rgb(255 255 255/.55) 0 2deg,transparent 2deg 9deg),radial-gradient(circle at 50% 45%,transparent 25%,#ff2e88 75%);animation:anifx .55s ease-out forwards}
+.anifx{position:fixed;inset:0;z-index:60;pointer-events:none;background:var(--pc);opacity:.32;clip-path:circle(0 at var(--px) var(--py));animation:anipulse .6s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes anipulse{60%{opacity:.2}to{opacity:0;clip-path:circle(150vmax at var(--px) var(--py))}}
+:root.modesw body,:root.modesw main,:root.modesw .card .pic,:root.modesw .box,:root.modesw #tabs,:root.modesw #tabs .pill,:root.modesw .anitg,:root.modesw .lb,:root.modesw button{transition:background-color .45s,color .45s,border-color .45s,box-shadow .45s}
+:root.modesw main .card,:root.modesw main .day,:root.modesw main .list .it,:root.modesw main .ev,:root.modesw main .provs button,:root.modesw main .ep,:root.modesw main .hero.big,:root.modesw .view.on{animation:none!important}
+:root.modesw main .wrap{animation:modefade .4s ease both}@keyframes modefade{from{opacity:.55}}
+#tb-anime.pulse{animation:btnpulse .45s cubic-bezier(.2,1.6,.4,1)}@keyframes btnpulse{40%{transform:scale(1.14)}}
 @media(max-width:440px){:root.ani header h1 a::after{display:none}}
-@keyframes anifx{from{opacity:.95;transform:scale(1.4)}to{opacity:0;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.anifx{display:none}}
 /* ficha tematizada con el color de su portada */
 .panel.th-auto{background:linear-gradient(180deg,var(--a1) 0,var(--a2) 300px,#07070a 600px);transition:background .4s}
@@ -476,6 +483,21 @@ img.fade.ld{opacity:1;filter:none}
 .ffoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
 .ffoot .lnk{text-decoration:underline;font-weight:600}.ffoot .pri{flex:1;max-width:240px;text-transform:uppercase;letter-spacing:.04em;font-size:14px;border-radius:4px}
 /* «Quiero empezar a ver anime» */
+/* modo anime sin recolocar: «Quiero empezar a ver anime» comparte fila con la ruleta en Inicio y va junto al título en Catálogo */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0fr);gap:0;margin:4px 0 18px;min-height:98px;transition:grid-template-columns .45s cubic-bezier(.2,.8,.2,1),gap .45s}
+.duo .rndbtn{margin:0;min-height:98px}
+.duo .stbtn{contain:size;max-height:none;height:auto;min-height:0;margin:0;padding:0;grid-template-columns:auto minmax(0,1fr);border-radius:22px}
+.duo .stbtn .muted,.duo .stbtn .chev{display:none}
+:root.ani .duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+:root.ani .duo .stbtn{padding:12px 14px;margin:0;min-height:98px}
+:root.ani .duo .stbtn b{font-size:15px;line-height:1.25}
+:root.ani .duo .rndbtn{grid-template-columns:auto minmax(0,1fr);gap:10px;padding:12px 14px}
+:root.ani .duo .rndbtn .rsub,:root.ani .duo .rndbtn .rgo{display:none}
+:root.ani .duo .rdice{width:40px;height:40px;border-radius:12px}:root.ani .duo .rdice svg{width:26px;height:26px}
+:root.ani .duo .rndbtn b{white-space:normal;font-size:14px;line-height:1.25}
+.cath{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stpill{flex:none;min-height:32px;height:32px;padding:0 12px;border:0;border-radius:999px;color:#fff;font-size:13px;background:linear-gradient(115deg,#ff2e88,#b23bff);opacity:0;visibility:hidden;transform:scale(.9);transition:opacity .35s,transform .35s,visibility 0s .35s}
+:root.ani .stpill{opacity:1;visibility:visible;transform:none;transition:opacity .35s .1s,transform .35s .1s,visibility 0s}
 /* «¿No sabes qué ver?»: burbuja de Inicio y ruleta */
 .rndbtn{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;width:100%;min-height:84px;margin:4px 0 18px;padding:14px 16px;text-align:left;white-space:normal;border:0;border-radius:22px;color:#fff;
   background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--red) 70%,#ffd23f) 0%,var(--red) 45%,color-mix(in srgb,var(--red) 55%,#2b0a3d) 100%);box-shadow:0 10px 28px -12px color-mix(in srgb,var(--red) 80%,transparent)}
@@ -490,7 +512,7 @@ img.fade.ld{opacity:1;filter:none}
 @keyframes rshine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 @keyframes rwob{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-14deg)}84%{transform:rotate(12deg)}92%{transform:rotate(-6deg)}}
 :root.ani .rndbtn{background:linear-gradient(135deg,#ff2e88,#7b2ff7);font-family:inherit}
-:root.ani .rndbtn b{font-family:'Dela Gothic One',system-ui,sans-serif;font-size:16px;line-height:1.2}
+:root.ani .rndbtn b{font-family:'Dela Gothic One',system-ui,sans-serif;font-size:15px;line-height:25.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rndp .pbody{text-align:center}
 .rtype{display:inline-flex;gap:4px;padding:4px;margin:4px auto 18px;border-radius:999px;background:var(--panel2)}
 .rtype button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--ink);font-weight:600}
@@ -518,8 +540,8 @@ img.fade.ld{opacity:1;filter:none}
 .rseen svg{color:var(--ok)}
 .rres.wait{opacity:.35}
 @media(prefers-reduced-motion:reduce){.rndbtn::before,.rdice{animation:none}}
-.stbtn{display:none}
-:root.ani .stbtn{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;min-height:64px;margin:6px 0 14px;padding:10px 16px;text-align:left;white-space:normal;border:0;border-radius:16px;color:#fff;background:linear-gradient(115deg,#ff2e88,#b23bff 70%,#5a4bff)}
+.stbtn{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;min-height:0;max-height:0;margin:0;padding:0 16px;overflow:hidden;opacity:0;visibility:hidden;text-align:left;white-space:normal;border:0;border-radius:16px;color:#fff;background:linear-gradient(115deg,#ff2e88,#b23bff 70%,#5a4bff);transition:max-height .45s cubic-bezier(.2,.8,.2,1),margin .45s cubic-bezier(.2,.8,.2,1),padding .45s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s .45s}
+:root.ani .stbtn{max-height:140px;min-height:64px;margin:6px 0 14px;padding:10px 16px;opacity:1;visibility:visible;transition:max-height .45s cubic-bezier(.2,.8,.2,1),margin .45s cubic-bezier(.2,.8,.2,1),padding .45s cubic-bezier(.2,.8,.2,1),opacity .35s .1s,visibility 0s}
 :root.ani .stbtn>span:first-child{font-size:24px}
 :root.ani .stbtn b{display:block;font-size:17px}:root.ani .stbtn .muted{color:rgb(255 255 255/.85);font-weight:500}
 :root.ani .stbtn .chev{font-size:28px;background:none;color:#fff;width:auto;height:auto}
@@ -653,8 +675,7 @@ button:active{transform:scale(.96)}
 <main id="main"><div id="ptr" aria-hidden="true"><span><svg width="20" height="20"><use href="#i-ref"/></svg></span></div><div class="wrap">
   <section class="view" id="v-inicio">
     <div class="hello"><h2 id="hi">Hola</h2><p class="muted" id="hisum"></p></div>
-    <button class="stbtn" data-start type="button"><span>✦</span><span><b>Quiero empezar a ver anime</b><span class="muted small">Los más recomendados para empezar, por género, duración y época</span></span><span class="chev" aria-hidden="true">›</span></button>
-    <button class="rndbtn" data-rnd type="button"><span class="rdice" aria-hidden="true"><svg width="34" height="34"><use href="#i-dice"/></svg></span><span><b>¿No sabes qué ver?</b><span class="small">Pulsa este botón y te elegimos algo de tus plataformas</span></span><span class="rgo" aria-hidden="true">›</span></button>
+    <div class="duo"><button class="rndbtn" data-rnd type="button"><span class="rdice" aria-hidden="true"><svg width="34" height="34"><use href="#i-dice"/></svg></span><span><b>¿No sabes qué ver?</b><span class="small rsub">Pulsa este botón y te elegimos algo de tus plataformas</span></span><span class="rgo" aria-hidden="true">›</span></button><button class="stbtn stduo" data-start type="button"><span>✦</span><span><b>Quiero empezar a ver anime</b><span class="muted small">Los más recomendados para empezar, por género, duración y época</span></span><span class="chev" aria-hidden="true">›</span></button></div>
     <div id="h-chg"></div>
     <div id="h-hero"></div>
     <div id="h-pending"></div>
@@ -680,8 +701,7 @@ button:active{transform:scale(.96)}
   </section>
 
   <section class="view" id="v-catalogo">
-    <h2>Catálogo</h2>
-    <button class="stbtn" data-start type="button"><span>✦</span><span><b>Quiero empezar a ver anime</b><span class="muted small">Los más recomendados para empezar, por género, duración y época</span></span><span class="chev" aria-hidden="true">›</span></button>
+    <div class="cath"><h2>Catálogo</h2><button class="stpill" data-start type="button"><span aria-hidden="true">✦</span> Empezar con anime</button></div>
     <div id="catkey"></div>
     <div id="catui">
       <p class="muted small" id="catinfo">Elige tus plataformas: puedes marcar varias.</p>
@@ -741,7 +761,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.47.0';
+const VERSION='1.48.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1706,7 +1726,7 @@ async function loadCat(){
     const d=await discover(cat.f,cat.page);
     rm();
     const names=visProvs().filter(x=>(S.myprovs||[]).includes(String(x.provider_id))).map(x=>PN[x.provider_name]||x.provider_name);
-    $('#catinfo').textContent=d.total_results.toLocaleString('es-ES')+(S.anime?(cat.type==='tv'?' series de anime':' películas de anime'):(cat.type==='tv'?' series':' películas'))+' en '+(names.length>2?names.slice(0,-1).join(', ')+' y '+names[names.length-1]:names.join(' y '))+' · '+$('#region').selectedOptions[0].text+(names.length>1?' · toca una plataforma para quitarla o añadirla':'');
+    const one=d.total_results===1;$('#catinfo').textContent=d.total_results.toLocaleString('es-ES')+(cat.type==='tv'?(one?' serie':' series'):(one?' película':' películas'))+(S.anime?' de anime':'')+' en '+(names.length>2?names.slice(0,-1).join(', ')+' y '+names[names.length-1]:names.join(' y '))+' · '+$('#region').selectedOptions[0].text+(names.length>1?' · toca una plataforma para quitarla o añadirla':'');
     const n0=$('#catalog').children.length;
     $('#catalog').insertAdjacentHTML('beforeend',d.results.filter(r=>S.anime?isAniR(r):!isAniR(r)).map(r=>card(fromTmdb(r,cat.type))).join(''));
     [...$('#catalog').children].slice(n0).forEach((c,i)=>c.style.setProperty('--i',i%16));
@@ -2179,6 +2199,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.48.0',items:['Cambiar entre modo anime y normal es más suave: un pulso de color desde el botón, los colores se funden y nada cambia de sitio.']},
  {v:'1.47.0',items:['What\'s Nxt vuelve a centrarse solo en series y películas. Libros y Videojuegos pasan a ser una app aparte que haremos más adelante (lo que guardaste allí sigue en tu móvil, no se ha borrado).']},
  {v:'1.38.0',items:['Ruleta «¿Qué vemos hoy?»: nuevo botón «Ya la he visto». La marca como vista en tu cuenta y elige otra; lo que ya has visto no vuelve a salir.']},
  {v:'1.37.0',items:['Nuevo en Inicio: «¿No sabes qué ver?». Pulsa el botón y una ruleta te elige una serie o película bien valorada de tus plataformas. Puedes pedir solo series o solo películas, tirar otra vez o abrir su ficha.']},
@@ -2384,13 +2405,18 @@ document.addEventListener('animationend',e=>{if(e.animationName==='rise')e.targe
 function applyAni(){document.documentElement.classList.toggle('ani',!!S.anime);$('#tb-anime').setAttribute('aria-pressed',S.anime?'true':'false');
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',S.anime?'#ff2e88':'#e8341c')}
 applyAni();
-$('#tb-anime').onclick=()=>{S.anime=!S.anime;saveLocal();
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const fx=document.createElement('div');fx.className='anifx';document.body.append(fx);setTimeout(()=>fx.remove(),600)}
-  applyAni();lastRender='';const v=curView();
+/* cambio de modo: un pulso de color desde el botón, colores que se funden y nada se recoloca (sin animaciones de entrada) */
+let modeT=0;
+$('#tb-anime').onclick=()=>{S.anime=!S.anime;saveLocal();const root=document.documentElement,btn=$('#tb-anime'),st=$('#main').scrollTop;
+  root.classList.add('modesw');clearTimeout(modeT);modeT=setTimeout(()=>root.classList.remove('modesw'),700);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const b=btn.getBoundingClientRect(),fx=document.createElement('div');fx.className='anifx';
+    fx.style.cssText=`--px:${Math.round(b.left+b.width/2)}px;--py:${Math.round(b.top+b.height/2)}px;--pc:${S.anime?'#ff2e88':'#e8341c'}`;document.body.append(fx);setTimeout(()=>fx.remove(),650);
+    btn.classList.remove('pulse');void btn.offsetWidth;btn.classList.add('pulse')}
+  applyAni();lastRender='';const v=curView();requestAnimationFrame(()=>{$('#main').scrollTop=st});
   if(v==='inicio'||v==='calendario'){RES.length?renderAll(true):loadCal()}
   if(v==='siguiendo')renderFollows();
   if(v==='catalogo')loadProvs();
-  toast(S.anime?'Modo anime activado':'Modo anime desactivado')};
+};
 /* iOS: tras cerrar el teclado, devolver la vista a su sitio */
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)window.scrollTo(0,0)},60));
 route();
