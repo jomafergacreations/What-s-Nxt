@@ -285,6 +285,12 @@ button.lnk{border:0;min-height:36px;padding:0;color:var(--red);font-weight:700;m
 .univ{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 6px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-align:left;min-height:60px}
 .univ>svg{color:var(--red);flex:none}.univ>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}.univ .chev{font-size:26px;color:var(--soft);line-height:1}
 .uni{list-style:none;margin:0;padding:0}
+#sextra:empty{display:none}
+.sx-row{display:flex;gap:10px;overflow-x:auto;margin:4px -16px 4px;padding:4px 16px 8px;scrollbar-width:none}.sx-row::-webkit-scrollbar{display:none}
+.ucard{flex:none;display:flex;align-items:center;gap:10px;min-width:220px;max-width:280px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-align:left;white-space:normal}
+.ucard>svg{color:var(--red);flex:none}.ucard>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ucard.tp>svg{color:var(--soft)}
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 12px}
 /* fichas tematizadas por franquicia */
 .panel[class*="th-"]{--bg:#07070a;--ink:#f2f2f2;--soft:#a5a5ad;--line:#2a2a33;--panel:#14141b;--panel2:#1f1f28;color:var(--ink);color-scheme:dark}
 .panel[class*="th-"] .ph-top,.panel[class*="th-"] .dhead,.panel[class*="th-"] .grab{background:transparent}
@@ -524,6 +530,7 @@ button:active{transform:scale(.96)}
     <h2>Buscar</h2>
     <form id="sform" class="searchbar" role="search"><svg><use href="#i-search"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Series y películas" autocomplete="off"><button type="button" class="clr" id="qclr" aria-label="Borrar búsqueda" hidden><svg><use href="#i-x"/></svg></button></form>
     <p class="muted small" id="sinfo"></p>
+    <div id="sextra"></div>
     <div class="cards" id="results"></div>
   </section>
 
@@ -567,7 +574,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.20.0';
+const VERSION='1.21.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -703,13 +710,13 @@ const UNIV=[
   {t:'tv',q:'House of the Dragon',y:2022,m:/^house of the dragon$|^la casa del dragon$/,n:'Unos 170 años antes',c:1},
   {t:'tv',q:'A Knight of the Seven Kingdoms',y:2026,m:/^a knight of the seven kingdoms$|^el caballero de los siete reinos$/,n:'Unos 90 años antes',c:2}]},
  {id:'twd',name:'The Walking Dead',items:[
-  {t:'tv',q:'The Walking Dead',y:2010,m:/^the walking dead$/},
-  {t:'tv',q:'Fear the Walking Dead',y:2015,m:/^fear the walking dead$/,n:'Empieza al inicio del apocalipsis'},
-  {t:'tv',q:'The Walking Dead: World Beyond',y:2020,m:/world beyond/},
-  {t:'tv',q:'Tales of the Walking Dead',y:2022,m:/^tales of the walking dead$/,n:'Episodios independientes'},
-  {t:'tv',q:'The Walking Dead: Dead City',y:2023,m:/walking dead.*dead city/},
-  {t:'tv',q:'The Walking Dead: Daryl Dixon',y:2023,m:/walking dead.*daryl dixon/},
-  {t:'tv',q:'The Walking Dead: The Ones Who Live',y:2024,m:/ones who live/}]},
+  {t:'tv',q:'The Walking Dead',y:2010,m:/^the walking dead$/,c:2},
+  {t:'tv',q:'Fear the Walking Dead',y:2015,m:/^fear the walking dead$/,n:'Empieza al inicio del apocalipsis',c:1},
+  {t:'tv',q:'The Walking Dead: World Beyond',y:2020,m:/world beyond/,n:'Unos 10 años después del inicio',c:3},
+  {t:'tv',q:'Tales of the Walking Dead',y:2022,m:/^tales of the walking dead$/,n:'Episodios independientes',c:4},
+  {t:'tv',q:'The Walking Dead: Dead City',y:2023,m:/walking dead.*dead city/,n:'Tras el final de The Walking Dead',c:6},
+  {t:'tv',q:'The Walking Dead: Daryl Dixon',y:2023,m:/walking dead.*daryl dixon/,c:7},
+  {t:'tv',q:'The Walking Dead: The Ones Who Live',y:2024,m:/ones who live/,n:'Cuenta qué pasó con Rick desde la 9.ª temporada',c:5}]},
  {id:'sw',name:'Star Wars',items:[
   {t:'movie',q:'Star Wars',y:1977,m:/^star wars$|episode iv/,n:'Episodio IV · Una nueva esperanza',c:12},
   {t:'movie',q:'The Empire Strikes Back',y:1980,m:/empire strikes back/,n:'Episodio V',c:13},
@@ -774,9 +781,9 @@ const UNIV=[
   {t:'tv',q:'1883',y:2021,m:/^1883$/,n:'Precuela: el viaje al oeste de los Dutton',c:1},
   {t:'tv',q:'1923',y:2022,m:/^1923$/,n:'Precuela: la siguiente generación',c:2}]},
  {id:'boys',name:'The Boys',items:[
-  {t:'tv',q:'The Boys',y:2019,m:/^the boys$/,n:'Gen V encaja entre la 3.ª y la 4.ª temporada'},
-  {t:'tv',q:'The Boys Presents: Diabolical',y:2022,m:/diabolical/,n:'Cortos animados, opcional'},
-  {t:'tv',q:'Gen V',y:2023,m:/^gen v$/}]},
+  {t:'tv',q:'The Boys',y:2019,m:/^the boys$/,n:'Gen V encaja entre la 3.ª y la 4.ª temporada',c:1},
+  {t:'tv',q:'The Boys Presents: Diabolical',y:2022,m:/diabolical/,n:'Cortos animados, opcional',c:3},
+  {t:'tv',q:'Gen V',y:2023,m:/^gen v$/,c:2}]},
  {id:'anne',name:'Universo Anne Rice (Immortal Universe)',items:[
   {t:'tv',q:'Interview with the Vampire',y:2022,m:/interview with the vampire|entrevista con el vampiro/,n:'La temporada 3 es «The Vampire Lestat»'},
   {t:'tv',q:'Mayfair Witches',y:2023,m:/^mayfair witches$|^las brujas de mayfair$/},
@@ -798,6 +805,9 @@ async function resolveU(U){
   S.cache[ck]={t:Date.now(),v:out};save();return out;
 }
 /* grandes franquicias: ficha tematizada y universo sacado de las palabras clave de TMDB */
+/* orden cronológico (historia) de Marvel y DC por título original; lo que no esté aquí va al final por fecha */
+const CHR={mcu:[/^captain america: the first avenger$/,/^captain marvel$/,/^iron man$/,/^iron man 2$/,/^the incredible hulk$/,/^thor$/,/^the avengers$|^marvel'?s the avengers$/,/^thor: the dark world$/,/^iron man 3$/,/^captain america: the winter soldier$/,/^guardians of the galaxy$/,/^guardians of the galaxy vol\. 2$/,/^avengers: age of ultron$/,/^ant-man$/,/^captain america: civil war$/,/^black widow$/,/^black panther$/,/^spider-man: homecoming$/,/^doctor strange$/,/^thor: ragnarok$/,/^ant-man and the wasp$/,/^avengers: infinity war$/,/^avengers: endgame$/,/^loki$/,/^what if\.\.\.\?$/,/^wandavision$/,/^the falcon and the winter soldier$/,/^shang-chi/,/^eternals$/,/^spider-man: far from home$/,/^spider-man: no way home$/,/^hawkeye$/,/^moon knight$/,/^doctor strange in the multiverse of madness$/,/^ms\. marvel$/,/^thor: love and thunder$/,/^werewolf by night$/,/^she-hulk/,/^the guardians of the galaxy holiday special$/,/^black panther: wakanda forever$/,/^ant-man and the wasp: quantumania$/,/^guardians of the galaxy vol\. 3$/,/^secret invasion$/,/^the marvels$/,/^echo$/,/^agatha all along$/,/^deadpool & wolverine$/,/^captain america: brave new world$/,/^daredevil: born again$/,/^thunderbolts/,/^ironheart$/,/^the fantastic four: first steps$/,/^spider-man: brand new day$/,/^avengers: doomsday$/,/^avengers: secret wars$/],
+ dc:[/^wonder woman$/,/^wonder woman 1984$/,/^man of steel$/,/^batman v superman/,/^suicide squad$/,/^justice league$/,/^zack snyder'?s justice league$/,/^aquaman$/,/^shazam!$/,/^birds of prey/,/^the suicide squad$/,/^peacemaker$/,/^black adam$/,/^shazam! fury of the gods$/,/^the flash$/,/^blue beetle$/,/^aquaman and the lost kingdom$/,/^creature commandos$/,/^superman$/,/^supergirl/,/^lanterns$/,/^clayface$/]};
 const KWU={mcu:{id:'mcu',name:'Universo Cinematográfico de Marvel',kwq:'marvel cinematic universe',kwm:/marvel cinematic universe/},
   dc:{id:'dc',name:'Universo DC',kwq:'dc universe',kwq2:'dc extended universe',kwm:/dc extended universe|dc universe|\bdceu\b|\bdcu\b/}};
 /* temas por franquicia: universos de la lista + títulos sueltos muy expandidos */
@@ -810,36 +820,81 @@ function franchiseOf(f,v){const kw=(v?.kw||[]).join('|');
   if(KWU.dc.kwm.test(kw))return 'dc';
   return ''}
 async function kwParts(U){
-  const ck='u:'+U.id,c=S.cache[ck];if(c&&Date.now()-c.t<7*24*3600e3)return c.v;
+  const ck='u2:'+U.id,c=S.cache[ck];if(c&&Date.now()-c.t<7*24*3600e3)return c.v;
   const ids=[];for(const q of [U.kwq,U.kwq2].filter(Boolean)){const d=await tmdb('/search/keyword',{query:q});const h=(d.results||[]).find(k=>k.name.toLowerCase()===q)||(d.results||[])[0];if(h)ids.push(h.id)}
   if(!ids.length)return [];
   const out=[];
   for(const t of ['movie','tv'])for(let page=1;page<=3;page++){
     const d=await tmdb('/discover/'+t,{with_keywords:ids.join('|'),sort_by:t==='movie'?'primary_release_date.asc':'first_air_date.asc',page,include_adult:false});
-    for(const r of d.results||[]){const dt=r.release_date||r.first_air_date||'';if(dt&&r.poster_path)out.push({...fromTmdb(r,t),date:dt})}
+    for(const r of d.results||[]){const dt=r.release_date||r.first_air_date||'';if(dt&&r.poster_path)out.push({...fromTmdb(r,t),date:dt,orig:r.original_title||r.original_name||''})}
     if(page>=(d.total_pages||1))break}
   out.sort((a,b)=>a.date.localeCompare(b.date));
   S.cache[ck]={t:Date.now(),v:out};save();return out;
 }
+/* búsqueda de universos y temas: «UCM», «dinosaurios», «espadas»… */
+const UAL={mcu:['ucm','mcu','marvel','universo marvel','universo cinematografico de marvel','marvel cinematic universe','vengadores','avengers'],
+ dc:['dc','dceu','dcu','universo dc','dc comics','batman','superman','liga de la justicia','justice league'],
+ sw:['star wars','la guerra de las galaxias','guerra de las galaxias','jedi','mandalorian','skywalker'],
+ got:['juego de tronos','game of thrones','got','poniente','westeros','targaryen','casa del dragon'],
+ me:['tierra media','el senor de los anillos','senor de los anillos','lotr','el hobbit','hobbit','tolkien','middle earth','anillos de poder'],
+ hp:['harry potter','mundo magico','wizarding world','animales fantasticos','hogwarts'],
+ jp:['jurassic','jurassic park','jurassic world','parque jurasico'],
+ twd:['walking dead','twd','muertos vivientes'],bb:['breaking bad','better call saul','heisenberg'],dex:['dexter'],
+ ys:['yellowstone','taylor sheridan','dutton'],boys:['the boys','gen v'],anne:['anne rice','immortal universe','vampiro lestat','vampire lestat','mayfair']};
+const TOPIC={dinosaurio:['dinosaur','Dinosaurios'],dino:['dinosaur','Dinosaurios'],espada:['sword fight','Espadas y duelos'],espadachin:['swordsman','Espadachines'],
+ zombi:['zombie','Zombis'],zombie:['zombie','Zombis'],vampiro:['vampire','Vampiros'],hombre_lobo:['werewolf','Hombres lobo'],licantropo:['werewolf','Hombres lobo'],
+ bruja:['witch','Brujas'],magia:['magic','Magia'],mago:['wizard','Magos'],dragon:['dragon','Dragones'],pirata:['pirate','Piratas'],robot:['robot','Robots'],
+ alien:['alien','Alienígenas'],extraterrestre:['alien','Alienígenas'],espacio:['space','El espacio'],nave_espacial:['spacecraft','Naves espaciales'],
+ viaje_en_el_tiempo:['time travel','Viajes en el tiempo'],viajes_en_el_tiempo:['time travel','Viajes en el tiempo'],samurai:['samurai','Samuráis'],ninja:['ninja','Ninjas'],
+ fantasma:['ghost','Fantasmas'],casa_encantada:['haunted house','Casas encantadas'],apocalipsis:['post-apocalyptic future','Apocalipsis'],postapocaliptico:['post-apocalyptic future','Apocalipsis'],
+ mafia:['mafia','Mafia'],asesino_en_serie:['serial killer','Asesinos en serie'],espia:['spy','Espías'],tiburon:['shark','Tiburones'],caballero:['knight','Caballeros'],
+ medieval:['medieval','Época medieval'],vikingo:['vikings (norsemen)','Vikingos'],roma:['ancient rome','Antigua Roma'],superheroe:['superhero','Superhéroes'],
+ monstruo:['monster','Monstruos'],kaiju:['kaiju','Kaijus'],cyberpunk:['cyberpunk','Cyberpunk'],distopia:['dystopia','Distopías'],atraco:['heist','Atracos'],
+ boxeo:['boxing','Boxeo'],futbol:['soccer','Fútbol'],navidad:['christmas','Navidad'],halloween:['halloween','Halloween'],policia:['police','Policías'],
+ detective:['detective','Detectives'],abogado:['lawyer','Abogados'],medico:['doctor','Médicos'],hospital:['hospital','Hospitales'],cocina:['cooking','Cocina'],
+ inteligencia_artificial:['artificial intelligence (a.i.)','Inteligencia artificial'],ia:['artificial intelligence (a.i.)','Inteligencia artificial'],
+ segunda_guerra_mundial:['world war ii','Segunda Guerra Mundial'],guerra_civil:['spanish civil war','Guerra Civil española'],oeste:['western','Western'],vaquero:['cowboy','Vaqueros']};
+function univSearch(q){const n=nrmT(q).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();if(n.length<2)return [];
+  const out=[];for(const id in UAL){const hit=UAL[id].some(a=>a===n||(a.startsWith(n)&&(a.includes(' ')?n.length>=6:n.length>=3))||(a.length>=4&&n.includes(a)));if(hit)out.push(KWU[id]||UNIV.find(u=>u.id===id))}
+  return out.filter(Boolean)}
+function topicSearch(q){const n=nrmT(q).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();if(n.length<3)return [];
+  const k=n.replace(/ /g,'_'),cands=[k,k.replace(/es$/,''),k.replace(/s$/,''),k.replace(/_/g,'').replace(/s$/,'')];
+  const seen=new Set(),out=[];for(const c of cands){const t=TOPIC[c];if(t&&!seen.has(t[0])){seen.add(t[0]);out.push({kw:t[0],name:t[1]})}}
+  return out}
+async function topicKw(q){if(!S.key)return null;const d=await tmdb('/search/keyword',{query:q});const n=nrmT(q);
+  const h=(d.results||[]).find(k=>nrmT(k.name)===n)||(d.results||[]).find(k=>nrmT(k.name)===n.replace(/s$/,''));return h?{kwid:h.id,name:h.name[0].toUpperCase()+h.name.slice(1)}:null}
+async function topicParts(U){
+  const ck='u:'+U.id,c=S.cache[ck];if(c&&Date.now()-c.t<24*3600e3)return c.v;
+  let id=U.kwid;if(!id){const d=await tmdb('/search/keyword',{query:U.kw});const h=(d.results||[]).find(k=>k.name.toLowerCase()===U.kw)||(d.results||[])[0];if(!h)return [];id=h.id}
+  const out=[];for(const t of ['movie','tv'])for(let page=1;page<=2;page++){const d=await tmdb('/discover/'+t,{with_keywords:id,sort_by:'popularity.desc',page,include_adult:false,'vote_count.gte':t==='movie'?50:10});
+    for(const r of d.results||[])if(r.poster_path)out.push({...fromTmdb(r,t),pop:r.popularity||0});if(page>=(d.total_pages||1))break}
+  out.sort((a,b)=>b.pop-a.pop);S.cache[ck]={t:Date.now(),v:out};save();return out}
+function sextraHTML(us,ts){if(!us.length&&!ts.length)return '';
+  return `<div class="sx-row">${us.map(U=>`<button class="ucard" data-su="${esc(U.id)}">${ico('i-cat',22)}<span><b>${esc(U.name)}</b><span class="muted small">Universo · ${U.kwq?'todas sus películas y series':U.items.length+' títulos en orden'}</span></span></button>`).join('')}${ts.map((T,i)=>`<button class="ucard tp" data-st="${i}">${ico('i-search',20)}<span><b>${esc(T.name)}</b><span class="muted small">Tema · películas y series</span></span></button>`).join('')}</div>`}
+let SX={u:[],t:[]};
 let UV=null;
 async function universeSheet(U,back){
   UV={U,back,mode:UV&&UV.U===U?UV.mode:'rec',res:null};cur=null;
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawUniverse();
-  try{UV.res=U.coll?await collParts(U):U.kwq?await kwParts(U):await resolveU(U)}catch(e){UV.err=e.message}
+  try{UV.res=U.topic?(S.key?await topicParts(U):[]):U.coll?await collParts(U):U.kwq?await kwParts(U):await resolveU(U)}catch(e){UV.err=e.message}
   if(UV&&UV.U===U)drawUniverse();
 }
 async function collParts(U){const d=await tmdb('/collection/'+U.coll);
   return (d.parts||[]).sort((a,b)=>(a.release_date||'9999').localeCompare(b.release_date||'9999')).map(x=>fromTmdb(x,'movie'))}
 function drawUniverse(){
-  if(!UV)return;const {U,back}=UV,P=$('#panel'),auto=U.coll||U.kwq,hasC=!auto&&U.items.some(i=>i.c);
+  if(!UV)return;const {U,back}=UV,P=$('#panel');
+  if(U.topic){P.className='panel';P.innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>${esc(U.name)}</h2><p class="muted small">${UV.res?UV.res.length+' películas y series, de más a menos populares':'Buscando…'}</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pbody">${UV.err?`<p class="err">${esc(UV.err)}</p>`:''}${!S.key?'<p class="muted small">Los temas se buscan en TMDB: añade tu clave en Ajustes.</p>':''}<div class="cards rec tgrid">${UV.res?UV.res.map(f=>card(f)).join(''):skel(6)}</div></div>`;P.scrollTop=0;return}
+  const auto=U.coll||U.kwq,chr=CHR[U.id],hasC=auto?!!chr:U.items.some(i=>i.c);
   {const th=THU[U.id]||(KWU[U.id]?U.id:'');P.className='panel'+(th?' th-'+th:'')}
   let list=auto?(UV.res||[]).map(f=>({f,it:{t:f.type,y:f.year}})):U.items.map((it,i)=>({it,f:UV.res?UV.res[i]:null}));
   if(auto&&!UV.res)list=Array.from({length:6},()=>({f:null,it:{t:'',q:'',y:''}}));
-  if(UV.mode==='chrono'&&hasC)list=[...list].sort((a,b)=>(a.it.c||99)-(b.it.c||99));
+  if(UV.mode==='chrono'&&hasC){
+    if(auto&&chr&&UV.res){const ix=f=>{const o=nrmT(f.orig);const i=chr.findIndex(m=>m.test(o));return i<0?1000:i};list=[...list].sort((a,b)=>ix(a.f)-ix(b.f)||String(a.f.date).localeCompare(String(b.f.date)))}
+    else if(!auto)list=[...list].sort((a,b)=>(a.it.c||99)-(b.it.c||99))}
   const here=back?fkey(back):'';
   let h=`<div class="grab" aria-hidden="true"></div><div class="dhead">${back?`<button class="lnk" data-uback style="margin:0 0 4px;padding:0">‹ Volver a «${esc(back.name)}»</button>`:''}<h2>${esc(U.name)}</h2><p class="muted small">${U.coll?'Saga de películas · orden de estreno':U.kwq?(UV.res?list.length+' películas y series · orden de estreno':'Cargando el universo…'):list.length+' títulos del mismo universo'}</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pbody">`;
-  if(hasC)h+=`<div class="seg" style="margin:4px 0 10px"><button data-umode="rec" class="${UV.mode!=='chrono'?'on':''}">${U.rec||'Orden de estreno'}</button><button data-umode="chrono" class="${UV.mode==='chrono'?'on':''}">Cronológico</button></div>`;
-  h+=`<p class="muted small" style="margin:0 0 8px">${UV.mode==='chrono'&&hasC?'Según cuándo ocurre la historia (aproximado cuando hay saltos en el tiempo).':U.kwq?'En el orden en que se estrenaron, que es el recomendado para verlas. Datos de TMDB.':U.coll?'En las sagas, el orden de estreno es el recomendado.':U.rec?'El orden en que se recomienda verlas.':'El orden en que se estrenaron, que es el recomendado para verlas.'}</p>`;
+  h+=`<div class="seg" style="margin:4px 0 10px"><button data-umode="rec" class="${UV.mode!=='chrono'?'on':''}">${U.rec||'Orden de estreno'}</button><button data-umode="chrono" class="${UV.mode==='chrono'?'on':''}">Cronológico</button></div>`;
+  h+=`<p class="muted small" style="margin:0 0 8px">${UV.mode==='chrono'&&!hasC?'En este universo el orden cronológico coincide con el de estreno.':UV.mode==='chrono'&&auto?'Según cuándo ocurre la historia (aproximado). Lo más reciente o sin fecha clara va al final.':UV.mode==='chrono'?'Según cuándo ocurre la historia (aproximado cuando hay saltos en el tiempo).':U.kwq?'En el orden en que se estrenaron, que es el recomendado para verlas. Datos de TMDB.':U.coll?'En las sagas, el orden de estreno es el recomendado.':U.rec?'El orden en que se recomienda verlas.':'El orden en que se estrenaron, que es el recomendado para verlas.'}</p>`;
   if(UV.err)h+=`<p class="err">${esc(UV.err)}</p>`;
   h+=`<ol class="uni">${list.map(({f,it},i)=>{const name=f?.name||it.q,yr=f?.year||it.y,k=f?reg(f):'',me=f&&fkey(f)===here;
     return `<li><button class="uit${me?' me':''}" ${f?`data-uo="${esc(k)}"`:'disabled'}><span class="num">${i+1}</span>${f?.poster?`<img class="thumb" src="${esc(f.poster)}" alt="" loading="lazy">`:`<span class="thumb${UV.res?'':' sk'}"></span>`}<span class="t"><b>${esc(name)}</b><span class="muted small">${esc([it.t==='tv'?'Serie':'Película',yr].filter(Boolean).join(' · '))}${it.n?' · '+esc(it.n):''}</span>${me?'<span class="tag">Estás aquí</span>':''}${f&&isF(f)?'<span class="tag">Siguiendo</span>':''}</span></button></li>`}).join('')}</ol>`;
@@ -1115,7 +1170,9 @@ const fromTmdb=(r,type)=>({src:'tmdb',type:type||r.media_type,id:r.id,name:r.nam
 let sq=0,stimer;
 async function search(){
   const q=$('#q').value.trim(),my=++sq;
-  if(q.length<2){$('#sinfo').textContent='';$('#results').innerHTML='';return}
+  if(q.length<2){$('#sinfo').textContent='';$('#results').innerHTML='';$('#sextra').innerHTML='';return}
+  SX={u:univSearch(q),t:topicSearch(q)};$('#sextra').innerHTML=sextraHTML(SX.u,SX.t);
+  if(S.key&&!SX.u.length&&!SX.t.length)topicKw(q).then(T=>{if(T&&my===sq){SX.t=[T];$('#sextra').innerHTML=sextraHTML(SX.u,SX.t)}}).catch(()=>{});
   $('#sinfo').textContent='Buscando…';$('#results').innerHTML=skel(6);
   try{
     let list;
@@ -1126,10 +1183,13 @@ async function search(){
     $('#results').innerHTML=list.map(f=>card(f,f.plat?' · '+esc(f.plat):'')).join('');stag($('#results'));
   }catch(err){if(my!==sq)return;$('#results').innerHTML='';$('#sinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
 }
+$('#sextra').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.su){const U=KWU[b.dataset.su]||UNIV.find(u=>u.id===b.dataset.su);if(U)universeSheet(U,null)}
+  else if(b.dataset.st){const T=SX.t[+b.dataset.st];if(T)universeSheet({id:'t:'+(T.kwid||T.kw),name:T.name,topic:1,kw:T.kw,kwid:T.kwid},null)}});
 $('#sform').onsubmit=e=>{e.preventDefault();clearTimeout(stimer);search();$('#q').blur()};
 $('#q').addEventListener('input',()=>{$('#qclr').hidden=!$('#q').value;clearTimeout(stimer);stimer=setTimeout(search,450)});
 $('#qclr').addEventListener('pointerdown',e=>e.preventDefault());
-$('#qclr').onclick=()=>{$('#q').value='';$('#qclr').hidden=true;clearTimeout(stimer);sq++;$('#results').innerHTML='';$('#sinfo').textContent='';$('#q').focus()};
+$('#qclr').onclick=()=>{$('#q').value='';$('#qclr').hidden=true;clearTimeout(stimer);sq++;$('#results').innerHTML='';$('#sextra').innerHTML='';$('#sinfo').textContent='';$('#q').focus()};
 let cat={prov:null,type:'tv',page:1,provs:[],key:null};
 /* Las 15 plataformas más usadas en España, en este orden */
 const TOP=[/^Netflix$/i,/^Amazon Prime Video$/i,/^Disney Plus$/i,/^(HBO )?Max$/i,/^Apple TV( Plus|\+)$/i,/^Movistar Plus\+?$/i,/^SkyShowtime$/i,/^Filmin$/i,/^Crunchyroll$/i,/^Atres ?Player$/i,/^RTVE( Play)?$/i,/^(Mitele|Mediaset Infinity)$/i,/^Rakuten TV$/i,/^Pluto TV$/i,/^MUBI$/i];
@@ -1404,6 +1464,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.21.0',items:['El buscador encuentra universos: escribe «UCM», «MCU», «Star Wars», «Tierra Media»… y aparece el universo con su orden.','También temas: «dinosaurios», «espadas», «zombis», «vampiros», «piratas»… muestran películas y series de ese tema.','Todos los universos tienen otra vez el selector «Orden de estreno / Cronológico», también Marvel y DC.']},
  {v:'1.20.0',items:['Universos y spin-offs: en la ficha de series y películas con spin-offs o sagas aparece un botón con todos los títulos del universo y su orden para verlos (de estreno o cronológico).','Fichas tematizadas para Star Wars, Marvel (MCU) y DC, con su universo completo.','También tematizadas: Harry Potter, la Tierra Media, Juego de tronos, The Walking Dead, Jurassic Park, Lost, Star Trek, Breaking Bad, Dexter, Yellowstone, The Boys y el universo de Anne Rice.']},
  {v:'1.19.1',items:['Las series que siguen con otro nombre ya no salen como «Finalizada»: pone «Continúa como» y el nuevo nombre.']},
  {v:'1.19.0',items:['Nueva pestaña «Similares» en cada ficha: sugerencias parecidas a la serie o película que estás viendo. Toca una para abrir su ficha.']},
