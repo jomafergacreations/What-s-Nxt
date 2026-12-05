@@ -291,7 +291,7 @@ header .tools{grid-area:tools;gap:4px;padding-right:max(16px,env(safe-area-inset
 .th-horror .seg4 b,.th-horror .cd{animation:flk 3.5s steps(1) infinite}@keyframes flk{0%,93%,97%{opacity:1}95%,99%{opacity:.35}}
 .th-scifi .fx{animation:scan 6s linear infinite}@keyframes scan{to{background-position:0 22px,22px 0}}
 .hero.big{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
-.view.on{animation:cut .45s cubic-bezier(.2,.8,.2,1) both}
+.view.on{animation:cut .45s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes cut{from{clip-path:inset(0 100% 0 0);opacity:.3}to{clip-path:inset(0 0 0 0);opacity:1}}
 #tabs a .pill{transition:background .25s,color .25s}
 #tabs a:active .pill,.ib:active{transform:scale(.92)}
@@ -369,6 +369,7 @@ button:active{transform:scale(.96)}
 
   <section class="view" id="v-calendario">
     <div class="row between"><h2>Calendario</h2><button class="ghost sm" id="refresh"><svg width="18" height="18"><use href="#i-ref"/></svg>Actualizar</button></div>
+    <div class="row between" style="margin:6px 0 2px"><div class="seg" role="group" aria-label="Fechas de estreno"><button class="dm" data-dm="orig">Original</button><button class="dm" data-dm="es">España</button></div><span class="muted small" id="dmnote"></span></div>
     <p class="muted small" id="calinfo"></p>
     <div class="cal">
       <div class="month">
@@ -419,6 +420,9 @@ button:active{transform:scale(.96)}
         <p class="muted small">Se guarda sola al pegarla y solo en este móvil. Sin clave funcionan el buscador y el calendario de series; con clave, también el catálogo por plataforma y las películas.</p></div>
       <div><label for="region">País del catálogo</label>
         <select id="region"><option value="ES">España</option><option value="MX">México</option><option value="AR">Argentina</option><option value="CO">Colombia</option><option value="CL">Chile</option><option value="US">Estados Unidos</option><option value="GB">Reino Unido</option></select></div>
+      <div><label>Fechas de estreno en el calendario</label>
+        <div class="seg"><button class="dm" data-dm="orig">Original</button><button class="dm" data-dm="es">España</button></div>
+        <p class="muted small">Original: el día que se estrena en su país (las horas siempre en hora de España). España: para películas, el estreno en cines o plataformas de España. Para series, las plataformas no publican la fecha de cada capítulo en España, así que se usa la emisión original.</p></div>
       <div><label>Aplicación</label>
         <div class="row"><button class="ghost" id="chkupd">Buscar actualizaciones</button><button class="ghost" id="clear">Vaciar caché de datos</button></div>
         <p class="muted small">Versión <span id="ver"></span></p></div>
@@ -441,7 +445,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.8.0';
+const VERSION='1.8.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -534,8 +538,8 @@ function themeOf(v,f){
 const isBig=(v,th,e)=>th==='heroes'||(v.pop||0)>=60||(e.first&&(v.pop||0)>=25);
 async function info(f,force){
   const ck=fkey(f),c=S.cache[ck];
-  if(!force&&c&&c.v&&c.v.ver===6&&Date.now()-c.t<TTL)return c.v;
-  const v={ver:6,events:[],status:'',provs:[],overview:'',origin:'',country:''};
+  if(!force&&c&&c.v&&c.v.ver===7&&Date.now()-c.t<TTL)return c.v;
+  const v={ver:7,events:[],status:'',provs:[],overview:'',origin:'',country:''};
   if(f.src==='tmdb'&&f.type==='tv'){
     const d=await tmdb('/tv/'+f.id,{append_to_response:'watch/providers,external_ids,keywords'});
     tmdbMeta(v,d,d.keywords?.results);
@@ -569,9 +573,9 @@ async function info(f,force){
     v.country=(d.production_countries||[])[0]?.iso_3166_1||'';v.world=d.release_date||'';
     const pick=t=>rel.filter(r=>r.type===t).map(r=>r.release_date.slice(0,10)).sort()[0];
     const th=pick(3),dg=pick(4);
-    if(d.release_date&&d.release_date!==th&&d.release_date!==dg)v.events.push({date:d.release_date,label:'Estreno original',title:'Primer estreno en el mundo',first:true});
-    if(th)v.events.push({date:th,label:'Cines en España',title:'Estreno en cines',first:true});
-    if(dg)v.events.push({date:dg,label:'Digital en España',title:'Llega a plataformas o alquiler',first:true});
+    if(d.release_date)v.events.push({date:d.release_date,label:'Estreno original',title:'Primer estreno en el mundo',first:true,mk:'orig'});
+    if(th)v.events.push({date:th,label:'Cines en España',title:'Estreno en cines en España',first:true,mk:'cine'});
+    if(dg)v.events.push({date:dg,label:'Digital en España',title:'Llega a plataformas o alquiler en España',first:true,mk:'dig'});
       }else{
     const d=await maze('/shows/'+f.id+'?embed=episodes');
     v.status=STATUS[d.status]||d.status;v.overview=(d.summary||'').replace(/<[^>]*>/g,'');
@@ -662,12 +666,20 @@ document.addEventListener('click',e=>{
   if(t){const g=t.closest('.grp');const o=g.classList.toggle('open');t.setAttribute('aria-expanded',o);return}
   const of=e.target.closest('[data-openf]');if(of){const f=ITEMS.get(of.dataset.openf);if(f)openSheet(f)}
 });
+/* Fechas: «original» (estreno en su país de origen) o «España». Una sola fecha por película para no duplicar. */
+const dmode=()=>S.dmode==='es'?'es':'orig';
+function pickEvents(f,v){
+  if(f.type!=='movie')return v.events;
+  const by=k=>v.events.find(e=>e.mk===k);
+  const e=dmode()==='es'?(by('cine')||by('dig')||by('orig')):(by('orig')||by('cine')||by('dig'));
+  return e?[e]:v.events.slice(0,1);
+}
 function renderAll(){
   EV=[];const nod=[],errs=[],pend=[];
   for(const {f,v,err} of RES){
     if(err){errs.push(f.name+': '+err);continue}
     reg(f);
-    for(const e of v.events)EV.push({...e,f,provs:v.provs,origin:originTxt(v),tv:f.type==='tv'});
+    for(const e of pickEvents(f,v))EV.push({...e,f,provs:v.provs,origin:originTxt(v),tv:f.type==='tv'});
     if(!v.events.some(e=>e.date>=today))nod.push({f,v});
     const p=progress(f,v);if(p.pending)pend.push({f,v,p});
   }
@@ -696,6 +708,9 @@ function renderAll(){
   stag($('#upcoming'));drawMonth();
 }
 const renderCal=renderAll;
+function syncDm(){document.querySelectorAll('.dm').forEach(b=>b.classList.toggle('on',b.dataset.dm===dmode()));const n=$('#dmnote');if(n)n.textContent=dmode()==='es'?'Películas: estreno en España':'Estreno en su país de origen'}
+document.addEventListener('click',e=>{const b=e.target.closest('.dm');if(!b)return;S.dmode=b.dataset.dm;save();syncDm();renderAll();toast(dmode()==='es'?'Fechas de España':'Fechas originales')});
+syncDm();
 setInterval(()=>{const c=document.querySelector('[data-cd]');if(c){const [d,t]=c.dataset.cd.split('|');c.textContent=countdown({date:d,time:t})}},30e3);
 const evHTML=e=>`<div class="ev cc" style="--c:${colOf(e.f)}" data-open="${esc(fkey(e.f))}">${img(e.f.poster,'thumb')}<div class="t"><b>${esc(e.f.name)}</b>${e.time?`<span class="tag hr">${esc(e.time)}</span>`:''}<span class="tag${e.first?' new':''}">${esc(e.first&&e.f.type==='tv'?e.label+' · estreno de temporada':e.label)}</span>${e.tv&&e.origin?`<span class="tag">${esc(e.origin)}</span>`:''}${e.title?`<div class="small">${esc(e.title)}</div>`:''}${e.provs.length?`<div class="muted small">En España: ${esc(e.provs.slice(0,3).join(', '))}</div>`:''}</div></div>`;
 const STOP=new Set(['the','of','a','an','and','la','el','los','las','de','del','y','en','un','una','to','in','on','at','for','with','le','les','du','des','die','der','das','il','lo','gli']);
@@ -712,7 +727,7 @@ function buildAbbr(){
   for(const f of S.follows){let a=abbr(f.name);const base=a;let i=2;while(used.has(a)&&used.get(a)!==fkey(f))a=base+i++;used.set(a,fkey(f));ABBR.set(fkey(f),a)}
 }
 const MAXC=()=>matchMedia('(max-width:600px)').matches?3:4;
-const chip=e=>{const a=ABBR.get(fkey(e.f))||abbr(e.f.name);const c=e.tv&&e.s!=null?e.s+'x'+pad(e.e):(/Cines/.test(e.label)?'cine':/Digital/.test(e.label)?'VOD':'estreno');return `<b>${esc(a)}</b> ${esc(c)}`};
+const chip=e=>{const a=ABBR.get(fkey(e.f))||abbr(e.f.name);const c=e.tv&&e.s!=null?e.s+'x'+pad(e.e):(e.mk==='cine'?'cine':e.mk==='dig'?'VOD':'estreno');return `<b>${esc(a)}</b> ${esc(c)}`};
 function drawMonth(){
   buildAbbr();
   const y=month.getFullYear(),m=month.getMonth();
