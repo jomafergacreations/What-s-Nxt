@@ -1,0 +1,38 @@
+# What's Nxt
+
+App móvil (PWA) para seguir series y películas: catálogo por plataforma de streaming, buscador y calendario con las fechas de los próximos capítulos y estrenos.
+
+## Qué hace
+
+- **Calendario**: próximos capítulos de lo que sigues, agrupados por día, con vista mensual. Marca los estrenos de temporada y avisa de las series renovadas sin fecha. Exporta a tu calendario (.ics).
+- **Catálogo por plataforma**: Netflix, Prime Video, Disney+, Apple TV+, HBO Max, Crunchyroll, Movistar Plus+, SkyShowtime, Filmin… con todo lo que ofrece cada una en tu país (España por defecto).
+- **Buscador** de series y películas, con botón «Seguir».
+- **Siguiendo**: tu lista, con plataforma y próximo episodio de cada título.
+- Funciona sin conexión (la app; los datos nuevos necesitan internet).
+
+## Datos
+
+- [TMDB](https://www.themoviedb.org/) (con tu clave): catálogo por plataforma y país, películas, fechas de temporadas. Disponibilidad por plataforma proporcionada por JustWatch a través de TMDB.
+- [TVmaze](https://www.tvmaze.com/api) (sin clave): búsqueda y calendario de series cuando no hay clave de TMDB.
+
+La clave de TMDB **no está en el código**: se pega en la pestaña *Ajustes* y se guarda solo en el navegador del móvil.
+
+> This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+## Publicar en GitHub Pages
+
+1. *Settings → Pages → Build and deployment*: Source **Deploy from a branch**, rama **main**, carpeta **/ (root)**.
+2. La app queda en `https://jomafergacreations.github.io/What-s-Nxt/`.
+
+## Instalar en el móvil
+
+- **iPhone (Safari)**: abre la URL → botón Compartir → *Añadir a pantalla de inicio*.
+- **Android (Chrome)**: abre la URL → menú ⋮ → *Instalar app*.
+
+Después, abre la app, ve a *Ajustes* y pega tu clave de TMDB.
+
+## Estructura
+
+- `index.html`: toda la app (HTML, CSS y JS sin dependencias).
+- `manifest.webmanifest`, `icons/`: instalación como app.
+- `sw.js`: service worker para abrirla sin conexión.
