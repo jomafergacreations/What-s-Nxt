@@ -209,7 +209,8 @@ main{grid-area:main;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overfl
 .provs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
 .provs::-webkit-scrollbar{display:none}
 .provs button{flex:none;padding:0 14px 0 6px;border-color:var(--line)}
-.provs button.on{border-color:var(--ink)}
+.provs button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.provs button.on img{box-shadow:0 0 0 2px var(--bg)}
 .provs img{width:32px;height:32px;border-radius:8px}
 .list .it{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid var(--line);padding:12px 0;cursor:pointer}
 .list .it img,.list .it .ph{width:56px;height:84px;object-fit:cover;border-radius:6px;background:var(--panel2)}
@@ -399,7 +400,7 @@ button:active{transform:scale(.96)}
     <h2>Catálogo</h2>
     <div id="catkey"></div>
     <div id="catui">
-      <p class="muted small" id="catinfo">Elige una plataforma.</p>
+      <p class="muted small" id="catinfo">Elige tus plataformas: puedes marcar varias.</p>
       <div class="provs" id="provs"></div>
       <div class="row between"><div class="seg"><button id="t-tv" class="on">Series</button><button id="t-movie">Películas</button></div>
         <select id="sort" style="width:auto;min-height:44px"><option value="popularity.desc">Más populares</option><option value="first_air_date.desc">Más recientes</option><option value="vote_average.desc">Mejor valoradas</option></select></div>
@@ -455,7 +456,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.9.0';
+const VERSION='1.10.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='whatsnxt.v1',TTL=6*3600e3,IMG='https://image.tmdb.org/t/p/';
@@ -816,12 +817,23 @@ async function loadProvs(){
     const d=await tmdb('/watch/providers/tv',{watch_region:S.region});
     const all=d.results.sort((a,b)=>(a.display_priorities?.[S.region]??999)-(b.display_priorities?.[S.region]??999));
     cat.provs=all.filter(p=>FEAT.test(p.provider_name)).concat(all.filter(p=>!FEAT.test(p.provider_name)).slice(0,25));
-    $('#provs').innerHTML=cat.provs.map(p=>`<button data-p="${p.provider_id}" class="${cat.prov==p.provider_id?'on':''}">${p.logo_path?`<img src="${IMG}w92${esc(p.logo_path)}" alt="">`:''}${esc(p.provider_name)}</button>`).join('');
+    const av=new Set(cat.provs.map(p=>String(p.provider_id)));
+    S.myprovs=(S.myprovs||[]).map(String).filter(x=>av.has(x));
+    if(!S.myprovs.length&&cat.provs[0])S.myprovs=[String(cat.provs[0].provider_id)];
+    save();
+    $('#provs').innerHTML=cat.provs.map(p=>`<button data-p="${p.provider_id}" aria-pressed="${S.myprovs.includes(String(p.provider_id))}" class="${S.myprovs.includes(String(p.provider_id))?'on':''}">${p.logo_path?`<img src="${IMG}w92${esc(p.logo_path)}" alt="">`:''}${esc(p.provider_name)}</button>`).join('');
     stag($('#provs'));
-    if(cat.provs[0])pickProv(cat.prov&&cat.provs.some(p=>p.provider_id==cat.prov)?cat.prov:cat.provs[0].provider_id);
+    reloadCat();
   }catch(err){cat.key=null;$('#catinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
 }
-function pickProv(id){cat.prov=id;cat.page=1;$('#catalog').innerHTML='';document.querySelectorAll('#provs button').forEach(b=>b.classList.toggle('on',b.dataset.p==id));loadCat()}
+function pickProv(id){
+  id=String(id);const m=new Set(S.myprovs||[]);
+  if(m.has(id)){if(m.size===1){toast('Deja al menos una plataforma');return}m.delete(id)}else m.add(id);
+  S.myprovs=[...m];save();
+  document.querySelectorAll('#provs button').forEach(b=>{const on=m.has(b.dataset.p);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  clearTimeout(cat.t);cat.t=setTimeout(reloadCat,250);
+}
+function reloadCat(){cat.prov=(S.myprovs||[]).join('|');if(!cat.prov)return;cat.page=1;$('#catalog').innerHTML='';loadCat()}
 async function loadCat(){
   $('#catalog').insertAdjacentHTML('beforeend',skel(cat.page===1?8:4).replaceAll('class="card"','class="card skc"'));
   const sort=$('#sort').value.replace('first_air_date',cat.type==='movie'?'primary_release_date':'first_air_date');
@@ -829,18 +841,18 @@ async function loadCat(){
   try{
     const d=await tmdb('/discover/'+cat.type,{watch_region:S.region,with_watch_providers:cat.prov,with_watch_monetization_types:'flatrate|free|ads',sort_by:sort,page:cat.page,'vote_count.gte':sort.startsWith('vote')?50:0,...(sort.includes('date')?{[cat.type==='movie'?'primary_release_date.lte':'first_air_date.lte']:today}:{})});
     rm();
-    const p=cat.provs.find(x=>x.provider_id==cat.prov);
-    $('#catinfo').textContent=d.total_results.toLocaleString('es-ES')+(cat.type==='tv'?' series':' películas')+' en '+(p?.provider_name||'')+' · '+$('#region').selectedOptions[0].text;
+    const names=cat.provs.filter(x=>(S.myprovs||[]).includes(String(x.provider_id))).map(x=>PN[x.provider_name]||x.provider_name);
+    $('#catinfo').textContent=d.total_results.toLocaleString('es-ES')+(cat.type==='tv'?' series':' películas')+' en '+(names.length>2?names.slice(0,-1).join(', ')+' y '+names[names.length-1]:names.join(' y '))+' · '+$('#region').selectedOptions[0].text+(names.length>1?' · toca una plataforma para quitarla o añadirla':'');
     const n0=$('#catalog').children.length;
     $('#catalog').insertAdjacentHTML('beforeend',d.results.map(r=>card(fromTmdb(r,cat.type))).join(''));
     [...$('#catalog').children].slice(n0).forEach((c,i)=>c.style.setProperty('--i',i%16));
     $('#more').hidden=cat.page>=Math.min(d.total_pages,500);
   }catch(err){rm();$('#catinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
 }
-$('#provs').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){pickProv(b.dataset.p);b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}});
+$('#provs').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){pickProv(b.dataset.p);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}});
 $('#more').onclick=()=>{cat.page++;loadCat()};
-$('#sort').onchange=()=>cat.prov&&pickProv(cat.prov);
-for(const t of ['tv','movie'])$('#t-'+t).onclick=()=>{cat.type=t;$('#t-tv').classList.toggle('on',t==='tv');$('#t-movie').classList.toggle('on',t==='movie');cat.prov&&pickProv(cat.prov)};
+$('#sort').onchange=()=>reloadCat();
+for(const t of ['tv','movie'])$('#t-'+t).onclick=()=>{cat.type=t;$('#t-tv').classList.toggle('on',t==='tv');$('#t-movie').classList.toggle('on',t==='movie');reloadCat()};
 
 /* ---------- siguiendo ---------- */
 function renderFollows(){
