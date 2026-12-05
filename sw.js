@@ -1,7 +1,7 @@
 // What's Nxt: guarda la app para abrirla sin conexión y avisa de versiones nuevas.
 // Las llamadas a TMDB/TVmaze siempre van a la red.
-const CACHE = 'whatsnxt-1.27.1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png?v=2', './icons/icon-512.png?v=2', './icons/apple-touch-icon.png?v=2', './icons/favicon-32.png?v=2'];
+const CACHE = 'whatsnxt-1.28.0';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png?v=3', './icons/icon-512.png?v=3', './icons/apple-touch-icon.png?v=3', './icons/favicon-32.png?v=3'];
 self.addEventListener('install', e => {
   // No se activa sola: la app muestra «Hay una versión nueva» y el usuario decide.
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))));
