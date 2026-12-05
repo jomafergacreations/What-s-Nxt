@@ -909,7 +909,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.45.0';
+const VERSION='1.45.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2348,6 +2348,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.45.1',items:['Videojuegos: vuelven las grandes producciones (GTA VI, Cyberpunk…). Solo se ocultan los juegos eróticos pequeños y con muy pocos jugadores.']},
  {v:'1.45.0',items:['Libros: el buscador y las listas de autores muestran primero las ediciones en castellano.','Sagas de libros: si un libro pertenece a una saga (Harry Potter, Tierra Media, Canción de hielo y fuego, Dune, Narnia, The Witcher, Reina Roja, Kingsbridge…), su ficha lo indica y puedes ver todos en orden de publicación o cronológico. También salen al buscar el nombre de la saga.']},
  {v:'1.44.0',items:['Videojuegos más rápido: lo que ya has visto se abre al instante y se actualiza por detrás, y al entrar en Videojuegos se precargan Lanzamientos y Explorar.']},
  {v:'1.43.1',items:['Videojuegos: se ocultan por completo los juegos eróticos o pornográficos.']},
@@ -2793,7 +2794,8 @@ const GGT={Action:'Acción',Adventure:'Aventura',RPG:'Rol',Shooter:'Disparos',Pu
 /* fuera cualquier juego erótico o pornográfico (petición del usuario): clasificación «Adults Only» de ESRB, etiquetas de RAWG y título */
 const NSFWT=new Set(['nsfw','sexual-content','nudity','hentai','erotic','erotica','porn','pornographic','adult','adults-only','eroge','sex','sexy','lewd','fanservice','ecchi','strip','stripping','dating-sim-adult','mature-sexual-content','18','18-plus']);
 const NSFWR=/\b(hentai|porn|porno|xxx|sex|sexy|erotic|eroge|nsfw|lewd|strip ?poker|nude|nudity|waifu|ecchi|futanari|milf|harem)\b/i;
-const nsfw=g=>g.esrb_rating?.slug==='adults-only'||(g.tags||[]).some(t=>NSFWT.has(t.slug))||NSFWR.test(g.name||'')||NSFWR.test(g.slug||'');
+/* decisión del usuario: NO tocar las grandes producciones (GTA VI, Cyberpunk… llevan etiquetas de desnudos): las etiquetas solo cuentan en juegos pequeños (sin Metacritic y con menos de 3000 jugadores en RAWG) */
+const nsfw=g=>NSFWR.test(g.name||'')||((g.esrb_rating?.slug==='adults-only'||(g.tags||[]).some(t=>NSFWT.has(t.slug)))&&!g.metacritic&&(g.added||0)<3000);
 const fromRW=g=>({x:nsfw(g),ad:g.added||0,id:String(g.id),t:g.name||'',c:g.background_image||'',d:g.released||'',y:(g.released||'').slice(0,4),tba:!!g.tba,pl:(g.parent_platforms||[]).map(p=>p.platform.name),gen:(g.genres||[]).map(x=>GGT[x.name]||x.name),r:g.rating||0,mc:g.metacritic||0,pt:g.playtime||0});
 const gReg=g=>{const o=GM.get(g.id);GM.set(g.id,o?{...o,...Object.fromEntries(Object.entries(g).filter(([,x])=>x!==''&&x!==0&&!(Array.isArray(x)&&!x.length)))}:g);return g.id};
 /* RAWG es lento: lo ya visto se muestra al instante desde la caché (hasta 7 días) y se actualiza por detrás para la próxima vez */
@@ -2803,12 +2805,12 @@ async function rwNet(u,ck,signal){
   if(r.status===401||r.status===403)throw new Error('RAWG no acepta la clave. Revísala en Videojuegos → Inicio.');
   if(!r.ok)throw new Error('RAWG respondió '+r.status);
   const d=await r.json();
-  for(const k in S.cache)if(k.startsWith('rw:')||k.startsWith('rw2:')||(k.startsWith('rw3:')&&Date.now()-S.cache[k].t>RWMAX))delete S.cache[k];
+  for(const k in S.cache)if(k.startsWith('rw:')||k.startsWith('rw2:')||k.startsWith('rw3:')||(k.startsWith('rw4:')&&Date.now()-S.cache[k].t>RWMAX))delete S.cache[k];
   const v=d.results?{n:d.count||0,next:!!d.next,items:d.results.map(fromRW)}:{...d,description_raw:(d.description_raw||'').slice(0,4000),description:undefined,tags:(d.tags||[]).map(t=>({slug:t.slug})),ratings:undefined,reactions:undefined};
   S.cache[ck]={t:Date.now(),v};saveLocal();return v}
 async function rw(path,params={},ttl=6*36e5,signal){if(!S.rawg)throw new Error('Falta tu clave de RAWG.');
   const u=new URL(RW+path);const p={page_size:20,...params};for(const k in p)if(p[k]!==''&&p[k]!==undefined)u.searchParams.set(k,p[k]);
-  const ck='rw3:'+path+'?'+u.searchParams.toString(),c=S.cache[ck];u.searchParams.set('key',S.rawg);
+  const ck='rw4:'+path+'?'+u.searchParams.toString(),c=S.cache[ck];u.searchParams.set('key',S.rawg);
   if(c&&Date.now()-c.t<ttl)return c.v;
   if(c&&Date.now()-c.t<RWMAX){if(!RWQ.has(ck)){RWQ.set(ck,1);rwNet(u,ck).catch(()=>{}).finally(()=>RWQ.delete(ck))}return c.v}
   return rwNet(u,ck,signal)}
