@@ -476,6 +476,46 @@ img.fade.ld{opacity:1;filter:none}
 .ffoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
 .ffoot .lnk{text-decoration:underline;font-weight:600}.ffoot .pri{flex:1;max-width:240px;text-transform:uppercase;letter-spacing:.04em;font-size:14px;border-radius:4px}
 /* «Quiero empezar a ver anime» */
+/* «¿No sabes qué ver?»: burbuja de Inicio y ruleta */
+.rndbtn{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;width:100%;min-height:84px;margin:4px 0 18px;padding:14px 16px;text-align:left;white-space:normal;border:0;border-radius:22px;color:#fff;
+  background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--red) 70%,#ffd23f) 0%,var(--red) 45%,color-mix(in srgb,var(--red) 55%,#2b0a3d) 100%);box-shadow:0 10px 28px -12px color-mix(in srgb,var(--red) 80%,transparent)}
+.rndbtn::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgb(255 255 255/.28) 45%,transparent 60%);transform:translateX(-100%);animation:rshine 3.6s ease-in-out infinite 1s}
+.rndbtn::after{content:"";position:absolute;right:-30px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgb(255 255 255/.10);box-shadow:-200px 90px 0 -40px rgb(255 255 255/.07)}
+.rndbtn>*{position:relative;z-index:1}
+.rndbtn b{display:block;font-family:'Big Shoulders Display','Big Shoulders',system-ui,sans-serif;font-size:24px;line-height:1.05;text-transform:uppercase;letter-spacing:.01em}
+.rndbtn .small{display:block;margin-top:3px;color:rgb(255 255 255/.88);font-weight:500}
+.rdice{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:#fff;color:var(--red);box-shadow:0 6px 16px -6px rgb(0 0 0/.45);animation:rwob 2.8s ease-in-out infinite}
+.rgo{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgb(255 255 255/.2);font-size:24px;line-height:1}
+.rndbtn:active{transform:scale(.98)}
+@keyframes rshine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes rwob{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-14deg)}84%{transform:rotate(12deg)}92%{transform:rotate(-6deg)}}
+:root.ani .rndbtn{background:linear-gradient(135deg,#ff2e88,#7b2ff7);font-family:inherit}
+:root.ani .rndbtn b{font-family:'Dela Gothic One',system-ui,sans-serif;font-size:16px;line-height:1.2}
+.rndp .pbody{text-align:center}
+.rtype{display:inline-flex;gap:4px;padding:4px;margin:4px auto 18px;border-radius:999px;background:var(--panel2)}
+.rtype button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--ink);font-weight:600}
+.rtype button.on{background:var(--red);color:#fff}
+.rstage{position:relative;width:200px;height:300px;margin:0 auto;border-radius:18px;overflow:hidden;background:var(--panel2);box-shadow:0 18px 40px -18px rgb(0 0 0/.6)}
+.rstage::after{content:"";position:absolute;inset:0;border-radius:18px;box-shadow:inset 0 0 0 3px var(--red);pointer-events:none}
+.rstrip{display:flex;flex-direction:column}
+.rstrip>div{flex:0 0 300px;height:300px;background:var(--panel2) center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-weight:700;padding:12px}
+.rstage.spin .rstrip{filter:blur(1.2px)}
+.rstage.landed{animation:rpop .5s cubic-bezier(.2,1.6,.4,1)}
+.rstage.landed::before{content:"";position:absolute;inset:-40%;z-index:2;pointer-events:none;background:radial-gradient(circle,rgb(255 255 255/.55),transparent 55%);animation:rflash .7s ease-out forwards}
+@keyframes rpop{0%{transform:scale(.94)}100%{transform:scale(1)}}
+@keyframes rflash{from{opacity:1}to{opacity:0}}
+.rspark{position:absolute;left:50%;top:150px;width:8px;height:8px;border-radius:2px;pointer-events:none;animation:rsp .9s ease-out forwards}
+@keyframes rsp{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
+.rres{min-height:150px;margin-top:16px}
+.rres h3{margin:0;font-size:24px;line-height:1.1}
+.rres .rmeta{margin:6px 0 10px;color:var(--soft);font-size:14px}
+.rres .rmeta b{color:var(--ink)}
+.rres p{margin:0 auto;max-width:34em;text-align:left;font-size:14px;line-height:1.45;color:var(--soft);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.rbtns{display:flex;gap:10px;justify-content:center;margin:16px 0 6px}
+.rbtns button{flex:1;max-width:180px;min-height:48px}
+.ragain svg{vertical-align:-5px;margin-right:6px}
+.rres.wait{opacity:.35}
+@media(prefers-reduced-motion:reduce){.rndbtn::before,.rdice{animation:none}}
 .stbtn{display:none}
 :root.ani .stbtn{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;min-height:64px;margin:6px 0 14px;padding:10px 16px;text-align:left;white-space:normal;border:0;border-radius:16px;color:#fff;background:linear-gradient(115deg,#ff2e88,#b23bff 70%,#5a4bff)}
 :root.ani .stbtn>span:first-child{font-size:24px}
@@ -590,6 +630,7 @@ button:active{transform:scale(.96)}
   <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-ref" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></symbol>
 </svg>
 <header>
   <h1><a href="#inicio"><svg class="lg" viewBox="0 0 200 200" aria-hidden="true"><path d="M52 52l72 48-72 48z" fill="currentColor" stroke="currentColor" stroke-width="14" stroke-linejoin="round"/><rect x="132" y="52" width="18" height="96" rx="4" fill="currentColor"/></svg>What's Nxt</a></h1>
@@ -611,6 +652,7 @@ button:active{transform:scale(.96)}
   <section class="view" id="v-inicio">
     <div class="hello"><h2 id="hi">Hola</h2><p class="muted" id="hisum"></p></div>
     <button class="stbtn" data-start type="button"><span>✦</span><span><b>Quiero empezar a ver anime</b><span class="muted small">Los más recomendados para empezar, por género, duración y época</span></span><span class="chev" aria-hidden="true">›</span></button>
+    <button class="rndbtn" data-rnd type="button"><span class="rdice" aria-hidden="true"><svg width="34" height="34"><use href="#i-dice"/></svg></span><span><b>¿No sabes qué ver?</b><span class="small">Pulsa este botón y te elegimos algo de tus plataformas</span></span><span class="rgo" aria-hidden="true">›</span></button>
     <div id="h-chg"></div>
     <div id="h-hero"></div>
     <div id="h-pending"></div>
@@ -697,7 +739,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.36.0';
+const VERSION='1.37.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1900,6 +1942,59 @@ async function stResolve(x){if(x.f)return x.f;const ck='st:'+x.q,c=S.cache[ck];
   const R=(d.results||[]),r=R.find(isAniR)||R[0];if(!r)return null;
   x.f=fromTmdb(r,x.t);x.f.ani=true;S.cache[ck]={t:Date.now(),v:x.f};saveLocal();return x.f}
 document.addEventListener('click',e=>{if(e.target.closest('[data-start]'))startSheet()});
+/* «¿No sabes qué ver?»: ruleta de series y películas de las plataformas del usuario */
+const RND={type:'any',pool:{},busy:false};
+async function rndPool(t){const k=t+':'+(S.myprovs||[]).join('|')+(S.anime?':a':'');if(RND.pool[k]?.length>4)return RND.pool[k];
+  const P={...(S.anime?{with_genres:'16',with_origin_country:'JP'}:{}),sort_by:'popularity.desc','vote_average.gte':S.anime?7:6.6,'vote_count.gte':t==='movie'?150:60,watch_region:S.region,with_watch_monetization_types:'flatrate|free|ads'};
+  if((S.myprovs||[]).length)P.with_watch_providers=S.myprovs.join('|');
+  const d1=await tmdb('/discover/'+t,P),tp=Math.min(d1.total_pages||1,15);
+  const pg=tp>1?1+Math.floor(Math.random()*tp):1,d2=pg>1?await tmdb('/discover/'+t,{...P,page:pg}):{results:[]};
+  const L=(d1.results||[]).concat(d2.results||[]).filter(r=>r.poster_path&&(S.anime?isAniR(r):!isAniR(r))).map(r=>({r,f:fromTmdb(r,t)})).filter(x=>!isF(x.f));
+  for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
+  return RND.pool[k]=L}
+function rndSheet(){
+  if(!S.key){toast('Añade tu clave de TMDB en Ajustes para usar la ruleta');return}
+  cur=null;$('#panel').className='panel tall rndp';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
+  const T=[['any','Lo que sea'],['tv','Serie'],['movie','Película']];
+  $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>¿Qué vemos hoy?</h2><p class="muted small">Te elegimos algo bien valorado de tus plataformas${S.anime?' (solo anime)':''}.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
+   <div class="pbody"><div class="rtype">${T.map(([v,l])=>`<button data-rt="${v}" class="${RND.type===v?'on':''}">${l}</button>`).join('')}</div>
+   <div class="rstage" id="rstage"><div class="rstrip" id="rstrip"><div>${ico('i-dice',56)}</div></div></div>
+   <div class="rres" id="rres"></div>
+   <div class="rbtns"><button class="pri ragain" id="ragain">${ico('i-dice',20)}Otra vez</button><button id="ropen" disabled>Ver ficha</button></div></div>`;
+  $('#panel').scrollTop=0;rndSpin()}
+async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),strip=$('#rstrip'),res=$('#rres');
+  res.classList.add('wait');$('#ropen').disabled=true;st.classList.remove('landed');
+  try{const t=RND.type==='any'?(Math.random()<.5?'tv':'movie'):RND.type;let L=await rndPool(t);
+    if(!L.length&&RND.type==='any'){L=await rndPool(t==='tv'?'movie':'tv')}
+    if(!$('#rstage'))return;
+    if(!L.length){res.classList.remove('wait');res.innerHTML='<p class="muted">No he encontrado nada en tus plataformas. Prueba con otro tipo o añade plataformas en el Catálogo.</p>';return}
+    const pick=L.pop(),filler=[];const all=Object.values(RND.pool).flat();
+    for(let i=0;i<13;i++){const x=all[Math.floor(Math.random()*all.length)]||pick;filler.push(x.f.poster)}
+    const frames=filler.concat(pick.f.poster);
+    strip.style.transition='none';strip.style.transform='translateY(0)';
+    strip.innerHTML=frames.map(u=>`<div style="background-image:url('${esc(u)}')"></div>`).join('');
+    void strip.offsetWidth;
+    const red=matchMedia('(prefers-reduced-motion: reduce)').matches,end=-(frames.length-1)*300;
+    await new Promise(ok=>{if(red){strip.style.transform=`translateY(${end}px)`;return ok()}
+      st.classList.add('spin');strip.style.transition='transform 2.4s cubic-bezier(.15,.75,.2,1)';strip.style.transform=`translateY(${end}px)`;
+      setTimeout(()=>st.classList.remove('spin'),1500);const fin=()=>{strip.removeEventListener('transitionend',fin);ok()};strip.addEventListener('transitionend',fin);setTimeout(fin,2700)});
+    if(!$('#rstage'))return;
+    st.classList.add('landed');
+    if(!red)for(let i=0;i<18;i++){const sp=document.createElement('span');sp.className='rspark';const a=Math.random()*Math.PI*2,r=120+Math.random()*90;
+      sp.style.cssText=`--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;background:${['var(--red)','#ffd23f','#fff','#7df9ff'][i%4]};margin-left:-4px`;st.parentNode.append(sp);setTimeout(()=>sp.remove(),950)}
+    const {r,f}=pick;reg(f);RND.cur=f;
+    const g=(r.genre_ids||[]).map(id=>GEN[id]).filter(Boolean).slice(0,3).join(' · ');
+    res.classList.remove('wait');
+    res.innerHTML=`<h3>${esc(f.name)}</h3><div class="rmeta">${f.type==='movie'?'Película':'Serie'}${f.year?' · '+f.year:''}${r.vote_average?' · <b>★ '+r.vote_average.toFixed(1)+'</b>':''}${g?'<br>'+esc(g):''}</div>${r.overview?`<p>${esc(r.overview)}</p>`:''}`;
+    $('#ropen').disabled=false;
+  }catch(err){res.classList.remove('wait');res.innerHTML='<p class="err">'+esc(err.message)+'</p>'}
+  finally{RND.busy=false}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-rnd]')){rndSheet();return}
+  if(!e.target.closest('.rndp'))return;
+  const t=e.target.closest('[data-rt]');if(t){RND.type=t.dataset.rt;$('#panel').querySelectorAll('[data-rt]').forEach(b=>b.classList.toggle('on',b===t));rndSpin();return}
+  if(e.target.closest('#ragain')){rndSpin();return}
+  if(e.target.closest('#ropen')&&RND.cur)openSheet(RND.cur)});
+
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-stq]');if(!b)return;const x=START[+b.dataset.stq];
   if(!S.key){toast('Añade tu clave de TMDB en Ajustes para abrir las fichas');return}
   try{const f=await stResolve(x);if(f){reg(f);openSheet(f)}else toast('No lo encuentro en TMDB')}catch(err){toast(err.message)}});
@@ -2068,6 +2163,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.37.0',items:['Nuevo en Inicio: «¿No sabes qué ver?». Pulsa el botón y una ruleta te elige una serie o película bien valorada de tus plataformas. Puedes pedir solo series o solo películas, tirar otra vez o abrir su ficha.']},
  {v:'1.36.0',items:['Nuevos filtros en el catálogo: «Basado en» hechos reales o en libros (dentro de Filtrar y ordenar).']},
  {v:'1.35.0',items:['Filtros del catálogo más claros: un botón «Filtrar» abre el panel «Filtrar y ordenar» con secciones plegables (Ordenar por, Género, Época y Puntuación).','Puedes marcar varios géneros a la vez, y el botón de abajo te dice cuántos resultados vas a ver antes de aplicarlo.','Los filtros activos aparecen debajo como etiquetas que se quitan con un toque.']},
  {v:'1.34.2',items:['La portada ya no parpadea al abrir una ficha mientras termina de cargar sus datos.']},
