@@ -372,6 +372,24 @@ button.lnk{border:0;min-height:36px;padding:0;color:var(--red);font-weight:700;m
 .ftabs button.on::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--red)}
 .tabp{padding-top:8px;min-height:40vh}
 .tabp>.hs:first-child,.tabp>.sec:first-child{margin-top:8px}
+/* ---------- puntuaciones del usuario (películas, temporadas y series enteras) ---------- */
+#rate{z-index:80}
+#rtdel[hidden]{display:none}
+.rtp{text-align:center;padding:22px 20px 18px!important}
+.rtp .rk{margin:0;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.rtp h3{margin:4px 0 14px;font-size:26px;line-height:1.1}
+.rst{display:flex;justify-content:center;gap:4px}
+.rst button{min-height:0;width:52px;height:56px;padding:0;border:0;background:none;font-size:44px;line-height:1;color:var(--line);transition:color .15s,transform .2s cubic-bezier(.2,1.6,.4,1)}
+.rst button.on{color:#f5b700}
+.rst button.hit{transform:scale(1.25)}
+.rlab{min-height:1.4em;margin:6px 0 12px;font-weight:700}
+.rtp .row{justify-content:center}
+.mynote{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:4px 0 10px;padding:8px 14px;border:1px dashed var(--line);border-radius:14px;background:none;justify-content:flex-start;font-weight:600;white-space:normal;text-align:left}
+.mynote.has{border-style:solid;background:var(--panel)}
+.mynote .ms{color:#f5b700;font-size:20px;letter-spacing:2px}.mynote .ms i{font-style:normal;color:var(--line)}
+.mynote .muted{font-weight:600}
+.seasons .ss .myr{position:absolute;right:6px;bottom:6px;z-index:1;background:rgba(0,0,0,.72);color:#f5b700;font-size:12px;font-weight:800;padding:3px 7px;border-radius:999px}
+
 /* sugerencias del buscador mientras se escribe (lo más conocido primero) */
 .suggw{position:sticky;top:0;z-index:6;height:0}
 .sugg{position:absolute;left:0;right:0;top:6px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -14px rgba(0,0,0,.55);overflow:hidden;animation:fadein .15s both}
@@ -588,6 +606,11 @@ img.fade.ld{opacity:1;filter:none}
 :root.ani .rndbtn{background:linear-gradient(135deg,#ff2e88,#7b2ff7);font-family:inherit}
 :root.ani .rndbtn b{font-family:'Dela Gothic One',system-ui,sans-serif;font-size:15px;line-height:25.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rndp .pbody{text-align:center}
+.rpick{display:grid;gap:12px;margin:8px 0 12px}
+.rpick button{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;justify-content:normal;min-height:84px;padding:12px 16px;border:1.5px solid var(--line);border-radius:20px;background:var(--panel);text-align:left;white-space:normal;font-weight:inherit}
+.rpick button:active{border-color:var(--red);transform:scale(.98)}
+.rpick .re{font-size:34px;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--panel2)}
+.rpick b{display:block;font-size:19px}
 .rtype{display:inline-flex;gap:4px;padding:4px;margin:4px auto 18px;border-radius:999px;background:var(--panel2)}
 .rtype button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--ink);font-weight:600}
 .rtype button.on{background:var(--red);color:#fff}
@@ -827,6 +850,12 @@ button:active{transform:scale(.96)}
 
 <div class="sheet" id="sheet" hidden><div class="scrim" data-close></div><div class="panel" role="dialog" aria-modal="true" id="panel"></div><button class="fx" id="fx" data-close aria-label="Cerrar"><svg width="20" height="20"><use href="#i-x"/></svg></button></div>
 <div id="upd" hidden role="status"><img src="icons/icon-192.png?v=3" alt=""><span>Nueva versión disponible</span><button id="updgo">Actualizar</button><button id="updlater" aria-label="Más tarde"><svg width="16" height="16"><use href="#i-x"/></svg></button></div>
+<div class="sheet dialog" id="rate" hidden><div class="scrim"></div><div class="panel rtp" role="dialog" aria-modal="true" aria-labelledby="rtt">
+  <p class="rk" id="rtk"></p><h3 id="rtt"></h3>
+  <div class="rst" id="rst" role="radiogroup" aria-label="Tu puntuación"><button type="button" data-st="1" aria-label="1 de 5">★</button><button type="button" data-st="2" aria-label="2 de 5">★</button><button type="button" data-st="3" aria-label="3 de 5">★</button><button type="button" data-st="4" aria-label="4 de 5">★</button><button type="button" data-st="5" aria-label="5 de 5">★</button></div>
+  <p class="rlab" id="rtl">&nbsp;</p>
+  <div class="row"><button class="ghost" id="rtdel" hidden>Quitar nota</button><button class="ghost" id="rtno">Ahora no</button></div>
+</div></div>
 <div class="sheet dialog" id="conf" hidden><div class="scrim"></div><div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="cft">
   <h3 id="cft"></h3>
   <p class="muted" id="cfx"></p>
@@ -836,7 +865,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.51.0';
+const VERSION='1.52.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1480,6 +1509,48 @@ function setSeen(f,list,val){
   for(const [s,e] of list){if(val)m[s+'-'+e]=1;else delete m[s+'-'+e]}
   if(!Object.keys(m).length)delete S.seen[k];save();
 }
+/* ---------- puntuaciones (pedido del usuario): al marcar algo como visto se pide nota de 1 a 5.
+   Películas: una nota. Series: por temporada al completarla; si se marca la serie entera de una vez, nota global.
+   S.rate[clave]={m|all:n, s:{temporada:n}, t:fecha} (se sincroniza) */
+const RLAB=['','Mala','Floja','Está bien','Muy buena','Obra maestra'];
+const rateOf=f=>(S.rate||{})[fkey(f)]||{};
+const starsTx=n=>'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i>';
+function setRate(f,which,n){const R=S.rate||(S.rate={}),k=fkey(f),o=R[k]||{};
+  if(which==='m'||which==='all'){if(n)o[which]=n;else delete o[which]}else{const s=o.s||(o.s={});if(n)s[which]=n;else delete s[which];if(!Object.keys(s).length)delete o.s}
+  o.t=Date.now();if(Object.keys(o).filter(x=>x!=='t').length)R[k]=o;else{R[k]={t:o.t,x:1}}save()}
+const curRate=(f,w)=>{const o=rateOf(f);return w==='m'||w==='all'?o[w]||0:o.s?.[w]||0};
+function askRate(f,which){
+  const c=$('#rate'),w=which==null?'m':which,v0=curRate(f,w);
+  $('#rtk').textContent=w==='m'?(kAni(f)?'Película de anime':'Película'):w==='all'?(kAni(f)?'Anime completo':'Serie completa'):'Temporada '+w;
+  $('#rtt').textContent=f.name;$('#rtdel').hidden=!v0;
+  const B=[...c.querySelectorAll('[data-st]')],paint=n=>{B.forEach((b,i)=>b.classList.toggle('on',i<n));$('#rtl').textContent=n?RLAB[n]:'¿Qué te ha parecido?'};paint(v0);
+  c.hidden=false;let done=false;
+  const close=()=>{if(done)return;done=true;c.hidden=true;B.forEach(b=>b.onclick=b.onpointerenter=null);$('#rtno').onclick=$('#rtdel').onclick=c.querySelector('.scrim').onclick=null;
+    if(cur&&cur.f&&fkey(cur.f)===fkey(f))drawSheet(true);if(curView()==='siguiendo')renderFollows()};
+  B.forEach((b,i)=>{b.onclick=()=>{const n=i+1;paint(n);b.classList.add('hit');setRate(f,w,n);setTimeout(()=>{b.classList.remove('hit');close();toast('Nota guardada: '+'★'.repeat(n))},450)}});
+  $('#rtno').onclick=close;c.querySelector('.scrim').onclick=close;
+  $('#rtdel').onclick=()=>{setRate(f,w,0);close();toast('Nota quitada')};
+}
+/* temporadas completas (todos sus capítulos emitidos vistos) */
+function seasonsDone(f,v){if(!v||f.type!=='tv')return [];const by={};for(const [a,e] of aired(v))(by[a]||(by[a]=[])).push(e);
+  return Object.keys(by).map(Number).filter(n=>by[n].every(e=>isSeen(f,n,e)))}
+const rSnap=(f,v)=>f.type==='movie'?(seenOf(f).movie?['m']:[]):seasonsDone(f,v);
+/* tras marcar algo: si se acaba de completar algo, pedir nota */
+function afterSeen(f,v,before,whole){
+  if(f.type==='movie'){if(seenOf(f).movie&&!before.length&&!curRate(f,'m'))setTimeout(()=>askRate(f,'m'),350);return}
+  if(whole){if(!curRate(f,'all'))setTimeout(()=>askRate(f,'all'),350);return}
+  if(!v)return;const now=seasonsDone(f,v),nw=now.filter(n=>!before.includes(n));if(!nw.length)return;
+  const A=aired(v),all=A.length&&A.every(([a,e])=>isSeen(f,a,e));
+  if(all&&nw.length>1){if(!curRate(f,'all'))setTimeout(()=>askRate(f,'all'),350);return}
+  const last=Math.max(...nw);if(!curRate(f,last))setTimeout(()=>askRate(f,last),350)}
+function myNoteHTML(f,v){if(!v)return '';const o=rateOf(f);
+  if(f.type==='movie'){if(!seenOf(f).movie&&!o.m)return '';return `<button class="mynote${o.m?' has':''}" data-myrate="m">${o.m?`<span class="ms">${starsTx(o.m)}</span><span>Tu nota · ${RLAB[o.m]}</span>`:`<span class="ms">${starsTx(0)}</span><span class="muted">La has visto: ¿qué te pareció? Puntúala</span>`}</button>`}
+  const sv=Object.values(o.s||{}),avg=sv.length?sv.reduce((a,b)=>a+b,0)/sv.length:0,done=seasonsDone(f,v),A=aired(v),all=A.length&&A.every(([a,e])=>isSeen(f,a,e));
+  if(!o.all&&!sv.length&&!done.length)return '';
+  if(o.all)return `<button class="mynote has" data-myrate="all"><span class="ms">${starsTx(o.all)}</span><span>Tu nota de la ${kAni(f,v)?'serie':'serie'} · ${RLAB[o.all]}</span></button>`;
+  if(sv.length)return `<button class="mynote has" data-myrate="all"><span class="ms">${starsTx(Math.round(avg))}</span><span>Media de tus temporadas · ${String(Math.round(avg*10)/10).replace('.',',')} <span class="muted small">(${sv.length} puntuada${sv.length>1?'s':''})${all?' · toca para dar nota global':''}</span></span></button>`;
+  return `<button class="mynote" data-myrate="${all?'all':Math.max(...done)}"><span class="ms">${starsTx(0)}</span><span class="muted">${all?'La has terminado: ¿qué te pareció? Puntúala':'Has terminado la temporada '+Math.max(...done)+': puntúala'}</span></button>`}
+
 function aired(v){
   if(v.eps)return v.eps.filter(x=>x[0]>0&&x[2]&&x[2]<=today).map(x=>[x[0],x[1]]);
   const out=[];if(!v.seasons||!v.last)return out;
@@ -2175,7 +2246,13 @@ async function rndPool(t){const k=t+':'+(S.myprovs||[]).join('|')+(S.anime?':a':
   return RND.pool[k]=L}
 function rndSheet(){
   if(!S.key){toast('Añade tu clave de TMDB en Ajustes para usar la ruleta');return}
-  cur=null;$('#panel').className='panel tall rndp';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
+  cur=null;UV=null;PV=null;$('#panel').className='panel tall rndp';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
+  /* primero se pregunta qué le apetece (pedido del usuario): no se gira hasta que elige */
+  const A=S.anime;
+  $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>¿Qué te apetece?</h2><p class="muted small">Elige y la ruleta te busca algo bien valorado de tus plataformas${A?' (solo anime)':''}.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
+   <div class="pbody"><div class="rpick">${[['tv',A?'Un anime':'Una serie',A?'Temporadas para engancharte':'Para engancharte unos días','📺'],['movie',A?'Una peli de anime':'Una película','Para esta noche, de una sentada','🎬'],['any','Lo que sea','Que decida la suerte','🎲']].map(([v,l,d,e])=>`<button data-rpick="${v}"><span class="re" aria-hidden="true">${e}</span><span><b>${l}</b><span class="muted small">${d}</span></span></button>`).join('')}</div></div>`;
+  $('#panel').scrollTop=0}
+function rndStart(type){RND.type=type;
   const T=[['any','Lo que sea'],['tv','Serie'],['movie','Película']];
   $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>¿Qué vemos hoy?</h2><p class="muted small">Te elegimos algo bien valorado de tus plataformas${S.anime?' (solo anime)':''}.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
    <div class="pbody"><div class="rtype">${T.map(([v,l])=>`<button data-rt="${v}" class="${RND.type===v?'on':''}">${l}</button>`).join('')}</div>
@@ -2221,9 +2298,11 @@ async function rndMarkSeen(f){const k=fkey(f),prev=S.seen[k]?{...S.seen[k]}:null
       for(const x of d.seasons||[]){const sn=x.season_number;if(!sn||(le&&sn>le.season_number))continue;const n=le&&sn===le.season_number?le.episode_number:x.episode_count;for(let e=1;e<=n;e++)L.push([sn,e])}}catch(e){}
     if(L.length)setSeen(f,L,true);else S.seen[k]={...(S.seen[k]||{}),all:1}}
   save();toast('«'+f.name+'» marcada como vista','Deshacer',()=>{if(prev)S.seen[k]=prev;else delete S.seen[k];save()},3500);
+  afterSeen(f,null,f.type==='movie'&&prev?.movie?['m']:[],f.type==='tv');
   rndSpin()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-rnd]')){rndSheet();return}
   if(!e.target.closest('.rndp'))return;
+  const pk=e.target.closest('[data-rpick]');if(pk){rndStart(pk.dataset.rpick);return}
   const t=e.target.closest('[data-rt]');if(t){RND.type=t.dataset.rt;$('#panel').querySelectorAll('[data-rt]').forEach(b=>b.classList.toggle('on',b===t));rndSpin();return}
   if(e.target.closest('#ragain')){rndSpin();return}
   if(e.target.closest('#rseen')&&RND.cur){rndMarkSeen(RND.cur);return}
@@ -2269,7 +2348,7 @@ function drawSheet(keepScroll){
       :'<div class="sk skl" style="height:16px;margin-top:10px"></div><div class="sk skl" style="width:70%;height:16px"></div>'}
   let h=`<div class="grab" aria-hidden="true"></div><div class="ph-top">${img(f.poster,'ph')}<div><h2>${fol?`<span class="dot" style="--c:${colOf(f)}"></span>`:''}${esc(f.name)}</h2><div class="muted small">${esc([kindN(f,v),f.year,v?.status].filter(Boolean).join(' · '))}</div>${side}<div>${(v?.provs||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}</div>
     ${big?'':btns}</div>${big?btns:''}
-    <button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pbody">`;
+    <button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pbody">${myNoteHTML(f,v)}`;
   if(!v&&!cur.err)h+='<div class="sk skl" style="height:16px"></div><div class="sk skl" style="width:80%;height:16px"></div><div class="sk skl" style="width:60%;height:16px"></div>';
   if(cur.err)h+=`<p class="err">${esc(cur.err)}</p>`;
   if(v){
@@ -2313,14 +2392,15 @@ function drawSheet(keepScroll){
     if(f.type==='movie')h+=v.events.filter(e=>e.mk!=='orig').map(e=>`<p><b>${esc(e.label)}:</b> ${esc(fmt(e.date,{day:'numeric',month:'long',year:'numeric'}))}</p>`).join('');
     else{
       const p=progress(f,v);
+      if(p.aired&&p.seen<p.aired)EP+=`<div class="row" style="margin:0 0 8px"><button class="sm ghost" data-wholeseen>Marcar ${kAni(f,v)?'el anime':'la serie'} entera como vista</button></div>`;
       EP+=`<div class="row between"><b>${p.seen} de ${p.aired} capítulos emitidos vistos</b>${nxt[0]?`<span class="muted small">Próximo: ${esc(fmt(nxt[0].date,{day:'numeric',month:'short'}))}</span>`:''}</div><div class="prog"><i style="width:${p.aired?Math.round(p.seen/p.aired*100):0}%"></i></div>`;
       const ss=seasonList(v);
       const sp=cur.x?.sp||{},sm=Object.fromEntries((v.seasons||[]).map(s=>[s.n,s])),cnt=n=>sm[n]?.c||(v.eps?v.eps.filter(x=>x[0]===n).length:0),yr=n=>(sm[n]?.date||(v.eps||[]).find(x=>x[0]===n&&x[2])?.[2]||'').slice(0,4);
-      EP+=`<h3 class="sec">Temporadas</h3><div class="seasons">${ss.map(n=>`<button class="ss ${n===cur.season?'on':''}" data-season="${n}" aria-pressed="${n===cur.season}"><span class="pf">${sp[n]||f.poster?`<img src="${esc(sp[n]||f.poster)}" alt="" loading="lazy"${sp[n]?'':' class="dim"'}>`:''}</span><b>Temporada ${n}</b><span class="muted small">${[cnt(n)?cnt(n)+' cap.':'',yr(n)].filter(Boolean).join(' · ')}</span></button>`).join('')}</div>`;
+      EP+=`<h3 class="sec">Temporadas</h3><div class="seasons">${ss.map(n=>`<button class="ss ${n===cur.season?'on':''}" data-season="${n}" aria-pressed="${n===cur.season}"><span class="pf">${sp[n]||f.poster?`<img src="${esc(sp[n]||f.poster)}" alt="" loading="lazy"${sp[n]?'':' class="dim"'}>`:''}${rateOf(f).s?.[n]?`<span class="myr">★ ${rateOf(f).s[n]}</span>`:''}</span><b>Temporada ${n}</b><span class="muted small">${[cnt(n)?cnt(n)+' cap.':'',yr(n)].filter(Boolean).join(' · ')}</span></button>`).join('')}</div>`;
       if(cur.eps===null)EP+='<div style="min-height:60vh">'+'<div class="sk skl" style="height:48px"></div>'.repeat(6)+'</div>';
       else if(cur.eps){
         const av=cur.eps.filter(x=>x[2]&&x[2]<=today),all=av.length&&av.every(([s,e])=>isSeen(f,s,e));
-        if(av.length)EP+=`<div class="row" style="margin:4px 0 8px"><button class="sm ghost" data-sall="${all?0:1}">${all?'Quitar vistos de la temporada':'Marcar temporada como vista'}</button></div>`;
+        if(av.length){const rn=rateOf(f).s?.[cur.season]||0;EP+=`<div class="row" style="margin:4px 0 8px;gap:8px"><button class="sm ghost" data-sall="${all?0:1}">${all?'Quitar vistos de la temporada':'Marcar temporada como vista'}</button>${all?`<button class="sm ghost" data-myrate="${cur.season}">${rn?'★'.repeat(rn)+' Tu nota':'☆ Puntuar temporada'}</button>`:''}</div>`}
         EP+=cur.eps.map(([s,e,d,name])=>{const air=d&&d<=today,sn=isSeen(f,s,e);
           return `<div class="ep${sn?' seen':''}${!air?' fut':''}"><span class="no">${e}</span><div class="tt"><b>${esc(name||'Episodio '+e)}</b><div class="muted small">${d?(air?'':'Se emite el ')+esc(fmt(d,{weekday:air?undefined:'long',day:'numeric',month:'short',year:'numeric'})):'Sin fecha'}</div></div>${air?`<button class="chk${sn?' on':''}" data-ep="${s}-${e}" aria-label="${sn?'Quitar visto':'Marcar visto'}">${ico('i-check')}</button>`:''}</div>`}).join('');
       }
@@ -2339,8 +2419,10 @@ function drawSheet(keepScroll){
   {const nw=P.querySelector('.ph-top img.ph');if(oldPh&&nw&&oldPh.getAttribute('src')===nw.getAttribute('src'))nw.replaceWith(oldPh)}
   if(keepScroll)P.scrollTop=top;else P.scrollTop=0;
 }
-function closeSheet(){
+function closeSheet(force){
   const sh=$('#sheet');if(sh.hidden)return;
+  /* una ficha de actor (o un universo) abierta desde otra ficha vuelve a esa ficha al cerrarse */
+  {const bk=!force&&(PV?.back||UV?.back);if(bk&&!sh.classList.contains('closing')){const P=$('#panel');P.style.transform='';P.classList.remove('drag');$('#sheet .scrim').style.opacity='';PV=null;UV=null;openSheet(bk);return}}
   sh.classList.add('closing');setTimeout(()=>{sh.hidden=true;sh.classList.remove('closing')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:200);
   cur=null;UV=null;PV=null;refreshView();
 }
@@ -2352,21 +2434,27 @@ $('#panel').addEventListener('click',async e=>{
   if(b.dataset.tab){if(cur.tab===b.dataset.tab)return;cur.tab=b.dataset.tab;drawSheet(true);return}
   if(b.dataset.season){cur.season=+b.dataset.season;const sx=$('#panel .seasons')?.scrollLeft||0;await loadSeason();drawSheet(true);const se=$('#panel .seasons');if(se)se.scrollLeft=sx;return}
   if(b.dataset.ep){
-    const [s,ep]=b.dataset.ep.split('-').map(Number),val=!isSeen(f,s,ep);
+    const [s,ep]=b.dataset.ep.split('-').map(Number),val=!isSeen(f,s,ep),sb=rSnap(f,cur.v);
     setSeen(f,[[s,ep]],val);drawSheet(true);
     const nb=$('#panel').querySelector(`[data-ep="${s}-${ep}"]`);nb&&nb.classList.add('pop');
     if(val&&cur.v){const before=aired(cur.v).filter(([a,c])=>(a<s||(a===s&&c<ep))&&!isSeen(f,a,c));
       if(before.length&&await confirmBox('¿Marcar también los anteriores?',`Hay ${before.length} capítulo${before.length>1?'s':''} anterior${before.length>1?'es':''} sin marcar (${seasonsTxt(before)}). ¿Los marcamos como vistos?`,'Sí, marcar todo','Solo este')){setSeen(f,before,true);drawSheet(true);toast(before.length+' capítulos más marcados como vistos','Deshacer',()=>{setSeen(f,before,false);drawSheet(true)})}}
+    if(val&&cur&&cur.f===f)afterSeen(f,cur.v,sb);
     return;
   }
+  if(b.dataset.myrate){const w=b.dataset.myrate;askRate(f,w==='m'||w==='all'?w:+w);return}
+  if(b.hasAttribute('data-wholeseen')&&cur.v){const sb=rSnap(f,cur.v),L=aired(cur.v).filter(([a,c])=>!isSeen(f,a,c));if(!L.length)return;
+    if(!await confirmBox('¿Marcar '+(kAni(f,cur.v)?'el anime':'la serie')+' entera como vista?',`Se marcarán ${L.length} capítulo${L.length>1?'s':''} emitido${L.length>1?'s':''} que te faltan.`,'Sí, marcar todo','Cancelar'))return;
+    setSeen(f,L,true);drawSheet(true);toast('«'+f.name+'» marcada entera como vista','Deshacer',()=>{setSeen(f,L,false);drawSheet(true)});afterSeen(f,cur.v,sb,true);return}
   if(b.dataset.sall){
-    const on=b.dataset.sall==='1',av=cur.eps.filter(x=>x[2]&&x[2]<=today).map(x=>[x[0],x[1]]);
+    const on=b.dataset.sall==='1',av=cur.eps.filter(x=>x[2]&&x[2]<=today).map(x=>[x[0],x[1]]),sb=rSnap(f,cur.v);
     setSeen(f,av,on);drawSheet(true);
     if(on&&cur.v){const before=aired(cur.v).filter(([a,c])=>a<cur.season&&!isSeen(f,a,c));
       if(before.length&&await confirmBox('¿Marcar también las temporadas anteriores?',`Has marcado la temporada ${cur.season}. Quedan ${before.length} capítulos sin marcar en ${seasonsTxt(before)}. ¿Los marcamos todos como vistos?`,'Sí, marcar todo','Solo esta temporada')){
         setSeen(f,before,true);drawSheet(true);toast(before.length+' capítulos más marcados como vistos','Deshacer',()=>{setSeen(f,before,false);drawSheet(true)})}}
+    if(on&&cur&&cur.f===f)afterSeen(f,cur.v,sb);
     return}
-  if(b.dataset.mseen){const val=!seenOf(f).movie;setSeen(f,[['movie','']],false);if(val){S.seen[fkey(f)]={movie:1};save()}else{delete S.seen[fkey(f)];save()}drawSheet(true);return}
+  if(b.dataset.mseen){const val=!seenOf(f).movie;setSeen(f,[['movie','']],false);if(val){S.seen[fkey(f)]={movie:1};save()}else{delete S.seen[fkey(f)];save()}drawSheet(true);if(val)afterSeen(f,null,[]);return}
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet()});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#conf').hidden)$('#cfno').click();else closeSheet()});
@@ -2379,7 +2467,7 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#conf').hidden)
     if(can&&dy>0){e.preventDefault();P.classList.add('drag');P.style.transform=`translateY(${dy}px)`;SC.style.opacity=Math.max(0,1-dy/400)}else if(dy<0)can=false},{passive:false});
   P.addEventListener('touchend',()=>{if(y0==null)return;const v=dy/Math.max(1,Date.now()-t0);y0=null;P.classList.remove('drag');
     if(can&&(dy>120||(dy>40&&v>.5))){P.style.transition='transform .22s ease-in';P.style.transform='translateY(110%)';SC.style.transition='opacity .22s';SC.style.opacity=0;
-      setTimeout(()=>{const sh=$('#sheet');sh.hidden=true;P.style.cssText='';SC.style.cssText='';const wasCur=cur;cur=null;if(wasCur)refreshView()},220)}
+      setTimeout(()=>{const sh=$('#sheet');sh.hidden=true;P.style.cssText='';SC.style.cssText='';const bk=PV?.back||UV?.back;if(bk){PV=null;UV=null;openSheet(bk);return}const wasCur=cur;cur=null;UV=null;PV=null;if(wasCur)refreshView()},220)}
     else{P.style.transition='transform .25s cubic-bezier(.2,.9,.25,1)';P.style.transform='';SC.style.opacity='';setTimeout(()=>{P.style.transition=''},260)}});
 }
 /* al bajar por la ficha pasa a pantalla completa y aparece el botón flotante de cerrar */
@@ -2397,6 +2485,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.52.0',items:['Puntuaciones: al marcar una película como vista te pide nota de 1 a 5 estrellas.','En las series se puntúa por temporadas: cuando terminas una, te pide su nota. Si marcas la serie entera de golpe (botón nuevo «Marcar la serie entera como vista», o desde la ruleta), la nota es global.','Tu nota aparece en la ficha (o la media de tus temporadas) y en cada temporada; tócala para cambiarla o quitarla.','Al cerrar la ficha de un actor (o un universo) abierta desde una serie o película, vuelves a esa ficha en vez de al menú.','La ruleta «¿No sabes qué ver?» primero te pregunta si quieres serie, película o lo que sea, y no gira hasta que eliges.']},
  {v:'1.51.0',items:['El buscador te sugiere mientras escribes: aparece una lista con lo más conocido (series, películas y personas) y con tocar una vas directo a su ficha.','En «Reparto» ahora se puede tocar a cualquier actor para abrir su ficha, también en las series que vienen de TVmaze.']},
  {v:'1.50.0',items:['Nuevas fichas de actores y actrices (y de directores): foto, edad, lugar de nacimiento, biografía, sus obras más importantes y toda su trayectoria por años.','Se abren tocando a cualquiera en la pestaña «Reparto» de una ficha, o buscándolos por su nombre en el buscador (salen en «Personas»).','Respetan el modo: en el normal no aparece su anime y en el modo anime solo sus papeles de anime.']},
  {v:'1.49.2',items:['Cada título se nombra según lo que es: «Ver ficha de la película», «de la serie» o «del anime» en el calendario, y «Película», «Serie», «Anime» o «Película de anime» en fichas, listas, Siguiendo y la ruleta.']},
@@ -2474,8 +2563,9 @@ document.addEventListener('click',e=>{
   const nx=e.target.closest('button[data-next]');
   if(nx){
     const f=ITEMS.get(nx.dataset.next),r=RES.find(x=>fkey(x.f)===nx.dataset.next);if(!f||!r)return;
-    const p=progress(f,r.v);
+    const p=progress(f,r.v),sb=rSnap(f,r.v);
     if(f.type==='movie')S.seen[fkey(f)]={movie:1},save();else if(p.next)setSeen(f,[p.next],true);
+    afterSeen(f,r.v,sb);
     nx.classList.add('on','pop');toast(f.type==='movie'?'«'+f.name+'» vista':`T${p.next[0]} · E${p.next[1]} vista`,'Deshacer',()=>{if(f.type==='movie')delete S.seen[fkey(f)];else setSeen(f,[p.next],false);save();renderCal()});
     setTimeout(renderCal,450);return;
   }
@@ -2523,7 +2613,7 @@ async function authToken(){if(!AU)return null;
   try{setSession(await authApi('token?grant_type=refresh_token',{refresh_token:AU.rt}));return AU.at}catch(e){return null}}
 async function logout(){const t=AU?.at;AU=null;saveAU();if(S.key===PROXY){S.key='';cat.key=null}delete S.syncAt;saveLocal();drawAcct();try{if(t)await authApi('logout',{},t)}catch(e){}toast('Sesión cerrada. Tus series siguen en este móvil.')}
 /* sincronización: series seguidas, vistos y preferencias (nunca la clave de TMDB) */
-const SYNCF=['follows','unf','seen','myprovs','shownprovs','dmode','region'];
+const SYNCF=['follows','unf','seen','rate','myprovs','shownprovs','dmode','region'];
 const syncData=()=>Object.fromEntries(SYNCF.filter(k=>S[k]!==undefined).map(k=>[k,S[k]]));
 var lastSent='',syncT=null,syncing=false;
 function syncSoon(){if(!AU||!supaOn())return;const j=JSON.stringify(syncData());if(j===lastSent)return;clearTimeout(syncT);syncT=setTimeout(pushSync,1500)}
@@ -2543,6 +2633,7 @@ function mergeInto(d,remotePrefs){
   const m=new Map();for(const f of [...(d.follows||[]),...S.follows]){if(!f||!f.src)continue;const k=fkey(f),o=m.get(k);if(!o||(f.at||0)>=(o.at||0))m.set(k,f)}
   S.follows=[...m.values()].filter(f=>!((unf[fkey(f)]||0)>(f.at||0)));S.unf=unf;
   for(const k in d.seen||{})S.seen[k]={...(d.seen[k]||{}),...(S.seen[k]||{})};
+  {const R=S.rate||(S.rate={});for(const k in d.rate||{})if(!R[k]||(d.rate[k].t||0)>(R[k].t||0))R[k]=d.rate[k]}
   for(const k of ['myprovs','shownprovs','dmode','region'])if(d[k]!==undefined&&(remotePrefs||S[k]===undefined))S[k]=d[k]}
 async function pullSync(first){if(!AU||!supaOn())return;
   try{const rows=await rest('GET','?select=data,updated_at&user_id=eq.'+encodeURIComponent(AU.uid));const row=rows[0];
@@ -2592,7 +2683,7 @@ $('#hback').onclick=()=>{$('#q').blur();location.hash=lastNonSearch&&lastNonSear
 const VIEWS=['inicio','calendario','catalogo','buscar','siguiendo','ajustes'];
 const curView=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
 function route(){
-  const v=curView();closeSheet();calmOff();
+  const v=curView();closeSheet(true);calmOff();
   VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));
   $('#tb-buscar').classList.toggle('on',v==='buscar');document.body.classList.toggle('sch',v==='buscar');if(v==='buscar')lastNonSearch=lastNonSearch||'#inicio';else lastNonSearch='#'+v;$('#tb-ajustes').classList.toggle('on',v==='ajustes');
