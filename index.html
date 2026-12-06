@@ -372,6 +372,58 @@ button.lnk{border:0;min-height:36px;padding:0;color:var(--red);font-weight:700;m
 .ftabs button.on::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--red)}
 .tabp{padding-top:8px;min-height:40vh}
 .tabp>.hs:first-child,.tabp>.sec:first-child{margin-top:8px}
+/* ---------- fichas de personas (actores, directores): diseño propio, distinto de las fichas de títulos ---------- */
+button.cast{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:center}
+button.cast .ph{transition:box-shadow .2s}button.cast:active .ph{box-shadow:0 0 0 3px var(--red)}
+.panel.person{--pa:var(--red)}
+.pp-top{position:relative;padding:30px 20px 4px;text-align:center;overflow:hidden}
+.pp-top .pbg{position:absolute;inset:-30px;background-size:cover;background-position:center 20%;filter:blur(30px) saturate(1.3);opacity:.5;transform:scale(1.1)}
+.pp-top::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 20%,var(--bg) 92%)}
+.pp-top>*:not(.pbg):not(.x){position:relative;z-index:1}
+.pp-top .x{z-index:2}
+.pp-best button,.pp-row button,.pp-list button,button.cast{display:block;white-space:normal;min-height:0;border-radius:0;font-weight:inherit;justify-content:normal}
+.pp-list button{display:grid}button.cast{display:flex}
+.pp-top .lnk{display:block;margin:0 auto 10px;padding:0}
+.pp-ph{width:140px;height:140px;border-radius:50%;object-fit:cover;border:4px solid var(--bg);box-shadow:0 0 0 3px var(--pa),0 20px 40px -16px rgba(0,0,0,.7);margin:0 auto 14px;display:grid;place-items:center;background:var(--panel2);font:800 42px/1 Figtree,sans-serif;color:var(--soft)}
+.pp-role{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--pa);margin-bottom:4px}
+.pp-top h2{font-size:clamp(32px,8.5vw,46px);line-height:1.02;margin:0 0 4px;padding:0 30px}
+.pp-top .muted{margin:0}
+.pp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 0}
+.pp-stats div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 4px 10px}
+.pp-stats b{display:block;font:900 30px/1 "Big Shoulders Display",sans-serif;color:var(--ink)}
+.pp-stats span{display:block;margin-top:4px;font-size:10.5px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.pp-body{padding:6px 20px 28px}
+.pp-body h3{font-size:24px;margin:22px 0 10px}
+.pp-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:14px 0 0;font-size:15px}
+.pp-facts dt{color:var(--soft);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.pp-facts dd{margin:0}
+.pp-bio{margin:4px 0 0;line-height:1.55;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.pp-bio.open{display:block}
+.pp-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pp-links a{font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.pp-best{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:4px 20px 6px;scroll-snap-type:x proximity}
+.pp-best::-webkit-scrollbar{display:none}
+.pp-best button{flex:none;width:124px;position:relative;background:none;border:0;padding:0 0 0 24px;color:inherit;text-align:left;scroll-snap-align:start;cursor:pointer}
+.pp-best .n{position:absolute;left:2px;top:88px;font:900 64px/1 "Big Shoulders Display",sans-serif;color:var(--bg);-webkit-text-stroke:2px var(--pa);z-index:1}
+.pp-best img,.pp-best .noimg{width:100px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:var(--panel2);display:block;box-shadow:0 10px 20px -12px rgba(0,0,0,.6)}
+.pp-best b{display:block;font-size:13px;line-height:1.2;margin-top:6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pp-best span{display:block;font-size:11.5px;color:var(--soft);line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pp-list{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:22px}
+.pp-list li{position:relative}
+.pp-list button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;width:100%;background:none;border:0;color:inherit;text-align:left;padding:8px 0 8px 18px;cursor:pointer}
+.pp-list .y{position:absolute;left:-24px;top:50%;transform:translate(-50%,-50%) rotate(-90deg);font:800 11px/1 Figtree,sans-serif;color:var(--soft);letter-spacing:.06em}
+.pp-list li::before{content:"";position:absolute;left:-6px;top:50%;width:10px;height:10px;border-radius:50%;background:var(--pa);transform:translateY(-50%);border:2px solid var(--bg)}
+.pp-list img,.pp-list .noimg{width:44px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;background:var(--panel2);display:block}
+.pp-list b{display:block;font-size:15px;line-height:1.25}
+.pp-list .muted{font-size:13px}
+.pp-row{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;scrollbar-width:none;margin:4px 0 14px;padding:2px 0 4px}
+.pp-row::-webkit-scrollbar{display:none}
+.pp-row button{flex:none;width:84px;background:none;border:0;padding:0;color:inherit;text-align:center;cursor:pointer}
+.pp-row img,.pp-row .ini{width:76px;height:76px;border-radius:50%;object-fit:cover;display:grid;place-items:center;margin:0 auto 6px;background:var(--panel2);box-shadow:0 0 0 2px var(--pa,var(--red));font-weight:800;font-size:22px;color:var(--soft)}
+.pp-row b{display:block;font-size:12.5px;line-height:1.2}
+.pp-row span{display:block;font-size:11px;color:var(--soft)}
+.pp-h{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:6px 0 8px}
+
 .tabp .cast-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 12px;margin:8px 0 12px}
 .tabp .cast-grid .cast{width:auto;align-items:center;text-align:center}
 .tabp .cast-grid .cast .ph{width:88px;height:88px}
@@ -770,7 +822,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.49.2';
+const VERSION='1.50.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1228,10 +1280,10 @@ async function topicParts(U){
   out.sort((a,b)=>b.pop-a.pop);S.cache[ck]={t:Date.now(),v:out};save();return out}
 function sextraHTML(us,ts){if(!us.length&&!ts.length)return '';
   return `<div class="sx-row">${us.map(U=>`<button class="ucard" data-su="${esc(U.id)}">${ico('i-cat',22)}<span><b>${esc(U.name)}</b><span class="muted small">Universo · ${U.kwq?'todas sus películas y series':U.items.length+' títulos en orden'}</span></span></button>`).join('')}${ts.map((T,i)=>`<button class="ucard tp" data-st="${i}">${ico('i-search',20)}<span><b>${esc(T.name)}</b><span class="muted small">Tema · películas y series</span></span></button>`).join('')}</div>`}
-let SX={u:[],t:[]};
+let SX={u:[],t:[]},SP=[];
 let UV=null;
 async function universeSheet(U,back){
-  UV={U,back,mode:UV&&UV.U===U?UV.mode:'rec',res:null};cur=null;
+  UV={U,back,mode:UV&&UV.U===U?UV.mode:'rec',res:null};cur=null;PV=null;
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawUniverse();
   try{UV.res=U.topic?(S.key?await topicParts(U):[]):U.coll?await collParts(U):U.kwq?await kwParts(U):await resolveU(U);
     /* universos y temas son de series y películas normales: fuera el anime (las sagas de una película anime sí son anime) */
@@ -1265,6 +1317,77 @@ $('#panel').addEventListener('click',e=>{if(!UV||cur)return;const b=e.target.clo
   if(b.dataset.umode){UV.mode=b.dataset.umode;drawUniverse();return}
   if(b.hasAttribute('data-uback')){const f=UV.back;UV=null;openSheet(f);return}
   if(b.dataset.uo){const f=ITEMS.get(b.dataset.uo);UV=null;if(f)openSheet(f)}});
+/* ---------- fichas de personas (pedido del usuario: datos y obras más importantes, buscables, diseño distinto) ----------
+   Datos de TMDB /person. Respeta el modo: en normal sin anime, en anime solo anime (seiyūs) */
+let PV=null;
+const DEPT={Acting:['Actor','Actriz','Intérprete'],Directing:['Director','Directora','Dirección'],Writing:['Guionista','Guionista','Guion'],Production:['Productor','Productora','Producción'],Sound:['Músico','Música','Música'],Creator:['Creador','Creadora','Creación'],Camera:['Dir. de fotografía','Dir. de fotografía','Fotografía'],Editing:['Montador','Montadora','Montaje']};
+const deptOf=(d,g)=>{const x=DEPT[d];return x?x[g===2?0:g===1?1:2]:d||''};
+const SELF=/^(self|himself|herself|themselves|él mismo|ella misma|host|narrator \(voice\))\b|\(self\)|\(uncredited\)$/i;
+async function personInfo(id){
+  const ck='p:'+id,c=S.cache[ck];if(c&&Date.now()-c.t<7*864e5)return c.v;
+  const d=await tmdb('/person/'+id,{append_to_response:'combined_credits,external_ids'});
+  let bio=(d.biography||'').trim(),bioEn=0;
+  if(!bio){try{const e=await tmdb('/person/'+id,{language:'en-US'});bio=(e.biography||'').trim();bioEn=bio?1:0}catch(e){}}
+  const m=new Map(),dep=d.known_for_department||'Acting';
+  const add=(r,role,crew)=>{if(!r||!(r.media_type==='tv'||r.media_type==='movie'))return;const gi=r.genre_ids||[];
+    if(gi.includes(10767)||gi.includes(10763))return;/* programas de entrevistas y noticias */
+    if(!crew&&SELF.test(String(role||'').trim()))return;
+    const f=fromTmdb(r,r.media_type),k=fkey(f),o=m.get(k),w={f,role:role||'',vc:r.vote_count||0,pop:r.popularity||0,date:r.release_date||r.first_air_date||'',eps:r.episode_count||0,crew:!!crew};
+    if(!o)m.set(k,w);else if(!o.role.includes(w.role)&&w.role)o.role=[o.role,w.role].filter(Boolean).join(', ')};
+  for(const r of d.combined_credits?.cast||[])add(r,r.character,0);
+  if(dep!=='Acting')for(const r of d.combined_credits?.crew||[])if(/Director|Creator|Screenplay|Writer|Original Music Composer|Producer/.test(r.job||''))add(r,{Director:'Dirección',Creator:'Creación',Screenplay:'Guion',Writer:'Guion','Original Music Composer':'Música',Producer:'Producción'}[r.job]||r.job,1);
+  const v={id,name:d.name,bio,bioEn,born:d.birthday||'',died:d.deathday||'',place:d.place_of_birth||'',dep,g:d.gender||0,img:d.profile_path?IMG+'h632'+d.profile_path:'',
+    imdb:d.external_ids?.imdb_id||'',ig:d.external_ids?.instagram_id||'',works:[...m.values()]};
+  S.cache[ck]={t:Date.now(),v};saveLocal();return v}
+async function personSheet(id,back,seed){
+  if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
+  cur=null;UV=null;PV={id:+id,back,seed:seed||{},p:null,tab:'all',bio:0};
+  const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawPerson();$('#panel').scrollTop=0;
+  try{const p=await personInfo(+id);if(PV&&PV.id===+id){PV.p=p;drawPerson()}}catch(e){if(PV&&PV.id===+id){PV.err=e.message;drawPerson()}}
+}
+const ageOf=(b,d)=>{if(!b)return '';const x=parse(b),y=d?parse(d):new Date();let a=y.getFullYear()-x.getFullYear();if(y.getMonth()<x.getMonth()||y.getMonth()===x.getMonth()&&y.getDate()<x.getDate())a--;return a};
+function drawPerson(){
+  if(!PV)return;const P=$('#panel'),p=PV.p,sd=PV.seed;P.className='panel person tall';
+  const name=p?.name||sd.n||'',img=p?.img||sd.i||'',ini=esc(name.split(' ').map(w=>w[0]).slice(0,2).join(''));
+  const W=(p?.works||[]).filter(w=>!!w.f.ani===!!S.anime);
+  const mv=W.filter(w=>w.f.type==='movie').length,tv=W.filter(w=>w.f.type==='tv').length;
+  const first=W.map(w=>w.date).filter(Boolean).sort()[0];
+  let h=`<div class="grab" aria-hidden="true"></div><div class="pp-top">${img?`<div class="pbg" style="background-image:url('${esc(img)}')"></div>`:''}
+    ${PV.back?`<button class="lnk" data-pback>‹ Volver a «${esc(PV.back.name)}»</button>`:''}
+    ${img?`<img class="pp-ph" src="${esc(img)}" alt="">`:`<span class="pp-ph">${ini}</span>`}
+    <span class="pp-role">${esc(p?deptOf(p.dep,p.g):sd.d||'Persona')}</span><h2>${esc(name)}</h2>
+    ${p&&p.born?`<p class="muted small">${p.died?`${esc(p.born.slice(0,4))} – ${esc(p.died.slice(0,4))}`:`${ageOf(p.born)} años`}${p.place?' · '+esc(p.place.split(',').slice(-1)[0].trim()):''}</p>`:''}
+    <button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button>
+    ${p?`<div class="pp-stats"><div><b>${mv}</b><span>${S.anime?'Pelis anime':'Películas'}</span></div><div><b>${tv}</b><span>${S.anime?'Animes':'Series'}</span></div><div><b>${first?esc(first.slice(0,4)):'—'}</b><span>Desde</span></div></div>`:''}
+  </div><div class="pp-body">`;
+  if(PV.err)h+=`<p class="err">${esc(PV.err)}</p>`;
+  if(!p&&!PV.err)h+=`<div class="sk" style="height:90px;border-radius:14px;margin-top:16px"></div><div class="pp-best" style="margin-top:20px">${'<button><span class="noimg sk"></span></button>'.repeat(4)}</div>`;
+  if(p){
+    const fd=d=>esc(fmt(d,{day:'numeric',month:'long',year:'numeric'}));
+    h+=`<dl class="pp-facts">${p.born?`<dt>Nació</dt><dd>${fd(p.born)}${p.place?'<br><span class="muted">'+esc(p.place)+'</span>':''}</dd>`:''}${p.died?`<dt>Murió</dt><dd>${fd(p.died)} · ${ageOf(p.born,p.died)} años</dd>`:''}<dt>Oficio</dt><dd>${esc(deptOf(p.dep,p.g))}</dd></dl>`;
+    if(p.bio)h+=`<h3>Biografía</h3><p class="pp-bio${PV.bio?' open':''}">${esc(p.bio)}</p>${p.bio.length>320?`<button class="lnk" data-pbio style="padding:6px 0">${PV.bio?'Leer menos':'Leer biografía completa'}</button>`:''}${p.bioEn?'<p class="muted small" style="margin-top:4px">TMDB no tiene su biografía en español; se muestra en inglés.</p>':''}`;
+    if(p.imdb||p.ig)h+=`<div class="pp-links">${p.imdb?`<a href="https://www.imdb.com/name/${esc(p.imdb)}/" target="_blank" rel="noopener">IMDb ↗</a>`:''}${p.ig?`<a href="https://www.instagram.com/${esc(p.ig)}/" target="_blank" rel="noopener">Instagram ↗</a>`:''}</div>`;
+    const best=[...W].sort((a,b)=>b.vc-a.vc||b.pop-a.pop).slice(0,10);
+    const roleTx=w=>w.crew?w.role:w.role?(S.anime?'Voz de ':'')+w.role:'';
+    if(best.length)h+=`<h3>Sus obras más importantes</h3><div class="pp-best">${best.map((w,i)=>`<button data-pw="${esc(reg(w.f))}"><span class="n">${i+1}</span>${w.f.poster?`<img src="${esc(w.f.poster)}" alt="" loading="lazy">`:'<span class="noimg"></span>'}<b>${esc(w.f.name)}</b><span>${esc(roleTx(w)||kindN(w.f))}</span></button>`).join('')}</div>`;
+    const L=W.filter(w=>PV.tab==='all'||w.f.type===PV.tab).sort((a,b)=>(b.date||'0').localeCompare(a.date||'0'));
+    if(W.length){h+=`<h3>Trayectoria</h3><div class="seg" style="margin:0 0 12px"><button data-ptab="all" class="${PV.tab==='all'?'on':''}">Todo · ${W.length}</button><button data-ptab="movie" class="${PV.tab==='movie'?'on':''}">${S.anime?'Películas':'Películas'} · ${mv}</button><button data-ptab="tv" class="${PV.tab==='tv'?'on':''}">${S.anime?'Animes':'Series'} · ${tv}</button></div>`;
+      let ly='';h+=`<ol class="pp-list">${L.slice(0,80).map(w=>{const y=(w.date||'').slice(0,4)||'—',sh=y!==ly;ly=y;
+        return `<li><button data-pw="${esc(reg(w.f))}">${sh?`<span class="y">${esc(y)}</span>`:''}${w.f.poster?`<img src="${esc(w.f.poster)}" alt="" loading="lazy">`:'<span class="noimg"></span>'}<span><b>${esc(w.f.name)}</b><span class="muted">${esc([kindN(w.f),roleTx(w),w.eps>1?w.eps+' cap.':''].filter(Boolean).join(' · '))}</span></span></button></li>`}).join('')}</ol>`;
+      if(L.length>80)h+=`<p class="muted small">Y ${L.length-80} más.</p>`}
+    else h+=`<p class="muted" style="margin-top:20px">${S.anime?'No tiene anime en TMDB. Desactiva el modo anime para ver el resto de su trayectoria.':'No hay títulos suyos fuera del anime. Activa el modo anime para verlos.'}</p>`;
+  }
+  P.innerHTML=h+'</div>';
+}
+$('#panel').addEventListener('click',e=>{if(!PV)return;const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-pbio')){PV.bio=!PV.bio;drawPerson();return}
+  if(b.dataset.ptab){PV.tab=b.dataset.ptab;const st=$('#panel').scrollTop;drawPerson();$('#panel').scrollTop=st;return}
+  if(b.hasAttribute('data-pback')){const f=PV.back;PV=null;openSheet(f);return}
+  if(b.dataset.pw){const f=ITEMS.get(b.dataset.pw);PV=null;if(f)openSheet(f)}});
+/* abrir la ficha de un actor desde el reparto de una ficha */
+$('#panel').addEventListener('click',e=>{if(!cur)return;const b=e.target.closest('[data-person]');if(!b)return;e.stopPropagation();
+  personSheet(b.dataset.person,cur.f,{n:b.querySelector('b')?.textContent||'',i:b.querySelector('img')?.getAttribute('src')||''})});
+
 async function info(f,force){
   const ck=fkey(f),c=S.cache[ck];
   if(!force&&c&&c.v&&c.v.ver===13&&Date.now()-c.t<(c.v.events?.some(e=>e.date>=today&&e.date<=addDays(today,90))?2*3600e3:TTL))return c.v;
@@ -1566,10 +1689,12 @@ async function search(){
   const q=$('#q').value.trim(),my=++sq;
   if(q.length<2){$('#sinfo').textContent='';$('#results').innerHTML='';$('#sextra').innerHTML='';return}
   SX=S.anime?{u:[],t:[]}:{u:univSearch(q),t:topicSearch(q)};$('#sextra').innerHTML=sextraHTML(SX.u,SX.t);
-  $('#sinfo').textContent='Buscando…';$('#results').innerHTML=skel(6);
+  $('#sinfo').textContent='Buscando…';$('#results').innerHTML=skel(6);SP=[];
   try{
     let list;
     if(S.key){const d=await tmdb('/search/multi',{query:q,include_adult:'false'});list=d.results.filter(r=>r.media_type==='tv'||r.media_type==='movie').map(r=>fromTmdb(r));
+      /* personas (actores, directores…): en normal, las conocidas por algo que no es anime; en anime, por anime */
+      SP=d.results.filter(r=>r.media_type==='person'&&(r.known_for||[]).length&&(r.known_for||[]).some(k=>isAniR(k)===!!S.anime)).sort((a,b)=>(b.popularity||0)-(a.popularity||0)).slice(0,10);
       /* modo anime: también por nombre original (romaji o japonés) vía AniList, y el anime primero */
       if(S.anime){try{const A=(await anl(QFIND,{q:q.slice(0,80),f:['TV','TV_SHORT','ONA','MOVIE','OVA']}))?.Page?.media||[];if(my!==sq)return;
         const nrm=t=>String(t||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
@@ -1586,11 +1711,15 @@ async function search(){
     if(my!==sq)return;
     /* el buscador respeta el modo: en anime solo anime; en normal, nada de anime */
     list=list.filter(f=>!!f.ani===!!S.anime);
-    $('#sinfo').textContent=list.length?list.length+' resultados'+(S.key?'':' · solo series (añade tu clave de TMDB para películas)'):'Sin resultados para «'+q+'»'+(S.anime?' en anime. Desactiva el modo anime para buscar el resto.':'. Si es un anime, activa el modo anime.');
+    $('#sinfo').textContent=list.length?list.length+(list.length===1?' resultado':' resultados')+(S.key?'':' · solo series (añade tu clave de TMDB para películas)'):'Sin resultados para «'+q+'»'+(S.anime?' en anime. Desactiva el modo anime para buscar el resto.':'. Si es un anime, activa el modo anime.');
     $('#results').innerHTML=list.map(f=>card(f,f.plat?' · '+esc(f.plat):'')).join('');stag($('#results'));
+    if(SP.length){const ppl=`<p class="pp-h">Personas</p><div class="pp-row" id="ppl">${SP.map(r=>`<button data-person="${r.id}" data-pd="${esc(deptOf(r.known_for_department,r.gender))}">${r.profile_path?`<img src="${IMG}w185${esc(r.profile_path)}" alt="" loading="lazy">`:`<span class="ini">${esc(r.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span>`}<b>${esc(r.name)}</b><span>${esc((r.known_for||[]).filter(k=>isAniR(k)===!!S.anime)[0]?.title||(r.known_for||[]).filter(k=>isAniR(k)===!!S.anime)[0]?.name||'')}</span></button>`).join('')}</div>`;
+      $('#sextra').insertAdjacentHTML('beforeend',ppl);
+      if(!list.length)$('#sinfo').textContent=SP.length+(SP.length>1?' personas':' persona')}
   }catch(err){if(my!==sq)return;$('#results').innerHTML='';$('#sinfo').innerHTML='<span class="err">'+esc(err.message)+'</span>'}
 }
 $('#sextra').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.person){personSheet(b.dataset.person,null,{n:b.querySelector('b')?.textContent||'',i:b.querySelector('img')?.getAttribute('src')||'',d:b.dataset.pd||''});return}
   if(b.dataset.su){const U=KWU[b.dataset.su]||UNIV.find(u=>u.id===b.dataset.su);if(U)universeSheet(U,null)}
   else if(b.dataset.st){const T=SX.t[+b.dataset.st];if(T)universeSheet({id:'t:'+(T.kwid||T.kw),name:T.name,topic:1,kw:T.kw,kwid:T.kwid},null)}});
 $('#sform').onsubmit=e=>{e.preventDefault();clearTimeout(stimer);search();$('#q').blur()};
@@ -1773,7 +1902,7 @@ function renderFollows(){
 let cur=null;
 async function openSheet(f){
   if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
-  UV=null;cur={f,v:null,season:null,eps:null};
+  UV=null;PV=null;cur={f,v:null,season:null,eps:null};
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
   drawSheet();
   try{cur.v=await info(f)}catch(e){cur.err=e.message}
@@ -1795,12 +1924,12 @@ async function extras(f,v){
   if(f.src==='tmdb'&&f.type==='tv'){
     const d=await tmdb('/tv/'+f.id,{append_to_response:'videos,aggregate_credits,recommendations,similar',...vp});
     x.vids=vids(d.videos?.results);x.rec=recs(d,'tv');
-    x.cast=(d.aggregate_credits?.cast||[]).slice(0,20).map(p=>({n:p.name,c:(p.roles||[])[0]?.character||'',i:p.profile_path?IMG+'w185'+p.profile_path:'',e:p.total_episode_count||0}));
+    x.cast=(d.aggregate_credits?.cast||[]).slice(0,20).map(p=>({id:p.id,n:p.name,c:(p.roles||[])[0]?.character||'',i:p.profile_path?IMG+'w185'+p.profile_path:'',e:p.total_episode_count||0}));
     for(const se of d.seasons||[])if(se.poster_path)x.sp[se.season_number]=IMG+'w342'+se.poster_path;
   }else if(f.src==='tmdb'){
     const d=await tmdb('/movie/'+f.id,{append_to_response:'videos,credits,recommendations,similar',...vp});
     x.vids=vids(d.videos?.results);x.rec=recs(d,'movie');
-    x.cast=(d.credits?.cast||[]).slice(0,20).map(p=>({n:p.name,c:p.character||'',i:p.profile_path?IMG+'w185'+p.profile_path:''}));
+    x.cast=(d.credits?.cast||[]).slice(0,20).map(p=>({id:p.id,n:p.name,c:p.character||'',i:p.profile_path?IMG+'w185'+p.profile_path:''}));
   }else{
     const d=await maze('/shows/'+f.id+'?embed[]=cast&embed[]=seasons');
     x.cast=(d._embedded?.cast||[]).slice(0,20).map(p=>({n:p.person?.name||'',c:p.character?.name||'',i:p.character?.image?.medium||p.person?.image?.medium||''}));
@@ -2129,7 +2258,7 @@ function drawSheet(keepScroll){
           if(!x)TR+=`<div class="vgrid"><div class="vid sk" style="height:180px"></div><div class="vid sk" style="height:180px"></div></div>`;
      else TR+=(x.vids.length?`<div class="vgrid">${x.vids.map(t=>`<a class="vid" href="https://www.youtube.com/watch?v=${encodeURIComponent(t.k)}" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/${encodeURIComponent(t.k)}/hqdefault.jpg" alt="" loading="lazy"><i class="play"></i></span><b>${esc(t.n)}</b><span class="muted small">${esc(LG[t.l]||'VO')} · YouTube</span></a>`).join('')}</div>`:`<p class="muted small">${S.key||f.src==='tmdb'?'TMDB no tiene tráileres de este título.':'Los tráileres vienen de TMDB: añade tu clave en Ajustes para verlos aquí.'}</p>`)+`<a class="pill" href="${esc(yt)}" target="_blank" rel="noopener" style="margin:2px 0 6px">Buscar en YouTube ↗</a>`;
           if(!x)CA+=`<div class="cast-grid">${'<div class="cast"><span class="ph sk"></span></div>'.repeat(6)}</div>`;
-     else CA+=x.cast.length?`<div class="cast-grid">${x.cast.map(p=>`<div class="cast">${p.i?`<img class="ph" src="${esc(p.i)}" alt="" loading="lazy">`:`<span class="ph ini">${esc((p.n||'?').split(' ').map(w=>w[0]).slice(0,2).join(''))}</span>`}<b>${esc(p.n)}</b><span class="muted small">${esc(p.c)}${p.e?` · ${p.e} cap.`:''}</span></div>`).join('')}</div>`:'<p class="muted small">Sin datos de reparto.</p>';}
+     else CA+=x.cast.length?`<div class="cast-grid">${x.cast.map(p=>`<${p.id?`button type="button" class="cast" data-person="${p.id}"`:'div class="cast"'}>${p.i?`<img class="ph" src="${esc(p.i)}" alt="" loading="lazy">`:`<span class="ph ini">${esc((p.n||'?').split(' ').map(w=>w[0]).slice(0,2).join(''))}</span>`}<b>${esc(p.n)}</b><span class="muted small">${esc(p.c)}${p.e?` · ${p.e} cap.`:''}</span></${p.id?'button':'div'}>`).join('')}</div>`:'<p class="muted small">Sin datos de reparto.</p>';}
     if(f.type==='movie')h+=v.events.filter(e=>e.mk!=='orig').map(e=>`<p><b>${esc(e.label)}:</b> ${esc(fmt(e.date,{day:'numeric',month:'long',year:'numeric'}))}</p>`).join('');
     else{
       const p=progress(f,v);
@@ -2162,7 +2291,7 @@ function drawSheet(keepScroll){
 function closeSheet(){
   const sh=$('#sheet');if(sh.hidden)return;
   sh.classList.add('closing');setTimeout(()=>{sh.hidden=true;sh.classList.remove('closing')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:200);
-  cur=null;UV=null;refreshView();
+  cur=null;UV=null;PV=null;refreshView();
 }
 function refreshView(){const v=curView();if((v==='calendario'||v==='inicio')&&RES.length)renderAll();if(v==='siguiendo')renderFollows();if(v==='buscar'||v==='catalogo')document.querySelectorAll('.card[data-open]').forEach(c=>{const f=ITEMS.get(c.dataset.open);const has=c.querySelector('.fl');if(f&&isF(f)&&!has)c.querySelector('.pic').insertAdjacentHTML('beforeend',`<span class="fl pop">${ico('i-fol',18)}</span>`);if(f&&!isF(f)&&has)has.remove()})}
 $('#panel').addEventListener('click',async e=>{
@@ -2217,6 +2346,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.50.0',items:['Nuevas fichas de actores y actrices (y de directores): foto, edad, lugar de nacimiento, biografía, sus obras más importantes y toda su trayectoria por años.','Se abren tocando a cualquiera en la pestaña «Reparto» de una ficha, o buscándolos por su nombre en el buscador (salen en «Personas»).','Respetan el modo: en el normal no aparece su anime y en el modo anime solo sus papeles de anime.']},
  {v:'1.49.2',items:['Cada título se nombra según lo que es: «Ver ficha de la película», «de la serie» o «del anime» en el calendario, y «Película», «Serie», «Anime» o «Película de anime» en fichas, listas, Siguiendo y la ruleta.']},
  {v:'1.49.1',items:['Limpieza por dentro: la app borra sola los datos guardados que ya caducaron, para que no se vaya volviendo más lenta con el tiempo. Lo de las series que sigues no se toca.']},
  {v:'1.49.0',items:['El anime ya no se mezcla con las series normales: ningún anime aparece dentro de un universo de series (Takopii no Genzai salía como «Universo Pretty Little Liars»), ni en sus temas de franquicia.','En «Similares», un anime solo sugiere anime y una serie o película normal solo sugiere títulos normales.','Las listas de universos y temas (Marvel, DC, dinosaurios…) ya no incluyen anime.']},
