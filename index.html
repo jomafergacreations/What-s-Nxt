@@ -372,6 +372,19 @@ button.lnk{border:0;min-height:36px;padding:0;color:var(--red);font-weight:700;m
 .ftabs button.on::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--red)}
 .tabp{padding-top:8px;min-height:40vh}
 .tabp>.hs:first-child,.tabp>.sec:first-child{margin-top:8px}
+/* sugerencias del buscador mientras se escribe (lo más conocido primero) */
+.suggw{position:sticky;top:0;z-index:6;height:0}
+.sugg{position:absolute;left:0;right:0;top:6px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -14px rgba(0,0,0,.55);overflow:hidden;animation:fadein .15s both}
+.sugg button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:58px;padding:8px 14px;border:0;border-radius:0;background:none;text-align:left;white-space:normal;font-weight:inherit;justify-content:normal}
+.sugg button+button{border-top:1px solid var(--line)}
+.sugg button:active,.sugg button.sel{background:var(--panel2)}
+.sugg img,.sugg .ni{width:40px;height:56px;object-fit:cover;border-radius:6px;background:var(--panel2)}
+.sugg .pr img,.sugg .pr .ni{height:40px;border-radius:50%}
+.sugg b{display:block;font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sugg .muted{font-size:12.5px}
+.sugg i{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.sugg mark{background:none;color:var(--red);font-weight:800}
+
 /* ---------- fichas de personas (actores, directores): diseño propio, distinto de las fichas de títulos ---------- */
 button.cast{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:center}
 button.cast .ph{transition:box-shadow .2s}button.cast:active .ph{box-shadow:0 0 0 3px var(--red)}
@@ -776,6 +789,7 @@ button:active{transform:scale(.96)}
   </section>
 
   <section class="view" id="v-buscar">
+    <div class="suggw"><div class="sugg" id="sugg" role="listbox" hidden></div></div>
         <p class="muted small" id="sinfo"></p>
     <div id="sextra"></div>
     <div class="cards" id="results"></div>
@@ -822,7 +836,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.50.0';
+const VERSION='1.51.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1385,8 +1399,13 @@ $('#panel').addEventListener('click',e=>{if(!PV)return;const b=e.target.closest(
   if(b.hasAttribute('data-pback')){const f=PV.back;PV=null;openSheet(f);return}
   if(b.dataset.pw){const f=ITEMS.get(b.dataset.pw);PV=null;if(f)openSheet(f)}});
 /* abrir la ficha de un actor desde el reparto de una ficha */
-$('#panel').addEventListener('click',e=>{if(!cur)return;const b=e.target.closest('[data-person]');if(!b)return;e.stopPropagation();
-  personSheet(b.dataset.person,cur.f,{n:b.querySelector('b')?.textContent||'',i:b.querySelector('img')?.getAttribute('src')||''})});
+$('#panel').addEventListener('click',async e=>{if(!cur)return;const b=e.target.closest('[data-person],[data-pname]');if(!b)return;e.stopPropagation();
+  const seed={n:b.querySelector('b')?.textContent||'',i:b.querySelector('img')?.getAttribute('src')||''},back=cur.f;
+  if(b.dataset.person){personSheet(b.dataset.person,back,seed);return}
+  /* reparto sin identificador de TMDB (series de TVmaze): se busca a la persona por su nombre */
+  if(!S.key){toast('Añade tu clave de TMDB en Ajustes para ver las fichas de actores');return}
+  b.classList.add('pop');try{const d=await tmdb('/search/person',{query:b.dataset.pname});const r=(d.results||[]).sort((a,b)=>(b.popularity||0)-(a.popularity||0))[0];
+    if(r){b.dataset.person=r.id;if(cur&&cur.f===back)personSheet(r.id,back,seed)}else toast('No encuentro a «'+b.dataset.pname+'» en TMDB')}catch(err){toast(err.message)}});
 
 async function info(f,force){
   const ck=fkey(f),c=S.cache[ck];
@@ -1692,7 +1711,7 @@ async function search(){
   $('#sinfo').textContent='Buscando…';$('#results').innerHTML=skel(6);SP=[];
   try{
     let list;
-    if(S.key){const d=await tmdb('/search/multi',{query:q,include_adult:'false'});list=d.results.filter(r=>r.media_type==='tv'||r.media_type==='movie').map(r=>fromTmdb(r));
+    if(S.key){const d=await multi(q);list=d.results.filter(r=>r.media_type==='tv'||r.media_type==='movie').map(r=>fromTmdb(r));
       /* personas (actores, directores…): en normal, las conocidas por algo que no es anime; en anime, por anime */
       SP=d.results.filter(r=>r.media_type==='person'&&(r.known_for||[]).length&&(r.known_for||[]).some(k=>isAniR(k)===!!S.anime)).sort((a,b)=>(b.popularity||0)-(a.popularity||0)).slice(0,10);
       /* modo anime: también por nombre original (romaji o japonés) vía AniList, y el anime primero */
@@ -1722,10 +1741,40 @@ $('#sextra').addEventListener('click',e=>{const b=e.target.closest('button');if(
   if(b.dataset.person){personSheet(b.dataset.person,null,{n:b.querySelector('b')?.textContent||'',i:b.querySelector('img')?.getAttribute('src')||'',d:b.dataset.pd||''});return}
   if(b.dataset.su){const U=KWU[b.dataset.su]||UNIV.find(u=>u.id===b.dataset.su);if(U)universeSheet(U,null)}
   else if(b.dataset.st){const T=SX.t[+b.dataset.st];if(T)universeSheet({id:'t:'+(T.kwid||T.kw),name:T.name,topic:1,kw:T.kw,kwid:T.kwid},null)}});
-$('#sform').onsubmit=e=>{e.preventDefault();clearTimeout(stimer);search();$('#q').blur()};
+/* sugerencias mientras se escribe: lo más conocido primero (pedido del usuario). Comparte consulta con la búsqueda */
+const SMQ=new Map();
+const multi=q=>{const k=q.toLowerCase();if(!SMQ.has(k)){const pr=tmdb('/search/multi',{query:q,include_adult:'false'});SMQ.set(k,pr);pr.catch(()=>SMQ.delete(k));if(SMQ.size>60)SMQ.delete(SMQ.keys().next().value)}return SMQ.get(k)};
+let sgT=0,sgN=0,SG=[];
+const hideSugg=()=>{sgN++;const b=$('#sugg');b.hidden=true;b.innerHTML='';SG=[]};
+const hl=(t,q)=>{const i=nrmT(t).indexOf(nrmT(q));return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
+async function suggest(){const q=$('#q').value.trim(),my=++sgN;if(q.length<2||document.activeElement!==$('#q')){hideSugg();return}
+  try{let L=[];
+    if(S.key){const d=await multi(q);if(my!==sgN)return;
+      L=(d.results||[]).filter(r=>r.media_type==='person'?(r.known_for||[]).some(k=>isAniR(k)===!!S.anime)&&(r.known_for||[]).length:(r.media_type==='tv'||r.media_type==='movie')&&isAniR(r)===!!S.anime)
+        .sort((a,b)=>(b.popularity||0)-(a.popularity||0)).slice(0,6)}
+    else{const d=await maze('/search/shows?q='+encodeURIComponent(q));if(my!==sgN)return;L=d.slice(0,6).map(({show:s})=>({media_type:'maze',s}))}
+    SG=L;const box=$('#sugg');if(!L.length||$('#q').value.trim()!==q){box.hidden=true;return}
+    box.innerHTML=L.map((r,i)=>{if(r.media_type==='maze'){const s=r.s;return `<button data-sg="${i}">${s.image?.medium?`<img src="${esc(s.image.medium)}" alt="">`:'<span class="ni"></span>'}<span><b>${hl(s.name,q)}</b><span class="muted">${esc(['Serie',(s.premiered||'').slice(0,4)].filter(Boolean).join(' · '))}</span></span><i>Serie</i></button>`}
+      if(r.media_type==='person'){const kf=(r.known_for||[]).filter(k=>isAniR(k)===!!S.anime)[0];return `<button class="pr" data-sg="${i}">${r.profile_path?`<img src="${IMG}w92${esc(r.profile_path)}" alt="">`:'<span class="ni"></span>'}<span><b>${hl(r.name,q)}</b><span class="muted">${esc([deptOf(r.known_for_department,r.gender),kf?.title||kf?.name].filter(Boolean).join(' · '))}</span></span><i>Persona</i></button>`}
+      const f=fromTmdb(r);return `<button data-sg="${i}">${r.poster_path?`<img src="${IMG}w92${esc(r.poster_path)}" alt="">`:'<span class="ni"></span>'}<span><b>${hl(f.name,q)}</b><span class="muted">${esc([f.year,f.orig&&f.orig!==f.name?f.orig:''].filter(Boolean).join(' · '))}</span></span><i>${esc(kindN(f))}</i></button>`}).join('');
+    box.hidden=false}catch(e){if(my===sgN)hideSugg()}}
+$('#sugg').addEventListener('pointerdown',e=>e.preventDefault());/* que el teclado no se cierre antes del toque */
+$('#sugg').addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(!b)return;const r=SG[+b.dataset.sg];hideSugg();$('#q').blur();if(!r)return;
+  if(r.media_type==='person'){personSheet(r.id,null,{n:r.name,i:r.profile_path?IMG+'w185'+r.profile_path:'',d:deptOf(r.known_for_department,r.gender)});return}
+  if(r.media_type==='maze'){const s=r.s;openSheet({src:'tvmaze',type:'tv',id:s.id,name:s.name,year:(s.premiered||'').slice(0,4),poster:s.image?.medium||''});return}
+  openSheet(fromTmdb(r))});
+$('#q').addEventListener('input',()=>{clearTimeout(sgT);if($('#q').value.trim().length<2){hideSugg();return}sgT=setTimeout(suggest,180)});
+$('#q').addEventListener('focus',()=>{if($('#q').value.trim().length>=2){clearTimeout(sgT);sgT=setTimeout(suggest,50)}});
+$('#q').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('#q'))hideSugg()},120));
+$('#q').addEventListener('keydown',e=>{const B=[...$('#sugg').querySelectorAll('button')];if($('#sugg').hidden||!B.length)return;let i=B.findIndex(b=>b.classList.contains('sel'));
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();i=e.key==='ArrowDown'?(i+1)%B.length:(i-1+B.length)%B.length;B.forEach((b,j)=>b.classList.toggle('sel',j===i))}
+  else if(e.key==='Enter'&&i>=0){e.preventDefault();B[i].click()}
+  else if(e.key==='Escape')hideSugg()});
+
+$('#sform').onsubmit=e=>{e.preventDefault();hideSugg();clearTimeout(stimer);search();$('#q').blur()};
 $('#q').addEventListener('input',()=>{$('#qclr').hidden=!$('#q').value;clearTimeout(stimer);stimer=setTimeout(search,450)});
 $('#qclr').addEventListener('pointerdown',e=>e.preventDefault());
-$('#qclr').onclick=()=>{$('#q').value='';$('#qclr').hidden=true;clearTimeout(stimer);sq++;$('#results').innerHTML='';$('#sextra').innerHTML='';$('#sinfo').textContent='';$('#q').focus()};
+$('#qclr').onclick=()=>{hideSugg();$('#q').value='';$('#qclr').hidden=true;clearTimeout(stimer);sq++;$('#results').innerHTML='';$('#sextra').innerHTML='';$('#sinfo').textContent='';$('#q').focus()};
 let cat={prov:null,type:'tv',page:1,provs:[],key:null};
 /* Las 15 plataformas más usadas en España, en este orden */
 const TOP=[/^Netflix$/i,/^Amazon Prime Video$/i,/^Disney Plus$/i,/^(HBO )?Max$/i,/^Apple TV( Plus|\+)$/i,/^Movistar Plus\+?$/i,/^SkyShowtime$/i,/^Filmin$/i,/^Crunchyroll$/i,/^Atres ?Player$/i,/^RTVE( Play)?$/i,/^(Mitele|Mediaset Infinity)$/i,/^Rakuten TV$/i,/^Pluto TV$/i,/^MUBI$/i];
@@ -1915,8 +1964,8 @@ async function openSheet(f){
 /* extras de la ficha: tráilers, reparto y portada de cada temporada (se cargan al abrirla) */
 async function extras(f,v){
   const ck='x:'+fkey(f),c=S.cache[ck];
-  if(c&&c.v.rec&&Date.now()-c.t<24*3600e3)return c.v;
-  const x={vids:[],cast:[],sp:{},rec:[]};
+  if(c&&c.v.rec&&c.v.cv===2&&Date.now()-c.t<24*3600e3)return c.v;
+  const x={vids:[],cast:[],sp:{},rec:[],cv:2};
   const recs=(d,type)=>{const a=(d.recommendations?.results||[]).length?d.recommendations.results:(d.similar?.results||[]);return a.filter(r=>r.poster_path).slice(0,18).map(r=>fromTmdb(r,type))};
   const vids=list=>{const rk=t=>(t.type==='Trailer'?0:t.type==='Teaser'?2:4)+(t.official?0:1)+(t.iso_639_1==='es'?0:3);
     return (list||[]).filter(t=>t.site==='YouTube'&&t.key&&/Trailer|Teaser/.test(t.type)).sort((a,b)=>rk(a)-rk(b)||String(b.published_at||'').localeCompare(String(a.published_at||''))).slice(0,4).map(t=>({k:t.key,n:t.name||'Tráiler',l:t.iso_639_1||''}))};
@@ -1935,7 +1984,9 @@ async function extras(f,v){
     x.cast=(d._embedded?.cast||[]).slice(0,20).map(p=>({n:p.person?.name||'',c:p.character?.name||'',i:p.character?.image?.medium||p.person?.image?.medium||''}));
     for(const se of d._embedded?.seasons||[])if(se.image?.medium)x.sp[se.number]=se.image.medium;
     if(S.key&&v?.imdb){try{const fd=await tmdb('/find/'+v.imdb,{external_source:'imdb_id'});const t=fd.tv_results?.[0];
-      if(t){const vd=await tmdb('/tv/'+t.id,{append_to_response:'videos,recommendations,similar',...vp});x.vids=vids(vd.videos?.results);x.rec=recs(vd,'tv');if(!Object.keys(x.sp).length){const dd=await tmdb('/tv/'+t.id);for(const se of dd.seasons||[])if(se.poster_path)x.sp[se.season_number]=IMG+'w342'+se.poster_path}}}catch(e){}}
+      if(t){const vd=await tmdb('/tv/'+t.id,{append_to_response:'videos,recommendations,similar,aggregate_credits',...vp});x.vids=vids(vd.videos?.results);
+        {const ac=vd.aggregate_credits?.cast||[],byN=new Map(ac.map(p=>[nrmT(p.name),p]));x.cast.forEach(p=>{const m=byN.get(nrmT(p.n));if(m)p.id=m.id});
+         if(!x.cast.length)x.cast=ac.slice(0,20).map(p=>({id:p.id,n:p.name,c:(p.roles||[])[0]?.character||'',i:p.profile_path?IMG+'w185'+p.profile_path:'',e:p.total_episode_count||0}))}x.rec=recs(vd,'tv');if(!Object.keys(x.sp).length){const dd=await tmdb('/tv/'+t.id);for(const se of dd.seasons||[])if(se.poster_path)x.sp[se.season_number]=IMG+'w342'+se.poster_path}}}catch(e){}}
   }
   if(v?.cont){try{const y=await extras({src:v.cont.src,type:'tv',id:v.cont.id,name:v.cont.name},null);
     for(const k in y.sp)x.sp[+k+v.cont.off]=y.sp[k];if(!x.sp[v.cont.off+1]&&v.cont.poster)x.sp[v.cont.off+1]=v.cont.poster;
@@ -2258,7 +2309,7 @@ function drawSheet(keepScroll){
           if(!x)TR+=`<div class="vgrid"><div class="vid sk" style="height:180px"></div><div class="vid sk" style="height:180px"></div></div>`;
      else TR+=(x.vids.length?`<div class="vgrid">${x.vids.map(t=>`<a class="vid" href="https://www.youtube.com/watch?v=${encodeURIComponent(t.k)}" target="_blank" rel="noopener"><span class="th"><img src="https://i.ytimg.com/vi/${encodeURIComponent(t.k)}/hqdefault.jpg" alt="" loading="lazy"><i class="play"></i></span><b>${esc(t.n)}</b><span class="muted small">${esc(LG[t.l]||'VO')} · YouTube</span></a>`).join('')}</div>`:`<p class="muted small">${S.key||f.src==='tmdb'?'TMDB no tiene tráileres de este título.':'Los tráileres vienen de TMDB: añade tu clave en Ajustes para verlos aquí.'}</p>`)+`<a class="pill" href="${esc(yt)}" target="_blank" rel="noopener" style="margin:2px 0 6px">Buscar en YouTube ↗</a>`;
           if(!x)CA+=`<div class="cast-grid">${'<div class="cast"><span class="ph sk"></span></div>'.repeat(6)}</div>`;
-     else CA+=x.cast.length?`<div class="cast-grid">${x.cast.map(p=>`<${p.id?`button type="button" class="cast" data-person="${p.id}"`:'div class="cast"'}>${p.i?`<img class="ph" src="${esc(p.i)}" alt="" loading="lazy">`:`<span class="ph ini">${esc((p.n||'?').split(' ').map(w=>w[0]).slice(0,2).join(''))}</span>`}<b>${esc(p.n)}</b><span class="muted small">${esc(p.c)}${p.e?` · ${p.e} cap.`:''}</span></${p.id?'button':'div'}>`).join('')}</div>`:'<p class="muted small">Sin datos de reparto.</p>';}
+     else CA+=x.cast.length?`<div class="cast-grid">${x.cast.map(p=>`<button type="button" class="cast" ${p.id?`data-person="${p.id}"`:`data-pname="${esc(p.n)}"`}>${p.i?`<img class="ph" src="${esc(p.i)}" alt="" loading="lazy">`:`<span class="ph ini">${esc((p.n||'?').split(' ').map(w=>w[0]).slice(0,2).join(''))}</span>`}<b>${esc(p.n)}</b><span class="muted small">${esc(p.c)}${p.e?` · ${p.e} cap.`:''}</span></button>`).join('')}</div>`:'<p class="muted small">Sin datos de reparto.</p>';}
     if(f.type==='movie')h+=v.events.filter(e=>e.mk!=='orig').map(e=>`<p><b>${esc(e.label)}:</b> ${esc(fmt(e.date,{day:'numeric',month:'long',year:'numeric'}))}</p>`).join('');
     else{
       const p=progress(f,v);
@@ -2346,6 +2397,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.51.0',items:['El buscador te sugiere mientras escribes: aparece una lista con lo más conocido (series, películas y personas) y con tocar una vas directo a su ficha.','En «Reparto» ahora se puede tocar a cualquier actor para abrir su ficha, también en las series que vienen de TVmaze.']},
  {v:'1.50.0',items:['Nuevas fichas de actores y actrices (y de directores): foto, edad, lugar de nacimiento, biografía, sus obras más importantes y toda su trayectoria por años.','Se abren tocando a cualquiera en la pestaña «Reparto» de una ficha, o buscándolos por su nombre en el buscador (salen en «Personas»).','Respetan el modo: en el normal no aparece su anime y en el modo anime solo sus papeles de anime.']},
  {v:'1.49.2',items:['Cada título se nombra según lo que es: «Ver ficha de la película», «de la serie» o «del anime» en el calendario, y «Película», «Serie», «Anime» o «Película de anime» en fichas, listas, Siguiendo y la ruleta.']},
  {v:'1.49.1',items:['Limpieza por dentro: la app borra sola los datos guardados que ya caducaron, para que no se vaya volviendo más lenta con el tiempo. Lo de las series que sigues no se toca.']},
