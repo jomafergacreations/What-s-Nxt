@@ -607,10 +607,13 @@ img.fade.ld{opacity:1;filter:none}
 :root.ani .rndbtn b{font-family:'Dela Gothic One',system-ui,sans-serif;font-size:15px;line-height:25.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rndp .pbody{text-align:center}
 .rpick{display:grid;gap:12px;margin:8px 0 12px}
-.rpick button{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;justify-content:normal;min-height:84px;padding:12px 16px;border:1.5px solid var(--line);border-radius:20px;background:var(--panel);text-align:left;white-space:normal;font-weight:inherit}
-.rpick button:active{border-color:var(--red);transform:scale(.98)}
-.rpick .re{font-size:34px;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--panel2)}
-.rpick b{display:block;font-size:19px}
+/* las tres opciones de la ruleta usan el mismo estilo que el botón «¿No sabes qué ver?» de Inicio */
+.rpick .rndbtn{margin:0;animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.rpick .rndbtn .rdice{animation:none}
+.rpick .rndbtn.rany .rdice{animation:rwob 2.8s ease-in-out infinite}
+.rpick .rpk:not(.rany){background:linear-gradient(135deg,color-mix(in srgb,var(--red) 88%,#000) 0%,color-mix(in srgb,var(--red) 60%,#1a0b10) 100%)}
+.rpick .rpk:not(.rany)::before{animation:none;opacity:0}
+:root.ani .rpick .rndbtn b{white-space:normal;font-size:17px;line-height:1.2}
 .rtype{display:inline-flex;gap:4px;padding:4px;margin:4px auto 18px;border-radius:999px;background:var(--panel2)}
 .rtype button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--ink);font-weight:600}
 .rtype button.on{background:var(--red);color:#fff}
@@ -865,7 +868,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.52.0';
+const VERSION='1.52.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2250,7 +2253,7 @@ function rndSheet(){
   /* primero se pregunta qué le apetece (pedido del usuario): no se gira hasta que elige */
   const A=S.anime;
   $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>¿Qué te apetece?</h2><p class="muted small">Elige y la ruleta te busca algo bien valorado de tus plataformas${A?' (solo anime)':''}.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
-   <div class="pbody"><div class="rpick">${[['tv',A?'Un anime':'Una serie',A?'Temporadas para engancharte':'Para engancharte unos días','📺'],['movie',A?'Una peli de anime':'Una película','Para esta noche, de una sentada','🎬'],['any','Lo que sea','Que decida la suerte','🎲']].map(([v,l,d,e])=>`<button data-rpick="${v}"><span class="re" aria-hidden="true">${e}</span><span><b>${l}</b><span class="muted small">${d}</span></span></button>`).join('')}</div></div>`;
+   <div class="pbody"><div class="rpick">${[['tv',A?'Un anime':'Una serie',A?'Temporadas para engancharte':'Para engancharte unos días','t-cat'],['movie',A?'Una peli de anime':'Una película','Para esta noche, de una sentada','t-home'],['any','Lo que sea','Que decida la suerte','i-dice']].map(([v,l,d,ic],i)=>`<button class="rndbtn rpk${v==='any'?' rany':''}" data-rpick="${v}" style="--i:${i}"><span class="rdice" aria-hidden="true">${ico(ic,30)}</span><span><b>${l}</b><span class="small">${d}</span></span><span class="rgo" aria-hidden="true">›</span></button>`).join('')}</div></div>`;
   $('#panel').scrollTop=0}
 function rndStart(type){RND.type=type;
   const T=[['any','Lo que sea'],['tv','Serie'],['movie','Película']];
@@ -2485,6 +2488,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.52.1',items:['Los botones de la ruleta («Una serie», «Una película», «Lo que sea») tienen ahora el mismo estilo que el resto de la app, con sus iconos y colores, también en el modo anime.']},
  {v:'1.52.0',items:['Puntuaciones: al marcar una película como vista te pide nota de 1 a 5 estrellas.','En las series se puntúa por temporadas: cuando terminas una, te pide su nota. Si marcas la serie entera de golpe (botón nuevo «Marcar la serie entera como vista», o desde la ruleta), la nota es global.','Tu nota aparece en la ficha (o la media de tus temporadas) y en cada temporada; tócala para cambiarla o quitarla.','Al cerrar la ficha de un actor (o un universo) abierta desde una serie o película, vuelves a esa ficha en vez de al menú.','La ruleta «¿No sabes qué ver?» primero te pregunta si quieres serie, película o lo que sea, y no gira hasta que eliges.']},
  {v:'1.51.0',items:['El buscador te sugiere mientras escribes: aparece una lista con lo más conocido (series, películas y personas) y con tocar una vas directo a su ficha.','En «Reparto» ahora se puede tocar a cualquier actor para abrir su ficha, también en las series que vienen de TVmaze.']},
  {v:'1.50.0',items:['Nuevas fichas de actores y actrices (y de directores): foto, edad, lugar de nacimiento, biografía, sus obras más importantes y toda su trayectoria por años.','Se abren tocando a cualquiera en la pestaña «Reparto» de una ficha, o buscándolos por su nombre en el buscador (salen en «Personas»).','Respetan el modo: en el normal no aparece su anime y en el modo anime solo sus papeles de anime.']},
