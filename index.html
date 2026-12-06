@@ -770,7 +770,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.49.0';
+const VERSION='1.49.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1216,8 +1216,6 @@ function topicSearch(q){const n=nrmT(q).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/
   const k=n.replace(/ /g,'_'),cands=[k,k.replace(/es$/,''),k.replace(/s$/,''),k.replace(/_/g,'').replace(/s$/,'')];
   const seen=new Set(),out=[];for(const c of cands){const t=TOPIC[c];if(t&&!seen.has(t[0])){seen.add(t[0]);out.push({kw:t[0],name:t[1]})}}
   return out}
-async function topicKw(q){if(!S.key)return null;const d=await tmdb('/search/keyword',{query:q});const n=nrmT(q);
-  const h=(d.results||[]).find(k=>nrmT(k.name)===n)||(d.results||[]).find(k=>nrmT(k.name)===n.replace(/s$/,''));return h?{kwid:h.id,name:h.name[0].toUpperCase()+h.name.slice(1)}:null}
 async function topicParts(U){
   const ck='u:'+U.id,c=S.cache[ck];if(c&&Date.now()-c.t<24*3600e3)return c.v;
   let id=U.kwid;if(!id){const d=await tmdb('/search/keyword',{query:U.kw});const h=(d.results||[]).find(k=>k.name.toLowerCase()===U.kw)||(d.results||[])[0];if(!h)return [];id=h.id}
@@ -1363,7 +1361,6 @@ async function loadCal(force){
   renderAll();
   if(newChg){const n=newChg;newChg=0;save();toast(n===1?'Un estreno que sigues ha cambiado de fecha':n+' estrenos que sigues han cambiado de fecha','Ver',()=>{location.hash='#inicio';setTimeout(()=>$('#h-chg')?.scrollIntoView({behavior:'smooth'}),300)},4000)}
 }
-const loadAll=loadCal;
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
 const greet=()=>{const h=new Date().getHours();if(S.anime)return h>=6&&h<12?'Ohayō':h>=12&&h<19?'Konnichiwa':'Konbanwa';return h<6?'Buenas noches':h<14?'Buenos días':h<21?'Buenas tardes':'Buenas noches'};
 const when=e=>{const d=e.date===today?'hoy':e.date===addDays(today,1)?'mañana':fmt(e.date,{weekday:'short',day:'numeric',month:'short'});return d+(e.time?' · '+e.time:'')};
@@ -1481,7 +1478,6 @@ syncDm();
 setInterval(()=>{for(const c of document.querySelectorAll('[data-cd]')){const [d,t]=c.dataset.cd.split('|');c.textContent=countdown({date:d,time:t})}},30e3);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hi]');if(!b)return;const H=$('#heros');H.children[+b.dataset.hi]?.scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})});
 addEventListener('keydown',e=>{const H=$('#heros');if(!H||curView()!=='inicio'||!$('#sheet').hidden)return;if(e.key==='ArrowRight')H.scrollBy({left:H.clientWidth,behavior:'smooth'});if(e.key==='ArrowLeft')H.scrollBy({left:-H.clientWidth,behavior:'smooth'})});
-const evHTML=e=>`<div class="ev cc" style="--c:${colOf(e.f)}" data-open="${esc(fkey(e.f))}">${img(e.f.poster,'thumb')}<div class="t"><b>${esc(e.f.name)}</b>${e.time?`<span class="tag hr">${esc(e.time)}</span>`:''}<span class="tag${e.first?' new':''}">${esc(e.first&&e.f.type==='tv'?e.label+' · estreno de temporada':e.label)}</span>${e.tv&&e.origin?`<span class="tag">${esc(e.origin)}</span>`:''}${e.title?`<div class="small">${esc(e.title)}</div>`:''}${e.provs.length?`<div class="muted small">En España: ${esc(e.provs.slice(0,3).join(', '))}</div>`:''}</div></div>`;
 const STOP=new Set(['the','of','a','an','and','la','el','los','las','de','del','y','en','un','una','to','in','on','at','for','with','le','les','du','des','die','der','das','il','lo','gli']);
 function abbr(name){
   const w=String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^A-Za-z0-9]+/).filter(Boolean);
@@ -2217,6 +2213,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.49.1',items:['Limpieza por dentro: la app borra sola los datos guardados que ya caducaron, para que no se vaya volviendo más lenta con el tiempo. Lo de las series que sigues no se toca.']},
  {v:'1.49.0',items:['El anime ya no se mezcla con las series normales: ningún anime aparece dentro de un universo de series (Takopii no Genzai salía como «Universo Pretty Little Liars»), ni en sus temas de franquicia.','En «Similares», un anime solo sugiere anime y una serie o película normal solo sugiere títulos normales.','Las listas de universos y temas (Marvel, DC, dinosaurios…) ya no incluyen anime.']},
  {v:'1.48.2',items:['El cambio entre modo anime y normal ahora es un fundido suave y algo más lento entre los dos estilos, sin destellos.']},
  {v:'1.48.1',items:['Al cambiar entre modo anime y normal la pantalla ya no da saltos: los botones de Inicio no se estrechan por el camino, nada vuelve a entrar animado y el catálogo cambia de golpe sin quedarse vacío.']},
@@ -2447,6 +2444,16 @@ $('#tb-anime').onclick=()=>{S.anime=!S.anime;saveLocal();const root=document.doc
 };
 /* iOS: tras cerrar el teclado, devolver la vista a su sitio */
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)window.scrollTo(0,0)},60));
+/* limpieza de la caché al arrancar: fuera lo caducado (más de 30 días) y los colores de portadas de sobra.
+   Nunca se toca lo de los títulos que sigues ni nada fuera de S.cache */
+function pruneCache(){try{const C=S.cache||{},now=Date.now(),keep=new Set(S.follows.map(fkey)),ids=new Set(S.follows.map(f=>String(f.id))),pos=new Set(S.follows.map(f=>f.poster).filter(Boolean));let n=0;
+  for(const k in C){const e=C[k];
+    if(k.startsWith('season:')){if(e&&e.t&&now-e.t>30*864e5&&!ids.has(k.split(':')[1])){delete C[k];n++}continue}
+    if(keep.has(k))continue;
+    if(e&&typeof e==='object'&&!Array.isArray(e)&&e.t&&now-e.t>30*864e5){delete C[k];n++}}
+  const col=Object.keys(C).filter(k=>k.startsWith('col:')&&!pos.has(k.slice(4)));if(col.length>300)for(const k of col.slice(0,col.length-300)){delete C[k];n++}
+  if(n)saveLocal()}catch(e){}}
+pruneCache();
 route();
 {const sp=$('#splash');let seen=false;try{seen=sessionStorage.getItem('wn-splash')}catch(e){}
  if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches)sp.remove();
