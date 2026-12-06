@@ -770,7 +770,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.49.1';
+const VERSION='1.49.2';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -888,6 +888,10 @@ const isAni=v=>!!v&&(v.g||[]).includes(16)&&(v.country==='JP'||v.lang==='ja'||/\
 const isAniR=r=>(r.genre_ids||[]).includes(16)&&(r.original_language==='ja'||(r.origin_country||[]).includes('JP'));
 const aniOf=f=>f.ani!=null?!!f.ani:isAni(S.cache[fkey(f)]?.v);
 const inMode=f=>aniOf(f)===!!S.anime;
+/* cómo se nombra cada título según su tipo (pedido del usuario: serie, película o anime, nunca «serie» fijo) */
+const kAni=(f,v)=>v?isAni(v)||!!f.ani:aniOf(f);
+const kindN=(f,v)=>f.type==='movie'?(kAni(f,v)?'Película de anime':'Película'):(kAni(f,v)?'Anime':'Serie');
+const kindDe=(f,v)=>f.type==='movie'?'de la película':kAni(f,v)?'del anime':'de la serie';
 const myF=()=>S.follows.filter(inMode);
 const isBig=(v,th,e)=>th==='heroes'||(v.pop||0)>=60||(e.first&&(v.pop||0)>=25);
 /* series que continúan con otro nombre: las bases de datos las tratan como serie nueva.
@@ -1393,7 +1397,7 @@ function groups(up){
 function grpHTML({f,es}){
   const k=fkey(f),n=es[0],last=es[es.length-1];
   return `<div class="grp" style="--c:${colOf(f)}"><div class="ev cc" data-toggle="${esc(k)}" role="button" aria-expanded="false">${img(f.poster,'thumb')}<div class="t"><b>${esc(f.name)}</b><span class="tag hr">${esc(when(n))}</span><span class="tag${n.first?' new':''}">${esc(n.first&&n.tv?n.label+' · estreno de temporada':n.label)}</span><div class="muted small">${es.length>1?es.length+' fechas anunciadas · hasta el '+esc(fmt(last.date,{day:'numeric',month:'short'})):'1 fecha anunciada'}${n.provs.length?' · En España: '+esc(n.provs.slice(0,2).join(', ')):''}</div></div><span class="chev" aria-hidden="true">⌄</span></div>
-  <div class="eplist"><div>${es.map(e=>`<div class="er"><span class="dt">${esc(cap(e.date===today?'hoy':fmt(e.date,{weekday:'short',day:'numeric',month:'short'})))}</span><span class="hr2">${esc(e.time||'—')}</span><span>${esc(e.label)}${e.title?' · '+esc(e.title):''}</span></div>`).join('')}<button class="sm ghost more" data-openf="${esc(k)}">Ver ficha de la serie</button></div></div></div>`;
+  <div class="eplist"><div>${es.map(e=>`<div class="er"><span class="dt">${esc(cap(e.date===today?'hoy':fmt(e.date,{weekday:'short',day:'numeric',month:'short'})))}</span><span class="hr2">${esc(e.time||'—')}</span><span>${esc(e.label)}${e.title?' · '+esc(e.title):''}</span></div>`).join('')}<button class="sm ghost more" data-openf="${esc(k)}">Ver ficha ${kindDe(f)}</button></div></div></div>`;
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-toggle]');
@@ -1467,7 +1471,7 @@ function renderAll(force){
   }
   /* calendario */
   $('#calinfo').innerHTML=FN?esc(up.length+' fechas próximas · '+FN+(S.anime?' animes':' títulos'))+(S.key?'':' · <a href="#ajustes">Añade tu clave de TMDB</a> para películas y catálogo')+(errs.length?'<br><span class="err">'+errs.map(esc).join('<br>')+'</span>':''):'';
-  $('#upcoming').innerHTML=FN?`<div class="sec"><h3>Próximos</h3><span class="muted small">Toca una serie para ver sus capítulos</span></div>`+(G.length?G.map(grpHTML).join(''):'<div class="box">Ninguno de tus títulos tiene fechas anunciadas todavía.</div>'):(S.anime?ANIEMPTY:EMPTY);
+  $('#upcoming').innerHTML=FN?`<div class="sec"><h3>Próximos</h3><span class="muted small">${S.anime?'Toca un anime para ver sus fechas':'Toca un título para ver sus fechas'}</span></div>`+(G.length?G.map(grpHTML).join(''):'<div class="box">Ninguno de tus títulos tiene fechas anunciadas todavía.</div>'):(S.anime?ANIEMPTY:EMPTY);
   $('#nodate').innerHTML=nod.length?'<div class="sec"><h3>Sin fecha anunciada</h3></div>'+nod.map(({f,v})=>`<div class="ev cc" style="--c:${colOf(f)}" data-open="${esc(fkey(f))}">${img(f.poster,'thumb')}<div class="t"><b>${esc(f.name)}</b><span class="muted small">${esc(v.status||'—')}</span></div></div>`).join(''):'';
   stag($('#upcoming'));drawMonth();
 }
@@ -1554,7 +1558,7 @@ function aniOrig(f){if(!S.anime||!aniOf(f))return '';const v=S.cache[fkey(f)]?.v
   const L=[ro,jp].filter((x,i,a)=>x&&x!==f.name&&a.indexOf(x)===i);return L.length?`<span class="orig">${esc(L.join(' · '))}</span>`:''}
 function card(f,extra=''){
   const k=reg(f);
-  return `<div class="card" data-open="${esc(k)}"><div class="pic">${esc(f.name)}${f.poster?`<img class="fade" src="${esc(f.poster)}" alt="" loading="lazy">`:''}${isF(f)?`<span class="fl" aria-label="Siguiendo">${ico('i-fol',18)}</span>`:''}</div><b>${esc(f.name)}</b>${aniOrig(f)}<span class="muted small">${esc([f.type==='tv'?'Serie':'Película',f.year].filter(Boolean).join(' · '))}${extra}</span></div>`;
+  return `<div class="card" data-open="${esc(k)}"><div class="pic">${esc(f.name)}${f.poster?`<img class="fade" src="${esc(f.poster)}" alt="" loading="lazy">`:''}${isF(f)?`<span class="fl" aria-label="Siguiendo">${ico('i-fol',18)}</span>`:''}</div><b>${esc(f.name)}</b>${aniOrig(f)}<span class="muted small">${esc([kindN(f),f.year].filter(Boolean).join(' · '))}${extra}</span></div>`;
 }
 const fromTmdb=(r,type)=>({ani:r.genre_ids?isAniR(r):undefined,orig:(r.original_name||r.original_title||'')!==(r.name||r.title)?(r.original_name||r.original_title||''):'',src:'tmdb',type:type||r.media_type,id:r.id,name:r.name||r.title,year:(r.first_air_date||r.release_date||'').slice(0,4),poster:r.poster_path?IMG+'w342'+r.poster_path:''});
 let sq=0,stimer;
@@ -1754,7 +1758,7 @@ for(const t of ['tv','movie'])$('#t-'+t).onclick=()=>{cat.type=t;loadGens();$('#
 /* ---------- siguiendo ---------- */
 function renderFollows(){
   $('#finfo').textContent=myF().length?myF().length+(S.anime?' animes':' títulos'):'';
-  $('#follows').innerHTML=myF().length?myF().map(f=>{const k=reg(f);return `<div class="it cc" style="--c:${colOf(f)}" data-open="${esc(k)}" data-fk="${esc(k)}">${img(f.poster,'ph')}<div><b>${esc(f.name)}</b>${aniOrig(f)}<div class="muted small st">${f.type==='tv'?'Serie':'Película'}${f.year?' · '+esc(f.year):''}</div><div class="prog" hidden><i style="width:0"></i></div></div><span class="muted" aria-hidden="true">›</span></div>`}).join(''):S.anime?ANIEMPTY:'<div class="box"><h3>Tu lista está vacía</h3><p>Pulsa la lupa para buscar o abre el catálogo y sigue lo que te interese.</p></div>';
+  $('#follows').innerHTML=myF().length?myF().map(f=>{const k=reg(f);return `<div class="it cc" style="--c:${colOf(f)}" data-open="${esc(k)}" data-fk="${esc(k)}">${img(f.poster,'ph')}<div><b>${esc(f.name)}</b>${aniOrig(f)}<div class="muted small st">${kindN(f)}${f.year?' · '+esc(f.year):''}</div><div class="prog" hidden><i style="width:0"></i></div></div><span class="muted" aria-hidden="true">›</span></div>`}).join(''):S.anime?ANIEMPTY:'<div class="box"><h3>Tu lista está vacía</h3><p>Pulsa la lupa para buscar o abre el catálogo y sigue lo que te interese.</p></div>';
   stag($('#follows'));
   for(const f of myF())info(f).then(v=>{
     const el=[...document.querySelectorAll('#follows .it')].find(x=>x.dataset.fk===fkey(f));if(!el)return;
@@ -1900,10 +1904,10 @@ function malHTML(m){
   if(m.err)return `<p class="err small">${esc(m.err)}</p>`;
   if(m.none)return '<p class="muted small">No he encontrado este anime en AniList.</p>';
   const L=m.items||[];
-  let h=L.length?`<div class="mal">${L.map(x=>`<${x.u?'a':'div'} class="mi"${x.u?` href="${esc(x.u)}" target="_blank" rel="noopener"`:''}>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<div><b>${esc(x.t)}</b><div><span class="tag ty">${esc(x.ty)}</span><span class="tag ${CANL[x.c][1]}">${CANL[x.c][0]}</span></div><span class="muted small">${esc([x.y?x.y.slice(0,4):'',x.ep>1?x.ep+' cap.':'',x.o,x.sp?'especial de la serie':''].filter(Boolean).join(' · '))}</span></div></${x.u?'a':'div'}>`).join('')}</div>`
+  let h=L.length?`<div class="mal">${L.map(x=>`<${x.u?'a':'div'} class="mi"${x.u?` href="${esc(x.u)}" target="_blank" rel="noopener"`:''}>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<div><b>${esc(x.t)}</b><div><span class="tag ty">${esc(x.ty)}</span><span class="tag ${CANL[x.c][1]}">${CANL[x.c][0]}</span></div><span class="muted small">${esc([x.y?x.y.slice(0,4):'',x.ep>1?x.ep+' cap.':'',x.o,x.sp?'especial del anime':''].filter(Boolean).join(' · '))}</span></div></${x.u?'a':'div'}>`).join('')}</div>`
     :(m.busy?'':'<p class="muted">No tiene OVAs, especiales ni películas.</p>');
   if(m.busy)h+='<p class="muted small">Buscando más…</p>';
-  return h+'<p class="muted small" style="margin-top:12px">Datos de AniList'+(m.src?' («'+esc(m.src)+'»)':'')+'. Canónica = continúa o completa la historia de la serie; no canónica = historia aparte o versión alternativa; recopilatorio = resume capítulos ya emitidos.</p>';
+  return h+'<p class="muted small" style="margin-top:12px">Datos de AniList'+(m.src?' («'+esc(m.src)+'»)':'')+'. Canónica = continúa o completa la historia del anime; no canónica = historia aparte o versión alternativa; recopilatorio = resume capítulos ya emitidos.</p>';
 }
 /* ---------- «Quiero empezar a ver anime»: selección hecha a mano ----------
    q = título para buscar en TMDB (inglés), t = tipo (tv/movie), y = año de estreno, e = capítulos (aprox., temporadas emitidas a dic. 2026),
@@ -2025,7 +2029,7 @@ async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),
     const {r,f}=pick;reg(f);RND.cur=f;
     const g=(r.genre_ids||[]).map(id=>GEN[id]).filter(Boolean).slice(0,3).join(' · ');
     res.classList.remove('wait');
-    res.innerHTML=`<h3>${esc(f.name)}</h3><div class="rmeta">${f.type==='movie'?'Película':'Serie'}${f.year?' · '+f.year:''}${r.vote_average?' · <b>★ '+r.vote_average.toFixed(1)+'</b>':''}${g?'<br>'+esc(g):''}</div>${r.overview?`<p>${esc(r.overview)}</p>`:''}`;
+    res.innerHTML=`<h3>${esc(f.name)}</h3><div class="rmeta">${kindN(f)}${f.year?' · '+f.year:''}${r.vote_average?' · <b>★ '+r.vote_average.toFixed(1)+'</b>':''}${g?'<br>'+esc(g):''}</div>${r.overview?`<p>${esc(r.overview)}</p>`:''}`;
     $('#ropen').disabled=$('#rseen').disabled=false;
   }catch(err){res.classList.remove('wait');res.innerHTML='<p class="err">'+esc(err.message)+'</p>'}
   finally{RND.busy=false}}
@@ -2083,7 +2087,7 @@ function drawSheet(keepScroll){
     side=v?`<div class="bigrate">${v.vote?`<span class="stars" style="--p:${Math.round(v.vote*10)}%" aria-label="${st} de 5 estrellas"></span><span><b>${String(st).replace('.',',')}</b> <span class="muted small">${esc(v.vote.toFixed(1).replace('.',','))}/10${v.votes?' · '+v.votes.toLocaleString('es-ES')+' votos':''}</span></span>`:'<span class="muted small">Sin puntuación todavía</span>'}</div>
       <dl class="bigfacts">${v.world||v.first?`<dt>Estreno</dt><dd>${fd(v.world||v.first)}</dd>`:''}${f.type==='tv'&&v.ns?`<dt>Temporadas</dt><dd>${v.ns} · ${v.ne} cap.</dd>`:''}${f.type==='tv'&&v.lastAir?`<dt>Final</dt><dd>${fd(v.lastAir)}</dd>`:''}${v.runtime?`<dt>Duración</dt><dd>${Math.floor(v.runtime/60)} h ${v.runtime%60} min</dd>`:''}${(v.g||[]).some(g=>GEN[g])?`<dt>Género</dt><dd>${esc((v.g||[]).map(g=>GEN[g]).filter(Boolean).slice(0,2).join(', '))}</dd>`:''}</dl>`
       :'<div class="sk skl" style="height:16px;margin-top:10px"></div><div class="sk skl" style="width:70%;height:16px"></div>'}
-  let h=`<div class="grab" aria-hidden="true"></div><div class="ph-top">${img(f.poster,'ph')}<div><h2>${fol?`<span class="dot" style="--c:${colOf(f)}"></span>`:''}${esc(f.name)}</h2><div class="muted small">${esc([f.type==='tv'?'Serie':'Película',f.year,v?.status].filter(Boolean).join(' · '))}</div>${side}<div>${(v?.provs||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}</div>
+  let h=`<div class="grab" aria-hidden="true"></div><div class="ph-top">${img(f.poster,'ph')}<div><h2>${fol?`<span class="dot" style="--c:${colOf(f)}"></span>`:''}${esc(f.name)}</h2><div class="muted small">${esc([kindN(f,v),f.year,v?.status].filter(Boolean).join(' · '))}</div>${side}<div>${(v?.provs||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}</div>
     ${big?'':btns}</div>${big?btns:''}
     <button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pbody">`;
   if(!v&&!cur.err)h+='<div class="sk skl" style="height:16px"></div><div class="sk skl" style="width:80%;height:16px"></div><div class="sk skl" style="width:60%;height:16px"></div>';
@@ -2213,6 +2217,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.49.2',items:['Cada título se nombra según lo que es: «Ver ficha de la película», «de la serie» o «del anime» en el calendario, y «Película», «Serie», «Anime» o «Película de anime» en fichas, listas, Siguiendo y la ruleta.']},
  {v:'1.49.1',items:['Limpieza por dentro: la app borra sola los datos guardados que ya caducaron, para que no se vaya volviendo más lenta con el tiempo. Lo de las series que sigues no se toca.']},
  {v:'1.49.0',items:['El anime ya no se mezcla con las series normales: ningún anime aparece dentro de un universo de series (Takopii no Genzai salía como «Universo Pretty Little Liars»), ni en sus temas de franquicia.','En «Similares», un anime solo sugiere anime y una serie o película normal solo sugiere títulos normales.','Las listas de universos y temas (Marvel, DC, dinosaurios…) ya no incluyen anime.']},
  {v:'1.48.2',items:['El cambio entre modo anime y normal ahora es un fundido suave y algo más lento entre los dos estilos, sin destellos.']},
