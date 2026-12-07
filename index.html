@@ -690,11 +690,15 @@ img.fade.ld{opacity:1;filter:none}
 .panel.rndp:not(.rpkp){display:flex;flex-direction:column}
 .rndp:not(.rpkp) .pbody{flex:1;min-height:0;display:flex;flex-direction:column}
 .rndp .rcard{flex:1;min-height:0;grid-template-rows:minmax(0,1fr) auto auto}
-.rndp .rstage{height:100%;max-height:345px;min-height:150px;width:auto;aspect-ratio:2/3;margin:0 auto;border-radius:16px}
+.rndp .rcard.rolling .rres{height:0;min-height:0;opacity:0;transition:height .45s cubic-bezier(.4,0,.2,1),opacity .15s}
+.rndp .rcard.rolling .rstage{max-height:520px}
+.rndp .rstage{height:100%;max-height:345px;transition:max-height .6s cubic-bezier(.2,.8,.2,1);min-height:150px;width:auto;aspect-ratio:2/3;margin:0 auto;border-radius:16px}
 .rndp .rstage::after{border-radius:16px}
-.rndp .rstrip>div{flex:0 0 var(--fh,300px);height:var(--fh,300px)}
+/* cada fotograma mide lo que el visor, aunque el visor cambie de tamaño mientras gira (el desplazamiento va en %) */
+.rndp .rstrip{height:100%}
+.rndp .rstrip>div{flex:0 0 100%;height:100%}
 .rndp .rcard{grid-template-columns:minmax(0,1fr);gap:12px;text-align:center}
-.rndp .rres{height:162px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
+.rndp .rres{transition:height .6s cubic-bezier(.2,.8,.2,1),opacity .4s .15s;height:162px;min-height:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
 .rndp .rres h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
 .rndp .rres h3{text-wrap:balance}
 .rndp .rres .rmid{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
@@ -964,7 +968,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.55.1';
+const VERSION='1.55.2';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2379,7 +2383,7 @@ function rndStart(type){if(swapGo(()=>rndStart(type)))return;RND.type=type;$('#p
   const A=S.anime,W={tv:A?'un anime':'una serie',movie:A?'una peli de anime':'una película',any:'algo'}[type]||'algo';
   $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>¿Qué vemos hoy?</h2><p class="muted small">${W[0].toUpperCase()+W.slice(1)} bien valorad${W.startsWith('una ')?'a':'o'} de tus plataformas${A&&type==='any'?' (solo anime)':''}.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
    <div class="pbody">
-   <div class="rcard" id="rcard"><div class="ramb" id="ramb" aria-hidden="true"></div>
+   <div class="rcard rolling" id="rcard"><div class="ramb" id="ramb" aria-hidden="true"></div>
      <div class="rstage" id="rstage"><div class="rstrip" id="rstrip"><div>${ico('i-dice',48)}</div></div></div>
      <div class="rres" id="rres"><span class="rk">Girando…</span><h3>&nbsp;</h3></div>
      <button class="ropen" id="ropen" disabled>Ver ficha completa <span aria-hidden="true">›</span></button></div>
@@ -2403,12 +2407,12 @@ async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),
     const pick=L.pop(),filler=[];const wpP=tmdb('/'+t+'/'+pick.r.id+'/watch/providers').catch(()=>null);const all=Object.values(RND.pool).flat();
     for(let i=0;i<24;i++){const x=all[Math.floor(Math.random()*all.length)]||pick;filler.push(x.f.poster)}
     const frames=filler.concat(pick.f.poster);
-    strip.style.transition='none';strip.style.transform='translateY(0)';strip.style.setProperty('--fh',st.clientHeight+'px');
+    strip.style.transition='none';strip.style.transform='translateY(0)';
     strip.innerHTML=frames.map(u=>`<div style="background-image:url('${esc(u)}')"></div>`).join('');
     void strip.offsetWidth;
-    const red=matchMedia('(prefers-reduced-motion: reduce)').matches,end=-(frames.length-1)*st.clientHeight;
-    await new Promise(ok=>{if(red){strip.style.transform=`translateY(${end}px)`;return ok()}
-      st.classList.add('spin');strip.style.transition='transform 4.2s cubic-bezier(.12,.7,.15,1)';strip.style.transform=`translateY(${end}px)`;
+    const red=matchMedia('(prefers-reduced-motion: reduce)').matches,end=-(frames.length-1)*100;
+    await new Promise(ok=>{if(red){strip.style.transform=`translateY(${end}%)`;return ok()}
+      st.classList.add('spin');strip.style.transition='transform 4.2s cubic-bezier(.12,.7,.15,1)';strip.style.transform=`translateY(${end}%)`;
       setTimeout(()=>st.classList.remove('spin'),2800);const fin=()=>{strip.removeEventListener('transitionend',fin);ok()};strip.addEventListener('transitionend',fin);setTimeout(fin,4500)});
     if(!$('#rstage'))return;
     st.classList.add('landed');
@@ -2418,11 +2422,12 @@ async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),
     const g=(r.genre_ids||[]).map(id=>GEN[id]).filter(Boolean).slice(0,3).join(' · ');
     res.classList.remove('wait');
     res.innerHTML=`<span class="rk">${esc(kindN(f))}${f.year?' · '+esc(f.year):''}</span><h3>${esc(f.name)}</h3><div class="rmid">${r.vote_average?`<span class="rscore">★ ${r.vote_average.toFixed(1).replace('.',',')}</span>`:''}${g?`<div class="rgen">${g.split(' · ').slice(0,2).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div><div class="rprov" id="rprov">${rndProvs(await wpP)}</div>`;
+    {const last=strip.lastElementChild;strip.style.transition='none';strip.style.transform='none';if(last)strip.replaceChildren(last)}
     $('#rcard').classList.remove('rolling');{const o=$('#ropen');o.classList.remove('hey');void o.offsetWidth;o.classList.add('hey')}
     $('#ramb').style.backgroundImage=f.poster?`url('${f.poster.replace(/'/g,'%27')}')`:'';
     $('#ropen').disabled=$('#rseen').disabled=false;
   }catch(err){res.classList.remove('wait');res.innerHTML='<p class="err">'+esc(err.message)+'</p>'}
-  finally{RND.busy=false}}
+  finally{RND.busy=false;$('#rcard')?.classList.remove('rolling')}}
 /* «Ya la he visto»: la marca como vista (se guarda y se sincroniza como cualquier visto) y tira otra vez.
    Películas: {movie:1}. Series: todos los capítulos emitidos según TMDB. */
 async function rndMarkSeen(f){const k=fkey(f),prev=S.seen[k]?{...S.seen[k]}:null;$('#rseen').disabled=true;
@@ -2623,6 +2628,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.55.2',items:['Ruleta: mientras gira ya no queda un hueco vacío debajo; el cartel ocupa todo el espacio y, al salir el resultado, se encoge suavemente para dejar sitio al título, la nota y las plataformas.']},
  {v:'1.55.1',items:['Arreglado: al desplazar una ficha hacia abajo ya no se estira a pantalla completa ni da saltos; mantiene siempre su altura y solo se mueve el contenido.','Ya no hay X de cerrar: las fichas y demás pantallas se cierran deslizando hacia abajo (o tocando fuera). Si vienes de otra pantalla, deslizar te devuelve a ella.']},
  {v:'1.55.0',items:['Todas las hojas (fichas, actores, universos, ruleta, ajustes…) se abren siempre a la misma altura: justo debajo de la barra roja. Si hay más contenido, se desliza para verlo.','Al cerrar algo que abriste desde otra pantalla vuelves siempre a la anterior tal cual estaba, también en cadena (película → actor → otra película → universo…), sin saltos ni recargas.','Los botones «‹ Volver a…» de actores y universos hacen lo mismo.']},
  {v:'1.54.1',items:['Arreglado: al cerrar la ficha de un actor (o un universo) deslizando hacia abajo, la ficha de la película o serie ya no da un salto: vuelve tal cual estaba, en la misma pestaña y a la misma altura.']},
