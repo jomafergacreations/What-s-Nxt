@@ -690,7 +690,7 @@ img.fade.ld{opacity:1;filter:none}
 .panel.rndp:not(.rpkp){display:flex;flex-direction:column}
 .rndp:not(.rpkp) .pbody{flex:1;min-height:0;display:flex;flex-direction:column}
 .rndp .rcard{flex:1;min-height:0;grid-template-rows:minmax(0,1fr) auto auto}
-.rndp .rcard.rolling .rres{height:0;min-height:0;opacity:0;transition:height .45s cubic-bezier(.4,0,.2,1),opacity .15s}
+.rndp .rcard.rolling .rres{height:0!important;min-height:0;opacity:0;transition:height .45s cubic-bezier(.4,0,.2,1),opacity .15s}
 .rndp .rcard.rolling .rstage{max-height:520px}
 .rndp .rstage{height:100%;max-height:345px;transition:max-height .6s cubic-bezier(.2,.8,.2,1);min-height:150px;width:auto;aspect-ratio:2/3;margin:0 auto;border-radius:16px}
 .rndp .rstage::after{border-radius:16px}
@@ -698,8 +698,9 @@ img.fade.ld{opacity:1;filter:none}
 .rndp .rstrip{height:100%}
 .rndp .rstrip>div{flex:0 0 100%;height:100%}
 .rndp .rcard{grid-template-columns:minmax(0,1fr);gap:12px;text-align:center}
-.rndp .rres{transition:height .6s cubic-bezier(.2,.8,.2,1),opacity .4s .15s;height:162px;min-height:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
-.rndp .rres h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.rndp .rres{transition:height .6s cubic-bezier(.2,.8,.2,1),opacity .4s .15s;height:auto;min-height:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
+.rndp .rres h3{max-width:100%;overflow-wrap:anywhere}
+.rndp .rres h3.long{font-size:clamp(21px,5.8vw,25px)}
 .rndp .rres h3{text-wrap:balance}
 .rndp .rres .rmid{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
 .rndp .rgen{margin:0}
@@ -968,7 +969,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.55.2';
+const VERSION='1.55.3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2396,7 +2397,7 @@ function rndProvs(wp){const r=wp?.results?.[S.region],seen=new Set(),mine=new Se
   if(!L.length)return `<span class="rpl">Disponibilidad en la ficha</span>`;
   return `<span class="rpl">Disponible en</span><div>${L.map(p=>`<span class="rpv">${p.logo_path?`<img src="${IMG}w92${esc(p.logo_path)}" alt="">`:''}${esc(provBase(p.provider_name))}</span>`).slice(0,2).join('')}${L.length>2?`<span class="rpv rmore">+${L.length-2}</span>`:''}</div>`}
 async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),strip=$('#rstrip'),res=$('#rres');
-  res.classList.add('wait');$('#ropen').disabled=$('#rseen').disabled=true;st.classList.remove('landed');$('#rcard')?.classList.add('rolling');
+  res.classList.add('wait');res.style.height='';$('#ropen').disabled=$('#rseen').disabled=true;st.classList.remove('landed');$('#rcard')?.classList.add('rolling');
   try{const t=RND.type==='any'?(Math.random()<.5?'tv':'movie'):RND.type;let L=await rndPool(t);
     if(!L.length&&RND.type==='any'){L=await rndPool(t==='tv'?'movie':'tv')}
     if(!$('#rstage'))return;
@@ -2421,8 +2422,10 @@ async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),
     const {r,f}=pick;reg(f);RND.cur=f;
     const g=(r.genre_ids||[]).map(id=>GEN[id]).filter(Boolean).slice(0,3).join(' · ');
     res.classList.remove('wait');
-    res.innerHTML=`<span class="rk">${esc(kindN(f))}${f.year?' · '+esc(f.year):''}</span><h3>${esc(f.name)}</h3><div class="rmid">${r.vote_average?`<span class="rscore">★ ${r.vote_average.toFixed(1).replace('.',',')}</span>`:''}${g?`<div class="rgen">${g.split(' · ').slice(0,2).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div><div class="rprov" id="rprov">${rndProvs(await wpP)}</div>`;
+    res.innerHTML=`<span class="rk">${esc(kindN(f))}${f.year?' · '+esc(f.year):''}</span><h3${f.name.length>26?' class="long"':''}>${esc(f.name)}</h3><div class="rmid">${r.vote_average?`<span class="rscore">★ ${r.vote_average.toFixed(1).replace('.',',')}</span>`:''}${g?`<div class="rgen">${g.split(' · ').slice(0,2).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div><div class="rprov" id="rprov">${rndProvs(await wpP)}</div>`;
     {const last=strip.lastElementChild;strip.style.transition='none';strip.style.transform='none';if(last)strip.replaceChildren(last)}
+    /* la zona de datos mide lo que su contenido (títulos largos en dos o tres líneas): se calcula y se anima hasta esa altura */
+    res.style.height=res.scrollHeight+'px';
     $('#rcard').classList.remove('rolling');{const o=$('#ropen');o.classList.remove('hey');void o.offsetWidth;o.classList.add('hey')}
     $('#ramb').style.backgroundImage=f.poster?`url('${f.poster.replace(/'/g,'%27')}')`:'';
     $('#ropen').disabled=$('#rseen').disabled=false;
@@ -2628,6 +2631,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.55.3',items:['Ruleta: los títulos largos ya no se cortan; se ven completos (en dos o tres líneas si hace falta) y las plataformas también. El cartel se ajusta para dejarles sitio.']},
  {v:'1.55.2',items:['Ruleta: mientras gira ya no queda un hueco vacío debajo; el cartel ocupa todo el espacio y, al salir el resultado, se encoge suavemente para dejar sitio al título, la nota y las plataformas.']},
  {v:'1.55.1',items:['Arreglado: al desplazar una ficha hacia abajo ya no se estira a pantalla completa ni da saltos; mantiene siempre su altura y solo se mueve el contenido.','Ya no hay X de cerrar: las fichas y demás pantallas se cierran deslizando hacia abajo (o tocando fuera). Si vienes de otra pantalla, deslizar te devuelve a ella.']},
  {v:'1.55.0',items:['Todas las hojas (fichas, actores, universos, ruleta, ajustes…) se abren siempre a la misma altura: justo debajo de la barra roja. Si hay más contenido, se desliza para verlo.','Al cerrar algo que abriste desde otra pantalla vuelves siempre a la anterior tal cual estaba, también en cadena (película → actor → otra película → universo…), sin saltos ni recargas.','Los botones «‹ Volver a…» de actores y universos hacen lo mismo.']},
