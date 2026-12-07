@@ -951,7 +951,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.54.0';
+const VERSION='1.54.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1412,6 +1412,7 @@ function sextraHTML(us,ts){if(!us.length&&!ts.length)return '';
 let SX={u:[],t:[]},SP=[];
 let UV=null;
 async function universeSheet(U,back){
+  if(back&&cur&&cur.f===back)BACKCUR={c:cur,top:$('#panel').scrollTop};
   if(swapGo(()=>universeSheet(U,back)))return;
   UV={U,back,mode:UV&&UV.U===U?UV.mode:'rec',res:null};cur=null;PV=null;
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawUniverse();
@@ -1471,6 +1472,7 @@ async function personInfo(id){
   S.cache[ck]={t:Date.now(),v};saveLocal();return v}
 function tabFx(){const t=$('#panel .tabp');if(t&&t.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)t.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})}
 async function personSheet(id,back,seed){
+  if(back&&cur&&cur.f===back)BACKCUR={c:cur,top:$('#panel').scrollTop};
   if(swapGo(()=>personSheet(id,back,seed)))return;
   if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
   cur=null;UV=null;PV={id:+id,back,seed:seed||{},p:null,tab:'all',bio:0};
@@ -2110,7 +2112,7 @@ function renderFollows(){
 /* ---------- ficha de un título ---------- */
 let cur=null;
 /* si la hoja ya está abierta, el cambio a otra pantalla (ficha, actor, universo, ruleta) se anima con View Transitions */
-let SWAPPING=false,SWAPBACK=false;
+let SWAPPING=false,SWAPBACK=false,BACKCUR=null;
 function swapGo(fn){const sh=$('#sheet'),root=document.documentElement;
   if(SWAPPING||sh.hidden||sh.classList.contains('closing')||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){SWAPBACK=false;return false}
   SWAPPING=true;root.classList.add('vtpanel');root.classList.toggle('vtback',SWAPBACK);SWAPBACK=false;
@@ -2118,6 +2120,9 @@ function swapGo(fn){const sh=$('#sheet'),root=document.documentElement;
   t.finished.finally(()=>root.classList.remove('vtpanel','vtback'));return true}
 async function openSheet(f){
   if(swapGo(()=>openSheet(f)))return;
+  /* volver a la ficha de la que se salió (actor, universo): se recupera tal cual estaba, con su pestaña y su scroll, sin recargar */
+  if(BACKCUR&&BACKCUR.c.f===f){const B=BACKCUR;BACKCUR=null;UV=null;PV=null;cur=B.c;const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawSheet();$('#panel').scrollTop=B.top;return}
+  BACKCUR=null;
   if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
   UV=null;PV=null;cur={f,v:null,season:null,eps:null};
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
@@ -2530,7 +2535,7 @@ function closeSheet(force){
   /* una ficha de actor (o un universo) abierta desde otra ficha vuelve a esa ficha al cerrarse */
   {const bk=!force&&(PV?.back||UV?.back);if(bk&&!sh.classList.contains('closing')){const P=$('#panel');P.style.transform='';P.classList.remove('drag');$('#sheet .scrim').style.opacity='';PV=null;UV=null;SWAPBACK=true;openSheet(bk);return}}
   sh.classList.add('closing');setTimeout(()=>{sh.hidden=true;sh.classList.remove('closing')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:200);
-  cur=null;UV=null;PV=null;refreshView();
+  cur=null;UV=null;PV=null;BACKCUR=null;refreshView();
 }
 function refreshView(){const v=curView();if((v==='calendario'||v==='inicio')&&RES.length)renderAll();if(v==='siguiendo')renderFollows();if(v==='buscar'||v==='catalogo')document.querySelectorAll('.card[data-open]').forEach(c=>{const f=ITEMS.get(c.dataset.open);const has=c.querySelector('.fl');if(f&&isF(f)&&!has)c.querySelector('.pic').insertAdjacentHTML('beforeend',`<span class="fl pop">${ico('i-fol',18)}</span>`);if(f&&!isF(f)&&has)has.remove()})}
 $('#panel').addEventListener('click',async e=>{
@@ -2572,8 +2577,10 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#conf').hidden)
   P.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(can&&!P.classList.contains('drag')&&Math.abs(e.touches[0].clientX-x0)>Math.abs(dy))can=false;
     if(can&&dy>0){e.preventDefault();P.classList.add('drag');P.style.transform=`translateY(${dy}px)`;SC.style.opacity=Math.max(0,1-dy/400)}else if(dy<0)can=false},{passive:false});
   P.addEventListener('touchend',()=>{if(y0==null)return;const v=dy/Math.max(1,Date.now()-t0);y0=null;P.classList.remove('drag');
+    if(can&&(dy>120||(dy>40&&v>.5))&&(PV?.back||UV?.back)){const bk=PV?.back||UV?.back;PV=null;UV=null;SWAPBACK=true;SC.style.cssText='';
+      const go=()=>{P.style.cssText='';openSheet(bk)};if(!swapGo(go))go();return}
     if(can&&(dy>120||(dy>40&&v>.5))){P.style.transition='transform .22s ease-in';P.style.transform='translateY(110%)';SC.style.transition='opacity .22s';SC.style.opacity=0;
-      setTimeout(()=>{const sh=$('#sheet');sh.hidden=true;P.style.cssText='';SC.style.cssText='';const bk=PV?.back||UV?.back;if(bk){PV=null;UV=null;openSheet(bk);return}const wasCur=cur;cur=null;UV=null;PV=null;if(wasCur)refreshView()},220)}
+      setTimeout(()=>{const sh=$('#sheet');sh.hidden=true;P.style.cssText='';SC.style.cssText='';const wasCur=cur;cur=null;UV=null;PV=null;BACKCUR=null;if(wasCur)refreshView()},220)}
     else{P.style.transition='transform .25s cubic-bezier(.2,.9,.25,1)';P.style.transform='';SC.style.opacity='';setTimeout(()=>{P.style.transition=''},260)}});
 }
 /* al bajar por la ficha pasa a pantalla completa y aparece el botón flotante de cerrar */
@@ -2591,6 +2598,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.54.1',items:['Arreglado: al cerrar la ficha de un actor (o un universo) deslizando hacia abajo, la ficha de la película o serie ya no da un salto: vuelve tal cual estaba, en la misma pestaña y a la misma altura.']},
  {v:'1.54.0',items:['Transiciones al cambiar de pantalla: al pulsar «Ver ficha completa», abrir un actor, un universo o una película desde otra ficha, la pantalla nueva entra suavemente en lugar de aparecer de golpe.','Al volver atrás (por ejemplo, de un actor a su serie) la animación va en sentido contrario.','Las pestañas de la ficha y el cambio de temporada también se animan.']},
  {v:'1.53.0',items:['Ruleta: el cartel de lo que sale es más grande, con el título y la nota debajo.','Ruleta: ahora te dice en qué plataformas se puede ver en España (las tuyas primero).','Arreglado: al salir el resultado la tarjeta ya no se estira hacia abajo un instante (las chispas empujaban el contenido).']},
  {v:'1.52.5',items:['La ruleta gira durante más tiempo.','Al salir el resultado ya no aparece la sinopsis: se resalta el botón «Ver ficha completa» para ver todos los detalles desde ahí. Debajo quedan «Otra vez» y «Ya la he visto».']},
