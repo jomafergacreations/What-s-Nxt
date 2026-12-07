@@ -682,17 +682,21 @@ img.fade.ld{opacity:1;filter:none}
 .ramb{position:absolute!important;inset:-30px;z-index:0!important;background:center/cover no-repeat;filter:blur(26px) saturate(1.3);opacity:.35;transition:opacity .5s,background-image .5s}
 .rcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,var(--panel) 100%);z-index:0}
 .rcard.rolling .ramb{opacity:.1}
-.rndp{--rw:clamp(120px,calc((100dvh - 560px)*.6667),220px)}
-.rndp .rstage{width:var(--rw);height:calc(var(--rw)*1.5);margin:0 auto;border-radius:16px}
+.rndp{--rw:200px}
+/* resultado de la ruleta: el cartel ocupa todo el alto que sobra en la hoja (que ahora mide siempre lo mismo) */
+.panel.rndp:not(.rpkp){display:flex;flex-direction:column}
+.rndp:not(.rpkp) .pbody{flex:1;min-height:0;display:flex;flex-direction:column}
+.rndp .rcard{flex:1;min-height:0;grid-template-rows:minmax(0,1fr) auto auto}
+.rndp .rstage{height:100%;max-height:345px;min-height:150px;width:auto;aspect-ratio:2/3;margin:0 auto;border-radius:16px}
 .rndp .rstage::after{border-radius:16px}
-.rndp .rstrip>div{flex-basis:calc(var(--rw)*1.5);height:calc(var(--rw)*1.5)}
+.rndp .rstrip>div{flex:0 0 var(--fh,300px);height:var(--fh,300px)}
 .rndp .rcard{grid-template-columns:minmax(0,1fr);gap:12px;text-align:center}
-.rndp .rres{height:176px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
+.rndp .rres{height:162px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
 .rndp .rres h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
 .rndp .rres h3{text-wrap:balance}
 .rndp .rres .rmid{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
 .rndp .rgen{margin:0}
-.rprov{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px;min-height:52px}
+.rprov{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:10px;min-height:52px}
 .rpl{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
 .rprov>div{display:flex;flex-wrap:nowrap;justify-content:center;gap:6px;max-width:100%}
 .rpv{white-space:nowrap;min-width:0;display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;border-radius:999px;background:rgb(0 0 0/.35);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink)}
@@ -703,7 +707,7 @@ img.fade.ld{opacity:1;filter:none}
 .rscore{display:inline-block;padding:4px 10px;border-radius:999px;background:#f5b700;color:#1a1300;font-weight:800;font-size:14px}
 .rgen{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .rgen span{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--soft)}
-.rndp .ropen{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin:4px 0 0;border:0;border-radius:16px;background:var(--red);color:#fff;font-size:18px;box-shadow:0 12px 24px -12px color-mix(in srgb,var(--red) 85%,transparent)}
+.rndp .ropen{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin:2px 0 0;border:0;border-radius:16px;background:var(--red);color:#fff;font-size:18px;box-shadow:0 12px 24px -12px color-mix(in srgb,var(--red) 85%,transparent)}
 .rndp .ropen span{font-size:26px;line-height:1}
 .rndp .ropen:disabled{background:var(--panel2);color:var(--soft);box-shadow:none}
 .rndp .ropen.hey{animation:rhey 1.6s cubic-bezier(.2,.8,.2,1) 2}
@@ -756,6 +760,12 @@ header .tools{grid-area:tools;gap:4px;padding-right:max(16px,env(safe-area-inset
 .panel{border-radius:18px;max-height:calc(100% - 64px)}
 }
 @media(max-width:899px){#tabs a .pill::after{content:none}}
+/* todas las hojas miden lo mismo (pedido del usuario): llegan justo hasta el borde inferior de la barra roja (--hdr se mide con JS).
+   Al desplazar el contenido siguen pasando a pantalla completa (.sheet.full) */
+@media(max-width:899px){
+  #sheet:not(.full) .panel{height:calc(100% - var(--hdr,96px));max-height:none;min-height:0}
+  #sheet .panel{transition:height .3s cubic-bezier(.2,.9,.25,1),border-radius .3s,padding-top .3s}
+}
 @media(max-width:860px){.cal{grid-template-columns:minmax(0,1fr)}.month{position:static}}
 @media(max-width:600px){.hero.big{grid-template-columns:76px minmax(0,1fr);gap:12px}.hero.big>.ph,.hero.big>img{width:76px}.seg4{gap:4px}.seg4>div{min-width:0;flex:1}.seg4 b{font-size:28px}.seg4 i{font-size:10px;letter-spacing:.04em}.er{grid-template-columns:5.6em 3em minmax(0,1fr);padding-left:0}.grp .more{margin-left:0}.hero{grid-template-columns:72px minmax(0,1fr)}.hero img,.hero .ph{width:72px}.hero h3{font-size:26px}}
 @media(max-width:600px){.day{grid-template-columns:3.4em minmax(0,1fr);gap:10px}.day .d{font-size:36px}.month .grid{margin-inline:-10px;gap:2px}.grid>div{min-height:86px;padding:3px 2px;gap:2px;border-radius:6px}.grid .e{font-size:11.5px;padding:1px 1px;letter-spacing:-.01em;border-radius:3px;text-align:center;line-height:1.25}.grid .e b{font-weight:900}.grid .mr{font-size:10.5px;text-align:center}.mhead{margin-bottom:4px}.cards{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:16px 12px}.list .it{grid-template-columns:48px minmax(0,1fr) auto}.list .it img,.list .it .ph{width:48px;height:72px}.ph-top{grid-template-columns:84px minmax(0,1fr)}.ph-top img,.ph-top .ph{width:84px}.ph-top h2{font-size:28px}}
@@ -951,7 +961,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.54.1';
+const VERSION='1.55.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1412,7 +1422,7 @@ function sextraHTML(us,ts){if(!us.length&&!ts.length)return '';
 let SX={u:[],t:[]},SP=[];
 let UV=null;
 async function universeSheet(U,back){
-  if(back&&cur&&cur.f===back)BACKCUR={c:cur,top:$('#panel').scrollTop};
+  if(!SWAPPING)navPush();
   if(swapGo(()=>universeSheet(U,back)))return;
   UV={U,back,mode:UV&&UV.U===U?UV.mode:'rec',res:null};cur=null;PV=null;
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawUniverse();
@@ -1446,8 +1456,8 @@ function drawUniverse(){
 }
 $('#panel').addEventListener('click',e=>{if(!UV||cur)return;const b=e.target.closest('button');if(!b)return;
   if(b.dataset.umode){UV.mode=b.dataset.umode;drawUniverse();return}
-  if(b.hasAttribute('data-uback')){const f=UV.back;UV=null;openSheet(f);return}
-  if(b.dataset.uo){const f=ITEMS.get(b.dataset.uo);UV=null;if(f)openSheet(f)}});
+  if(b.hasAttribute('data-uback')){if(!navBack())openSheet(UV.back);return}
+  if(b.dataset.uo){const f=ITEMS.get(b.dataset.uo);if(f)openSheet(f)}});
 /* ---------- fichas de personas (pedido del usuario: datos y obras más importantes, buscables, diseño distinto) ----------
    Datos de TMDB /person. Respeta el modo: en normal sin anime, en anime solo anime (seiyūs) */
 let PV=null;
@@ -1472,7 +1482,7 @@ async function personInfo(id){
   S.cache[ck]={t:Date.now(),v};saveLocal();return v}
 function tabFx(){const t=$('#panel .tabp');if(t&&t.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)t.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})}
 async function personSheet(id,back,seed){
-  if(back&&cur&&cur.f===back)BACKCUR={c:cur,top:$('#panel').scrollTop};
+  if(!SWAPPING)navPush();
   if(swapGo(()=>personSheet(id,back,seed)))return;
   if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
   cur=null;UV=null;PV={id:+id,back,seed:seed||{},p:null,tab:'all',bio:0};
@@ -1516,8 +1526,8 @@ function drawPerson(){
 $('#panel').addEventListener('click',e=>{if(!PV)return;const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-pbio')){PV.bio=!PV.bio;drawPerson();return}
   if(b.dataset.ptab){PV.tab=b.dataset.ptab;const st=$('#panel').scrollTop;drawPerson();$('#panel').scrollTop=st;return}
-  if(b.hasAttribute('data-pback')){const f=PV.back;PV=null;openSheet(f);return}
-  if(b.dataset.pw){const f=ITEMS.get(b.dataset.pw);PV=null;if(f)openSheet(f)}});
+  if(b.hasAttribute('data-pback')){if(!navBack())openSheet(PV.back);return}
+  if(b.dataset.pw){const f=ITEMS.get(b.dataset.pw);if(f)openSheet(f)}});
 /* abrir la ficha de un actor desde el reparto de una ficha */
 $('#panel').addEventListener('click',async e=>{if(!cur)return;const b=e.target.closest('[data-person],[data-pname]');if(!b)return;e.stopPropagation();
   const seed={n:b.querySelector('b')?.textContent||'',i:b.querySelector('img')?.getAttribute('src')||''},back=cur.f;
@@ -2112,17 +2122,25 @@ function renderFollows(){
 /* ---------- ficha de un título ---------- */
 let cur=null;
 /* si la hoja ya está abierta, el cambio a otra pantalla (ficha, actor, universo, ruleta) se anima con View Transitions */
-let SWAPPING=false,SWAPBACK=false,BACKCUR=null;
+let SWAPPING=false,SWAPBACK=false;
+/* pila de pantallas de la hoja (ficha → actor → otra ficha → universo…): cerrar vuelve a la anterior tal cual estaba
+   (pestaña, temporada, datos cargados y scroll), sin recargar ni cerrar la hoja */
+let NAV=[];
+function navPush(){const sh=$('#sheet');if(sh.hidden||sh.classList.contains('closing')){NAV=[];return}
+  if(cur||PV||UV){NAV.push({cur,PV,UV,top:$('#panel').scrollTop});if(NAV.length>25)NAV.shift()}}
+function navBack(){const s=NAV.pop();if(!s)return false;const P=$('#panel');
+  const go=()=>{P.style.cssText='';P.classList.remove('drag');$('#sheet .scrim').style.cssText='';cur=s.cur;PV=s.PV;UV=s.UV;
+    const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');if(PV)drawPerson();else if(UV)drawUniverse();else drawSheet();P.scrollTop=s.top};
+  SWAPBACK=true;if(!swapGo(go))go();return true}
 function swapGo(fn){const sh=$('#sheet'),root=document.documentElement;
   if(SWAPPING||sh.hidden||sh.classList.contains('closing')||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){SWAPBACK=false;return false}
   SWAPPING=true;root.classList.add('vtpanel');root.classList.toggle('vtback',SWAPBACK);SWAPBACK=false;
   let t;try{t=document.startViewTransition(()=>{try{fn()}finally{SWAPPING=false}})}catch(e){SWAPPING=false;root.classList.remove('vtpanel','vtback');return false}
   t.finished.finally(()=>root.classList.remove('vtpanel','vtback'));return true}
 async function openSheet(f){
+  if(!SWAPPING)navPush();
   if(swapGo(()=>openSheet(f)))return;
   /* volver a la ficha de la que se salió (actor, universo): se recupera tal cual estaba, con su pestaña y su scroll, sin recargar */
-  if(BACKCUR&&BACKCUR.c.f===f){const B=BACKCUR;BACKCUR=null;UV=null;PV=null;cur=B.c;const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawSheet();$('#panel').scrollTop=B.top;return}
-  BACKCUR=null;
   if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
   UV=null;PV=null;cur={f,v:null,season:null,eps:null};
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
@@ -2356,7 +2374,7 @@ function rndSheet(){
   $('#panel').scrollTop=0}
 function rndStart(type){if(swapGo(()=>rndStart(type)))return;RND.type=type;$('#panel').className='panel tall rndp';
   const A=S.anime,W={tv:A?'un anime':'una serie',movie:A?'una peli de anime':'una película',any:'algo'}[type]||'algo';
-  $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>¿Qué vemos hoy?</h2><p class="muted small">Te elegimos ${W} bien valorad${W.startsWith('una ')?'a':'o'} de tus plataformas${A&&type==='any'?' (solo anime)':''}.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
+  $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>¿Qué vemos hoy?</h2><p class="muted small">${W[0].toUpperCase()+W.slice(1)} bien valorad${W.startsWith('una ')?'a':'o'} de tus plataformas${A&&type==='any'?' (solo anime)':''}.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
    <div class="pbody">
    <div class="rcard" id="rcard"><div class="ramb" id="ramb" aria-hidden="true"></div>
      <div class="rstage" id="rstage"><div class="rstrip" id="rstrip"><div>${ico('i-dice',48)}</div></div></div>
@@ -2382,7 +2400,7 @@ async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),
     const pick=L.pop(),filler=[];const wpP=tmdb('/'+t+'/'+pick.r.id+'/watch/providers').catch(()=>null);const all=Object.values(RND.pool).flat();
     for(let i=0;i<24;i++){const x=all[Math.floor(Math.random()*all.length)]||pick;filler.push(x.f.poster)}
     const frames=filler.concat(pick.f.poster);
-    strip.style.transition='none';strip.style.transform='translateY(0)';
+    strip.style.transition='none';strip.style.transform='translateY(0)';strip.style.setProperty('--fh',st.clientHeight+'px');
     strip.innerHTML=frames.map(u=>`<div style="background-image:url('${esc(u)}')"></div>`).join('');
     void strip.offsetWidth;
     const red=matchMedia('(prefers-reduced-motion: reduce)').matches,end=-(frames.length-1)*st.clientHeight;
@@ -2533,9 +2551,10 @@ function drawSheet(keepScroll){
 function closeSheet(force){
   const sh=$('#sheet');if(sh.hidden)return;
   /* una ficha de actor (o un universo) abierta desde otra ficha vuelve a esa ficha al cerrarse */
-  {const bk=!force&&(PV?.back||UV?.back);if(bk&&!sh.classList.contains('closing')){const P=$('#panel');P.style.transform='';P.classList.remove('drag');$('#sheet .scrim').style.opacity='';PV=null;UV=null;SWAPBACK=true;openSheet(bk);return}}
+  if(!force&&!sh.classList.contains('closing')&&navBack())return;
+  NAV=[];
   sh.classList.add('closing');setTimeout(()=>{sh.hidden=true;sh.classList.remove('closing')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:200);
-  cur=null;UV=null;PV=null;BACKCUR=null;refreshView();
+  cur=null;UV=null;PV=null;refreshView();
 }
 function refreshView(){const v=curView();if((v==='calendario'||v==='inicio')&&RES.length)renderAll();if(v==='siguiendo')renderFollows();if(v==='buscar'||v==='catalogo')document.querySelectorAll('.card[data-open]').forEach(c=>{const f=ITEMS.get(c.dataset.open);const has=c.querySelector('.fl');if(f&&isF(f)&&!has)c.querySelector('.pic').insertAdjacentHTML('beforeend',`<span class="fl pop">${ico('i-fol',18)}</span>`);if(f&&!isF(f)&&has)has.remove()})}
 $('#panel').addEventListener('click',async e=>{
@@ -2577,13 +2596,15 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#conf').hidden)
   P.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(can&&!P.classList.contains('drag')&&Math.abs(e.touches[0].clientX-x0)>Math.abs(dy))can=false;
     if(can&&dy>0){e.preventDefault();P.classList.add('drag');P.style.transform=`translateY(${dy}px)`;SC.style.opacity=Math.max(0,1-dy/400)}else if(dy<0)can=false},{passive:false});
   P.addEventListener('touchend',()=>{if(y0==null)return;const v=dy/Math.max(1,Date.now()-t0);y0=null;P.classList.remove('drag');
-    if(can&&(dy>120||(dy>40&&v>.5))&&(PV?.back||UV?.back)){const bk=PV?.back||UV?.back;PV=null;UV=null;SWAPBACK=true;SC.style.cssText='';
-      const go=()=>{P.style.cssText='';openSheet(bk)};if(!swapGo(go))go();return}
+    if(can&&(dy>120||(dy>40&&v>.5))&&NAV.length){navBack();return}
     if(can&&(dy>120||(dy>40&&v>.5))){P.style.transition='transform .22s ease-in';P.style.transform='translateY(110%)';SC.style.transition='opacity .22s';SC.style.opacity=0;
-      setTimeout(()=>{const sh=$('#sheet');sh.hidden=true;P.style.cssText='';SC.style.cssText='';const wasCur=cur;cur=null;UV=null;PV=null;BACKCUR=null;if(wasCur)refreshView()},220)}
+      setTimeout(()=>{const sh=$('#sheet');sh.hidden=true;P.style.cssText='';SC.style.cssText='';const wasCur=cur;cur=null;UV=null;PV=null;NAV=[];if(wasCur)refreshView()},220)}
     else{P.style.transition='transform .25s cubic-bezier(.2,.9,.25,1)';P.style.transform='';SC.style.opacity='';setTimeout(()=>{P.style.transition=''},260)}});
 }
 /* al bajar por la ficha pasa a pantalla completa y aparece el botón flotante de cerrar */
+/* altura de la barra roja superior, para que las hojas lleguen justo hasta ella */
+{const hd=document.querySelector('header'),set=()=>{const b=Math.round(hd.getBoundingClientRect().bottom);if(b>0)document.documentElement.style.setProperty('--hdr',b+'px')};
+ set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,300));document.fonts?.ready.then(set);if(window.ResizeObserver)new ResizeObserver(set).observe(hd)}
 {const P=$('#panel'),SH=$('#sheet'),mob=matchMedia('(max-width:899px)');
  P.addEventListener('scroll',()=>{if(!mob.matches)return;const t=P.scrollTop;if(t>16&&!SH.classList.contains('full'))SH.classList.add('full');else if(t<=0&&SH.classList.contains('full'))SH.classList.remove('full')},{passive:true});
  new MutationObserver(()=>{if(SH.hidden){SH.classList.remove('full');P.className='panel'}}).observe(SH,{attributes:true,attributeFilter:['hidden']});}
@@ -2598,6 +2619,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.55.0',items:['Todas las hojas (fichas, actores, universos, ruleta, ajustes…) se abren siempre a la misma altura: justo debajo de la barra roja. Si hay más contenido, se desliza para verlo.','Al cerrar algo que abriste desde otra pantalla vuelves siempre a la anterior tal cual estaba, también en cadena (película → actor → otra película → universo…), sin saltos ni recargas.','Los botones «‹ Volver a…» de actores y universos hacen lo mismo.']},
  {v:'1.54.1',items:['Arreglado: al cerrar la ficha de un actor (o un universo) deslizando hacia abajo, la ficha de la película o serie ya no da un salto: vuelve tal cual estaba, en la misma pestaña y a la misma altura.']},
  {v:'1.54.0',items:['Transiciones al cambiar de pantalla: al pulsar «Ver ficha completa», abrir un actor, un universo o una película desde otra ficha, la pantalla nueva entra suavemente en lugar de aparecer de golpe.','Al volver atrás (por ejemplo, de un actor a su serie) la animación va en sentido contrario.','Las pestañas de la ficha y el cambio de temporada también se animan.']},
  {v:'1.53.0',items:['Ruleta: el cartel de lo que sale es más grande, con el título y la nota debajo.','Ruleta: ahora te dice en qué plataformas se puede ver en España (las tuyas primero).','Arreglado: al salir el resultado la tarjeta ya no se estira hacia abajo un instante (las chispas empujaban el contenido).']},
