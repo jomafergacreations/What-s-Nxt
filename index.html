@@ -678,15 +678,28 @@ img.fade.ld{opacity:1;filter:none}
 .rndp .rtype{margin:0 auto 14px}
 .rcard{position:relative;display:grid;grid-template-columns:156px minmax(0,1fr);gap:16px;align-items:center;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--panel);box-shadow:inset 4px 0 0 var(--red);overflow:hidden;text-align:left}
 .rcard>*{position:relative;z-index:1}
+.rcard>.rspark{position:absolute;z-index:3}
 .ramb{position:absolute!important;inset:-30px;z-index:0!important;background:center/cover no-repeat;filter:blur(26px) saturate(1.3);opacity:.35;transition:opacity .5s,background-image .5s}
 .rcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,var(--panel) 100%);z-index:0}
 .rcard.rolling .ramb{opacity:.1}
-.rndp .rstage{width:156px;height:234px;margin:0;border-radius:14px}
-.rndp .rstage::after{border-radius:14px}
-.rndp .rstrip>div{flex-basis:234px;height:234px}
-.rndp .rres{min-height:0;margin:0;align-self:center}
+.rndp{--rw:clamp(120px,calc((100dvh - 560px)*.6667),220px)}
+.rndp .rstage{width:var(--rw);height:calc(var(--rw)*1.5);margin:0 auto;border-radius:16px}
+.rndp .rstage::after{border-radius:16px}
+.rndp .rstrip>div{flex-basis:calc(var(--rw)*1.5);height:calc(var(--rw)*1.5)}
+.rndp .rcard{grid-template-columns:minmax(0,1fr);gap:12px;text-align:center}
+.rndp .rres{height:176px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
+.rndp .rres h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.rndp .rres h3{text-wrap:balance}
+.rndp .rres .rmid{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+.rndp .rgen{margin:0}
+.rprov{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px;min-height:52px}
+.rpl{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.rprov>div{display:flex;flex-wrap:nowrap;justify-content:center;gap:6px;max-width:100%}
+.rpv{white-space:nowrap;min-width:0;display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;border-radius:999px;background:rgb(0 0 0/.35);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink)}
+.rpv img{width:24px;height:24px;border-radius:7px}
+.rpv.rmore{padding:4px 11px;color:var(--soft)}
 .rres .rk{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
-.rndp .rres h3{font-size:clamp(26px,7.4vw,34px);line-height:1.02;margin:0 0 10px}
+.rndp .rres h3{font-size:clamp(24px,6.8vw,30px);line-height:1.05;margin:0 0 10px}
 .rscore{display:inline-block;padding:4px 10px;border-radius:999px;background:#f5b700;color:#1a1300;font-weight:800;font-size:14px}
 .rgen{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .rgen span{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--soft)}
@@ -928,7 +941,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.52.5';
+const VERSION='1.53.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2316,15 +2329,21 @@ function rndSheet(){
    <div class="pbody"><div class="rpick">${[['tv',A?'Un anime':'Una serie',A?'Temporadas para engancharte':'Para engancharte unos días','t-cat'],['movie',A?'Una peli de anime':'Una película','Para esta noche, de una sentada','t-home'],['any','Lo que sea','Que decida la suerte','i-dice']].map(([v,l,d,ic],i)=>`<button class="rndbtn rpk${v==='any'?' rany':''}" data-rpick="${v}" style="--i:${i}"><span class="rdice" aria-hidden="true">${ico(ic,30)}</span><span><b>${l}</b><span class="small">${d}</span></span><span class="rgo" aria-hidden="true">›</span><span class="rbg" aria-hidden="true">${ico(ic,170)}</span></button>`).join('')}</div></div>`;
   $('#panel').scrollTop=0}
 function rndStart(type){RND.type=type;$('#panel').className='panel tall rndp';
-  const T=[['any','Lo que sea'],['tv','Serie'],['movie','Película']];
-  $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>¿Qué vemos hoy?</h2><p class="muted small">Te elegimos algo bien valorado de tus plataformas${S.anime?' (solo anime)':''}.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
-   <div class="pbody"><div class="rtype">${T.map(([v,l])=>`<button data-rt="${v}" class="${RND.type===v?'on':''}">${l}</button>`).join('')}</div>
+  const A=S.anime,W={tv:A?'un anime':'una serie',movie:A?'una peli de anime':'una película',any:'algo'}[type]||'algo';
+  $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>¿Qué vemos hoy?</h2><p class="muted small">Te elegimos ${W} bien valorad${W.startsWith('una ')?'a':'o'} de tus plataformas${A&&type==='any'?' (solo anime)':''}.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
+   <div class="pbody">
    <div class="rcard" id="rcard"><div class="ramb" id="ramb" aria-hidden="true"></div>
      <div class="rstage" id="rstage"><div class="rstrip" id="rstrip"><div>${ico('i-dice',48)}</div></div></div>
      <div class="rres" id="rres"><span class="rk">Girando…</span><h3>&nbsp;</h3></div>
      <button class="ropen" id="ropen" disabled>Ver ficha completa <span aria-hidden="true">›</span></button></div>
    <div class="rbtns"><button class="ragain" id="ragain">${ico('i-dice',20)}Otra vez</button><button class="rseen" id="rseen" disabled>${ico('i-check',18)}Ya la he visto</button></div></div>`;
   $('#panel').scrollTop=0;rndSpin()}
+/* plataformas en España donde se puede ver (pedido del usuario): las del usuario primero */
+function rndProvs(wp){const r=wp?.results?.[S.region],seen=new Set(),mine=new Set((S.myprovs||[]).map(String));
+  const L=(r?(r.flatrate||[]).concat(r.free||[],r.ads||[]):[]).filter(p=>{const n=provBase(p.provider_name);if(seen.has(n))return false;seen.add(n);return true})
+    .sort((a,b)=>mine.has(String(b.provider_id))-mine.has(String(a.provider_id)));
+  if(!L.length)return `<span class="rpl">Disponibilidad en la ficha</span>`;
+  return `<span class="rpl">Disponible en</span><div>${L.map(p=>`<span class="rpv">${p.logo_path?`<img src="${IMG}w92${esc(p.logo_path)}" alt="">`:''}${esc(provBase(p.provider_name))}</span>`).slice(0,2).join('')}${L.length>2?`<span class="rpv rmore">+${L.length-2}</span>`:''}</div>`}
 async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),strip=$('#rstrip'),res=$('#rres');
   res.classList.add('wait');$('#ropen').disabled=$('#rseen').disabled=true;st.classList.remove('landed');$('#rcard')?.classList.add('rolling');
   try{const t=RND.type==='any'?(Math.random()<.5?'tv':'movie'):RND.type;let L=await rndPool(t);
@@ -2334,7 +2353,7 @@ async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),
     while(L.length&&rndSeen(L[L.length-1].f))L.pop();
     if(!L.length){delete RND.pool[Object.keys(RND.pool).find(k=>RND.pool[k]===L)];L=await rndPool(t);while(L.length&&rndSeen(L[L.length-1].f))L.pop()}
     if(!L.length){res.classList.remove('wait');res.innerHTML='<p class="muted">Ya has visto todo lo que tenía a mano. Tira otra vez para buscar más.</p>';return}
-    const pick=L.pop(),filler=[];const all=Object.values(RND.pool).flat();
+    const pick=L.pop(),filler=[];const wpP=tmdb('/'+t+'/'+pick.r.id+'/watch/providers').catch(()=>null);const all=Object.values(RND.pool).flat();
     for(let i=0;i<24;i++){const x=all[Math.floor(Math.random()*all.length)]||pick;filler.push(x.f.poster)}
     const frames=filler.concat(pick.f.poster);
     strip.style.transition='none';strip.style.transform='translateY(0)';
@@ -2351,7 +2370,7 @@ async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),
     const {r,f}=pick;reg(f);RND.cur=f;
     const g=(r.genre_ids||[]).map(id=>GEN[id]).filter(Boolean).slice(0,3).join(' · ');
     res.classList.remove('wait');
-    res.innerHTML=`<span class="rk">${esc(kindN(f))}${f.year?' · '+esc(f.year):''}</span><h3>${esc(f.name)}</h3>${r.vote_average?`<span class="rscore">★ ${r.vote_average.toFixed(1).replace('.',',')}</span>`:''}${g?`<div class="rgen">${g.split(' · ').map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}`;
+    res.innerHTML=`<span class="rk">${esc(kindN(f))}${f.year?' · '+esc(f.year):''}</span><h3>${esc(f.name)}</h3><div class="rmid">${r.vote_average?`<span class="rscore">★ ${r.vote_average.toFixed(1).replace('.',',')}</span>`:''}${g?`<div class="rgen">${g.split(' · ').slice(0,2).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div><div class="rprov" id="rprov">${rndProvs(await wpP)}</div>`;
     $('#rcard').classList.remove('rolling');{const o=$('#ropen');o.classList.remove('hey');void o.offsetWidth;o.classList.add('hey')}
     $('#ramb').style.backgroundImage=f.poster?`url('${f.poster.replace(/'/g,'%27')}')`:'';
     $('#ropen').disabled=$('#rseen').disabled=false;
@@ -2370,7 +2389,6 @@ async function rndMarkSeen(f){const k=fkey(f),prev=S.seen[k]?{...S.seen[k]}:null
 document.addEventListener('click',e=>{if(e.target.closest('[data-rnd]')){rndSheet();return}
   if(!e.target.closest('.rndp'))return;
   const pk=e.target.closest('[data-rpick]');if(pk){rndStart(pk.dataset.rpick);return}
-  const t=e.target.closest('[data-rt]');if(t){RND.type=t.dataset.rt;$('#panel').querySelectorAll('[data-rt]').forEach(b=>b.classList.toggle('on',b===t));rndSpin();return}
   if(e.target.closest('#ragain')){rndSpin();return}
   if(e.target.closest('#rseen')&&RND.cur){rndMarkSeen(RND.cur);return}
   if(e.target.closest('#ropen')&&RND.cur)openSheet(RND.cur)});
@@ -2552,6 +2570,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.53.0',items:['Ruleta: el cartel de lo que sale es más grande, con el título y la nota debajo.','Ruleta: ahora te dice en qué plataformas se puede ver en España (las tuyas primero).','Arreglado: al salir el resultado la tarjeta ya no se estira hacia abajo un instante (las chispas empujaban el contenido).']},
  {v:'1.52.5',items:['La ruleta gira durante más tiempo.','Al salir el resultado ya no aparece la sinopsis: se resalta el botón «Ver ficha completa» para ver todos los detalles desde ahí. Debajo quedan «Otra vez» y «Ya la he visto».']},
  {v:'1.52.4',items:['Nuevo diseño del resultado de la ruleta: tarjeta con el cartel girando a la izquierda y los datos a la derecha (tipo, título, nota y géneros) con los colores del cartel de fondo.']},
  {v:'1.52.3',items:['La pantalla «¿Qué te apetece?» de la ruleta aprovecha toda la altura: tarjetas verticales grandes (Serie y Película lado a lado, «Lo que sea» debajo), fáciles de leer y de tocar.']},
