@@ -676,28 +676,29 @@ img.fade.ld{opacity:1;filter:none}
 .rres.wait{opacity:.35}
 /* rediseño del resultado (pedido del usuario): tarjeta oscura con filo rojo y fondo difuminado del cartel, ventanilla a la izquierda y datos a la derecha */
 .rndp .rtype{margin:0 auto 14px}
-.rcard{position:relative;display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;align-items:center;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--panel);box-shadow:inset 4px 0 0 var(--red);overflow:hidden;text-align:left}
+.rcard{position:relative;display:grid;grid-template-columns:156px minmax(0,1fr);gap:16px;align-items:center;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--panel);box-shadow:inset 4px 0 0 var(--red);overflow:hidden;text-align:left}
 .rcard>*{position:relative;z-index:1}
 .ramb{position:absolute!important;inset:-30px;z-index:0!important;background:center/cover no-repeat;filter:blur(26px) saturate(1.3);opacity:.35;transition:opacity .5s,background-image .5s}
 .rcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,var(--panel) 100%);z-index:0}
 .rcard.rolling .ramb{opacity:.1}
-.rndp .rstage{width:140px;height:210px;margin:0;border-radius:14px}
+.rndp .rstage{width:156px;height:234px;margin:0;border-radius:14px}
 .rndp .rstage::after{border-radius:14px}
-.rndp .rstrip>div{flex-basis:210px;height:210px}
+.rndp .rstrip>div{flex-basis:234px;height:234px}
 .rndp .rres{min-height:0;margin:0;align-self:center}
 .rres .rk{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
 .rndp .rres h3{font-size:clamp(26px,7.4vw,34px);line-height:1.02;margin:0 0 10px}
 .rscore{display:inline-block;padding:4px 10px;border-radius:999px;background:#f5b700;color:#1a1300;font-weight:800;font-size:14px}
 .rgen{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .rgen span{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--soft)}
-.rsyn{grid-column:1/-1;margin:2px 0 0;font-size:14.5px;line-height:1.5;color:var(--soft);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.rsyn:empty{display:none}
-.rndp .ragain{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin:16px 0 10px;border:0;border-radius:16px;background:var(--red);color:#fff;font-size:18px;box-shadow:0 12px 24px -12px color-mix(in srgb,var(--red) 85%,transparent)}
-.rndp .ragain svg{margin:0}
-.rndp .rbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;max-width:none}
+.rndp .ropen{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin:4px 0 0;border:0;border-radius:16px;background:var(--red);color:#fff;font-size:18px;box-shadow:0 12px 24px -12px color-mix(in srgb,var(--red) 85%,transparent)}
+.rndp .ropen span{font-size:26px;line-height:1}
+.rndp .ropen:disabled{background:var(--panel2);color:var(--soft);box-shadow:none}
+.rndp .ropen.hey{animation:rhey 1.6s cubic-bezier(.2,.8,.2,1) 2}
+@keyframes rhey{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 70%,transparent)}35%{transform:scale(1.03)}70%{box-shadow:0 0 0 14px transparent;transform:none}100%{box-shadow:0 12px 24px -12px color-mix(in srgb,var(--red) 85%,transparent)}}
+.rndp .rbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0;max-width:none}
 .rndp .rbtns button{display:flex;align-items:center;justify-content:center;gap:8px;max-width:none;width:100%;min-height:52px;margin:0;border-radius:16px;font-size:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:none}
 .rndp .rbtns button:disabled{opacity:.45}
-.rndp .rbtns #ropen svg{color:var(--red)}
+.rndp .rbtns .ragain svg{color:var(--red);margin:0}
 @media(prefers-reduced-motion:reduce){.rndbtn::before,.rdice{animation:none}}
 .stbtn{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;min-height:0;max-height:0;margin:0;padding:0 16px;overflow:hidden;opacity:0;visibility:hidden;text-align:left;white-space:normal;border:0;border-radius:16px;color:#fff;background:linear-gradient(115deg,#ff2e88,#b23bff 70%,#5a4bff);transition:max-height .45s cubic-bezier(.2,.8,.2,1),margin .45s cubic-bezier(.2,.8,.2,1),padding .45s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s .45s}
 :root.ani .stbtn{max-height:140px;min-height:64px;margin:6px 0 14px;padding:10px 16px;opacity:1;visibility:visible;transition:max-height .45s cubic-bezier(.2,.8,.2,1),margin .45s cubic-bezier(.2,.8,.2,1),padding .45s cubic-bezier(.2,.8,.2,1),opacity .35s .1s,visibility 0s}
@@ -927,7 +928,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.52.4';
+const VERSION='1.52.5';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2321,9 +2322,8 @@ function rndStart(type){RND.type=type;$('#panel').className='panel tall rndp';
    <div class="rcard" id="rcard"><div class="ramb" id="ramb" aria-hidden="true"></div>
      <div class="rstage" id="rstage"><div class="rstrip" id="rstrip"><div>${ico('i-dice',48)}</div></div></div>
      <div class="rres" id="rres"><span class="rk">Girando…</span><h3>&nbsp;</h3></div>
-     <p class="rsyn" id="rsyn"></p></div>
-   <button class="pri ragain" id="ragain">${ico('i-dice',22)}Otra vez</button>
-   <div class="rbtns"><button id="ropen" disabled>${ico('i-cat',18)}Ver ficha</button><button class="rseen" id="rseen" disabled>${ico('i-check',18)}Ya la he visto</button></div></div>`;
+     <button class="ropen" id="ropen" disabled>Ver ficha completa <span aria-hidden="true">›</span></button></div>
+   <div class="rbtns"><button class="ragain" id="ragain">${ico('i-dice',20)}Otra vez</button><button class="rseen" id="rseen" disabled>${ico('i-check',18)}Ya la he visto</button></div></div>`;
   $('#panel').scrollTop=0;rndSpin()}
 async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),strip=$('#rstrip'),res=$('#rres');
   res.classList.add('wait');$('#ropen').disabled=$('#rseen').disabled=true;st.classList.remove('landed');$('#rcard')?.classList.add('rolling');
@@ -2335,15 +2335,15 @@ async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),
     if(!L.length){delete RND.pool[Object.keys(RND.pool).find(k=>RND.pool[k]===L)];L=await rndPool(t);while(L.length&&rndSeen(L[L.length-1].f))L.pop()}
     if(!L.length){res.classList.remove('wait');res.innerHTML='<p class="muted">Ya has visto todo lo que tenía a mano. Tira otra vez para buscar más.</p>';return}
     const pick=L.pop(),filler=[];const all=Object.values(RND.pool).flat();
-    for(let i=0;i<13;i++){const x=all[Math.floor(Math.random()*all.length)]||pick;filler.push(x.f.poster)}
+    for(let i=0;i<24;i++){const x=all[Math.floor(Math.random()*all.length)]||pick;filler.push(x.f.poster)}
     const frames=filler.concat(pick.f.poster);
     strip.style.transition='none';strip.style.transform='translateY(0)';
     strip.innerHTML=frames.map(u=>`<div style="background-image:url('${esc(u)}')"></div>`).join('');
     void strip.offsetWidth;
     const red=matchMedia('(prefers-reduced-motion: reduce)').matches,end=-(frames.length-1)*st.clientHeight;
     await new Promise(ok=>{if(red){strip.style.transform=`translateY(${end}px)`;return ok()}
-      st.classList.add('spin');strip.style.transition='transform 2.4s cubic-bezier(.15,.75,.2,1)';strip.style.transform=`translateY(${end}px)`;
-      setTimeout(()=>st.classList.remove('spin'),1500);const fin=()=>{strip.removeEventListener('transitionend',fin);ok()};strip.addEventListener('transitionend',fin);setTimeout(fin,2700)});
+      st.classList.add('spin');strip.style.transition='transform 4.2s cubic-bezier(.12,.7,.15,1)';strip.style.transform=`translateY(${end}px)`;
+      setTimeout(()=>st.classList.remove('spin'),2800);const fin=()=>{strip.removeEventListener('transitionend',fin);ok()};strip.addEventListener('transitionend',fin);setTimeout(fin,4500)});
     if(!$('#rstage'))return;
     st.classList.add('landed');
     if(!red)for(let i=0;i<18;i++){const sp=document.createElement('span');sp.className='rspark';const a=Math.random()*Math.PI*2,r=120+Math.random()*90;
@@ -2352,7 +2352,7 @@ async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),
     const g=(r.genre_ids||[]).map(id=>GEN[id]).filter(Boolean).slice(0,3).join(' · ');
     res.classList.remove('wait');
     res.innerHTML=`<span class="rk">${esc(kindN(f))}${f.year?' · '+esc(f.year):''}</span><h3>${esc(f.name)}</h3>${r.vote_average?`<span class="rscore">★ ${r.vote_average.toFixed(1).replace('.',',')}</span>`:''}${g?`<div class="rgen">${g.split(' · ').map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}`;
-    $('#rsyn').textContent=r.overview||'';$('#rcard').classList.remove('rolling');
+    $('#rcard').classList.remove('rolling');{const o=$('#ropen');o.classList.remove('hey');void o.offsetWidth;o.classList.add('hey')}
     $('#ramb').style.backgroundImage=f.poster?`url('${f.poster.replace(/'/g,'%27')}')`:'';
     $('#ropen').disabled=$('#rseen').disabled=false;
   }catch(err){res.classList.remove('wait');res.innerHTML='<p class="err">'+esc(err.message)+'</p>'}
@@ -2552,7 +2552,8 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
- {v:'1.52.4',items:['Nuevo diseño del resultado de la ruleta: tarjeta con el cartel girando a la izquierda y los datos a la derecha (tipo, título, nota y géneros), fondo con los colores del cartel, sinopsis debajo, «Otra vez» grande en rojo y «Ver ficha» / «Ya la he visto» juntos. Cabe en una pantalla.']},
+ {v:'1.52.5',items:['La ruleta gira durante más tiempo.','Al salir el resultado ya no aparece la sinopsis: se resalta el botón «Ver ficha completa» para ver todos los detalles desde ahí. Debajo quedan «Otra vez» y «Ya la he visto».']},
+ {v:'1.52.4',items:['Nuevo diseño del resultado de la ruleta: tarjeta con el cartel girando a la izquierda y los datos a la derecha (tipo, título, nota y géneros) con los colores del cartel de fondo.']},
  {v:'1.52.3',items:['La pantalla «¿Qué te apetece?» de la ruleta aprovecha toda la altura: tarjetas verticales grandes (Serie y Película lado a lado, «Lo que sea» debajo), fáciles de leer y de tocar.']},
  {v:'1.52.2',items:['El botón «¿No sabes qué ver?» de Inicio tiene estilo propio a juego con la app: tarjeta oscura con filo rojo, dado rojo y una ventanilla de tragaperras con iconos que giran. En el modo anime toma el rosa. Las opciones de la ruleta siguen el mismo estilo.']},
  {v:'1.52.1',items:['Los botones de la ruleta («Una serie», «Una película», «Lo que sea») tienen ahora el mismo estilo que el resto de la app, con sus iconos y colores, también en el modo anime.']},
