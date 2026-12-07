@@ -274,7 +274,10 @@ body.sch .hsearch{display:flex}
 .sheet.full .panel{max-height:100%;height:100%;border-radius:0;padding-top:calc(env(safe-area-inset-top,0px) + var(--edge,0px))}
 .sheet.full .grab{visibility:hidden}
 .fx{position:fixed;z-index:22;top:calc(env(safe-area-inset-top,0px) + var(--edge,0px) + 10px);right:max(14px,env(safe-area-inset-right,0px));width:42px;height:42px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgb(20 20 20/.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgb(0 0 0/.3);opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.25,1.3)}
-.sheet.full .fx{opacity:1;transform:none;pointer-events:auto}
+.sheet.full .fx,.sheet.scrolled .fx{opacity:1;transform:none;pointer-events:auto}
+/* sin X de cerrar en las hojas (decisión del usuario): se cierran deslizando hacia abajo, tocando fuera o con Esc */
+#sheet .x,#sheet .fx{display:none!important}
+#sheet .ph-top h2,#sheet .dhead h2{padding-right:0}
 .chg{padding:0 20px}
 .chg h3{margin:14px 0 4px}
 .chg ul{margin:0 0 6px;padding-left:20px}
@@ -961,7 +964,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.55.0';
+const VERSION='1.55.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2606,8 +2609,9 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#conf').hidden)
 {const hd=document.querySelector('header'),set=()=>{const b=Math.round(hd.getBoundingClientRect().bottom);if(b>0)document.documentElement.style.setProperty('--hdr',b+'px')};
  set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,300));document.fonts?.ready.then(set);if(window.ResizeObserver)new ResizeObserver(set).observe(hd)}
 {const P=$('#panel'),SH=$('#sheet'),mob=matchMedia('(max-width:899px)');
- P.addEventListener('scroll',()=>{if(!mob.matches)return;const t=P.scrollTop;if(t>16&&!SH.classList.contains('full'))SH.classList.add('full');else if(t<=0&&SH.classList.contains('full'))SH.classList.remove('full')},{passive:true});
- new MutationObserver(()=>{if(SH.hidden){SH.classList.remove('full');P.className='panel'}}).observe(SH,{attributes:true,attributeFilter:['hidden']});}
+ /* la hoja ya no cambia de tamaño al desplazar (el usuario vio saltos): siempre la misma altura; cuando la X de arriba sale de la vista aparece una X flotante */
+ P.addEventListener('scroll',()=>{const on=P.scrollTop>70;if(on!==SH.classList.contains('scrolled'))SH.classList.toggle('scrolled',on)},{passive:true});
+ new MutationObserver(()=>{if(SH.hidden){SH.classList.remove('full','scrolled');P.className='panel'}}).observe(SH,{attributes:true,attributeFilter:['hidden']});}
 /* deslizar un aviso hacia arriba para quitarlo */
 for(const id of ['#toast','#upd']){
   const T=$(id);let y0=null,dy=0;
@@ -2619,6 +2623,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.55.1',items:['Arreglado: al desplazar una ficha hacia abajo ya no se estira a pantalla completa ni da saltos; mantiene siempre su altura y solo se mueve el contenido.','Ya no hay X de cerrar: las fichas y demás pantallas se cierran deslizando hacia abajo (o tocando fuera). Si vienes de otra pantalla, deslizar te devuelve a ella.']},
  {v:'1.55.0',items:['Todas las hojas (fichas, actores, universos, ruleta, ajustes…) se abren siempre a la misma altura: justo debajo de la barra roja. Si hay más contenido, se desliza para verlo.','Al cerrar algo que abriste desde otra pantalla vuelves siempre a la anterior tal cual estaba, también en cadena (película → actor → otra película → universo…), sin saltos ni recargas.','Los botones «‹ Volver a…» de actores y universos hacen lo mismo.']},
  {v:'1.54.1',items:['Arreglado: al cerrar la ficha de un actor (o un universo) deslizando hacia abajo, la ficha de la película o serie ya no da un salto: vuelve tal cual estaba, en la misma pestaña y a la misma altura.']},
  {v:'1.54.0',items:['Transiciones al cambiar de pantalla: al pulsar «Ver ficha completa», abrir un actor, un universo o una película desde otra ficha, la pantalla nueva entra suavemente en lugar de aparecer de golpe.','Al volver atrás (por ejemplo, de un actor a su serie) la animación va en sentido contrario.','Las pestañas de la ficha y el cambio de temporada también se animan.']},
