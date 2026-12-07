@@ -630,6 +630,23 @@ img.fade.ld{opacity:1;filter:none}
 .rpick .rndbtn .rdice{animation:none}
 .rpick .rndbtn.rany .rdice{animation:rwob 2.8s ease-in-out infinite}
 :root.ani .rpick .rndbtn b{white-space:normal;font-size:17px;line-height:1.2}
+/* pantalla de elección a toda altura (pedido del usuario): tarjetas verticales grandes, fáciles de leer y de tocar.
+   Serie y Película, una al lado de otra en vertical; «Lo que sea» debajo, a lo ancho */
+.panel.rpkp{display:flex;flex-direction:column}
+.rpkp .pbody{flex:1;display:flex;flex-direction:column;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.rpkp .rpick{flex:1;grid-template-columns:1fr 1fr;grid-template-rows:minmax(230px,1.5fr) minmax(150px,1fr);gap:12px;margin:4px 0 0}
+.rpkp .rpick .rndbtn{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;align-content:stretch;align-items:start;gap:0;min-height:0;height:100%;padding:18px 16px 16px 20px;text-align:left}
+.rpkp .rpick .rndbtn .rdice{width:64px;height:64px;border-radius:16px}.rpkp .rpick .rndbtn .rdice svg{width:36px;height:36px}
+.rpkp .rpick .rndbtn>span:nth-child(2){align-self:end;padding-right:6px}
+.rpkp .rpick .rndbtn b{font-size:clamp(30px,8.6vw,40px);line-height:1.04;margin-bottom:6px}
+.rpkp .rpick .rndbtn .small{font-size:15px;line-height:1.35}
+.rpkp .rpick .rndbtn .rgo{position:absolute;top:18px;right:16px}
+.rpkp .rpick .rany{grid-column:1/-1}
+.rpick .rbg{display:none}
+.rpkp .rpick .rbg{display:block;position:absolute;right:-26px;top:50%;transform:translateY(-58%) rotate(-12deg);color:var(--red);opacity:.09;z-index:0;pointer-events:none}
+.rpkp .rpick .rany .rbg{right:14px;transform:translateY(-55%) rotate(-12deg)}
+.rpkp .rpick .rany b{font-size:clamp(32px,9vw,44px)}
+:root.ani .rpkp .rpick .rndbtn b{font-size:clamp(20px,5.6vw,26px);line-height:1.15}
 .rtype{display:inline-flex;gap:4px;padding:4px;margin:4px auto 18px;border-radius:999px;background:var(--panel2)}
 .rtype button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--ink);font-weight:600}
 .rtype button.on{background:var(--red);color:#fff}
@@ -884,7 +901,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.52.2';
+const VERSION='1.52.3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2265,13 +2282,13 @@ async function rndPool(t){const k=t+':'+(S.myprovs||[]).join('|')+(S.anime?':a':
   return RND.pool[k]=L}
 function rndSheet(){
   if(!S.key){toast('Añade tu clave de TMDB en Ajustes para usar la ruleta');return}
-  cur=null;UV=null;PV=null;$('#panel').className='panel tall rndp';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
+  cur=null;UV=null;PV=null;$('#panel').className='panel tall rndp rpkp';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
   /* primero se pregunta qué le apetece (pedido del usuario): no se gira hasta que elige */
   const A=S.anime;
   $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>¿Qué te apetece?</h2><p class="muted small">Elige y la ruleta te busca algo bien valorado de tus plataformas${A?' (solo anime)':''}.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
-   <div class="pbody"><div class="rpick">${[['tv',A?'Un anime':'Una serie',A?'Temporadas para engancharte':'Para engancharte unos días','t-cat'],['movie',A?'Una peli de anime':'Una película','Para esta noche, de una sentada','t-home'],['any','Lo que sea','Que decida la suerte','i-dice']].map(([v,l,d,ic],i)=>`<button class="rndbtn rpk${v==='any'?' rany':''}" data-rpick="${v}" style="--i:${i}"><span class="rdice" aria-hidden="true">${ico(ic,30)}</span><span><b>${l}</b><span class="small">${d}</span></span><span class="rgo" aria-hidden="true">›</span></button>`).join('')}</div></div>`;
+   <div class="pbody"><div class="rpick">${[['tv',A?'Un anime':'Una serie',A?'Temporadas para engancharte':'Para engancharte unos días','t-cat'],['movie',A?'Una peli de anime':'Una película','Para esta noche, de una sentada','t-home'],['any','Lo que sea','Que decida la suerte','i-dice']].map(([v,l,d,ic],i)=>`<button class="rndbtn rpk${v==='any'?' rany':''}" data-rpick="${v}" style="--i:${i}"><span class="rdice" aria-hidden="true">${ico(ic,30)}</span><span><b>${l}</b><span class="small">${d}</span></span><span class="rgo" aria-hidden="true">›</span><span class="rbg" aria-hidden="true">${ico(ic,170)}</span></button>`).join('')}</div></div>`;
   $('#panel').scrollTop=0}
-function rndStart(type){RND.type=type;
+function rndStart(type){RND.type=type;$('#panel').className='panel tall rndp';
   const T=[['any','Lo que sea'],['tv','Serie'],['movie','Película']];
   $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>¿Qué vemos hoy?</h2><p class="muted small">Te elegimos algo bien valorado de tus plataformas${S.anime?' (solo anime)':''}.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
    <div class="pbody"><div class="rtype">${T.map(([v,l])=>`<button data-rt="${v}" class="${RND.type===v?'on':''}">${l}</button>`).join('')}</div>
@@ -2504,6 +2521,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.52.3',items:['La pantalla «¿Qué te apetece?» de la ruleta aprovecha toda la altura: tarjetas verticales grandes (Serie y Película lado a lado, «Lo que sea» debajo), fáciles de leer y de tocar.']},
  {v:'1.52.2',items:['El botón «¿No sabes qué ver?» de Inicio tiene estilo propio a juego con la app: tarjeta oscura con filo rojo, dado rojo y una ventanilla de tragaperras con iconos que giran. En el modo anime toma el rosa. Las opciones de la ruleta siguen el mismo estilo.']},
  {v:'1.52.1',items:['Los botones de la ruleta («Una serie», «Una película», «Lo que sea») tienen ahora el mismo estilo que el resto de la app, con sus iconos y colores, también en el modo anime.']},
  {v:'1.52.0',items:['Puntuaciones: al marcar una película como vista te pide nota de 1 a 5 estrellas.','En las series se puntúa por temporadas: cuando terminas una, te pide su nota. Si marcas la serie entera de golpe (botón nuevo «Marcar la serie entera como vista», o desde la ruleta), la nota es global.','Tu nota aparece en la ficha (o la media de tus temporadas) y en cada temporada; tócala para cambiarla o quitarla.','Al cerrar la ficha de un actor (o un universo) abierta desde una serie o película, vuelves a esa ficha en vez de al menú.','La ruleta «¿No sabes qué ver?» primero te pregunta si quieres serie, película o lo que sea, y no gira hasta que eliges.']},
