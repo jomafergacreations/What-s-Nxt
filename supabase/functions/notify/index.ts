@@ -1,5 +1,5 @@
 // Función «notify» de Supabase: cada hora mira lo que sigue cada usuario con avisos activados y manda Web Push
-// cuando sale un capítulo nuevo, se estrena una película o se renueva una serie.
+// cuando sale un capítulo nuevo, se estrena una película, se renueva una serie o algo cambia de plataforma en España.
 // Secretos del proyecto (nunca en el código): TMDB_KEY, VAPID_PRIVATE, CRON_SECRET. Supabase añade SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY.
 // Se despliega con verificación JWT desactivada (la llama el cron con la cabecera x-cron-secret).
 import webpush from 'npm:web-push@3.6.7';
@@ -31,18 +31,31 @@ async function tvmaze(path: string) {
   return r.json();
 }
 
+// Plataformas de suscripción en España (TMDB/JustWatch), con nombres unificados como en la app
+const PN: Record<string, string> = { 'Disney Plus': 'Disney+', 'Amazon Prime Video': 'Prime Video', 'Apple TV Plus': 'Apple TV+', 'Paramount Plus': 'Paramount+' };
+function provBase(n: string) {
+  n = n.trim().replace(/\s+(standard|basic|básico|premium)?\s*with ads$/i, '').replace(/\s+(amazon|apple tv|roku premium|prime video)\s+channels?$/i, '').replace(/\s+(standard|basic|premium)$/i, '').trim();
+  if (/^movistar\s*(plus|\+)/i.test(n)) n = 'Movistar Plus+'; if (/^(hbo\s*)?max$/i.test(n)) n = 'HBO Max'; if (/^skyshowtime/i.test(n)) n = 'SkyShowtime';
+  return PN[n] || n;
+}
+async function provs(type: string, id: number | string) {
+  const d = await tmdb(`/${type}/${id}/watch/providers`), r = d.results?.ES;
+  if (!r) return [] as string[];
+  return [...new Set([...(r.flatrate || []), ...(r.free || []), ...(r.ads || [])].map((p: { provider_name: string }) => provBase(p.provider_name)))].sort();
+}
+
 type F = { src: string; type: string; id: number | string; name: string };
 type Note = { k: string; title: string; body: string; key: string };
 
 // Qué hay de nuevo para un título: capítulo emitido hoy/ayer, película estrenada hoy, nueva temporada anunciada.
-async function check(f: F, today: string, hour: number, prev: Map<string, string>): Promise<{ notes: Note[]; ns?: number }> {
+async function check(f: F, today: string, hour: number): Promise<{ notes: Note[]; ns?: number; pv?: string[] }> {
   const k = `${f.src}:${f.type}:${f.id}`, notes: Note[] = [];
   const recent = (d?: string) => !!d && (d === today || d === addDays(today, -1));
   if (f.type === 'movie' && f.src === 'tmdb') {
     const d = await tmdb('/movie/' + f.id);
     const rel: string = d.release_date || '';
     if (rel === today && hour >= 9) notes.push({ k, key: 'mv:' + k, title: `Ya se ha estrenado «${f.name}»`, body: 'Hoy es su estreno.' });
-    return { notes };
+    return { notes, pv: await provs('movie', f.id).catch(() => undefined) };
   }
   if (f.src === 'tvmaze') {
     const s = await tvmaze(`/shows/${f.id}?embed[]=previousepisode&embed[]=seasons`);
@@ -57,7 +70,7 @@ async function check(f: F, today: string, hour: number, prev: Map<string, string
   const ep = d.last_episode_to_air;
   if (ep && recent(ep.air_date) && (ep.air_date !== today || hour >= 9))
     notes.push({ k, key: `ep:${k}:${ep.season_number}-${ep.episode_number}`, title: `Nuevo capítulo de «${f.name}»`, body: `T${ep.season_number} · E${ep.episode_number}${ep.name ? ' · ' + ep.name : ''} ya está disponible.` });
-  return { notes, ns: d.number_of_seasons || 0 };
+  return { notes, ns: d.number_of_seasons || 0, pv: await provs('tv', f.id).catch(() => undefined) };
 }
 
 Deno.serve(async (req) => {
@@ -78,18 +91,27 @@ Deno.serve(async (req) => {
     for (const f of follows) {
       const k = `${f.src}:${f.type}:${f.id}`;
       let r = cache.get(k);
-      if (!r) { try { r = await check(f, today, hour, state); } catch { continue; } cache.set(k, r); }
+      if (!r) { try { r = await check(f, today, hour); } catch { continue; } cache.set(k, r); }
       for (const n of r.notes) if (!state.has(n.key)) { out.push(n); upd.push({ user_id: uid, k: n.key, v: '1' }); }
       if (r.ns != null) {
         const was = state.get('ns:' + k);
         if (was != null && r.ns > +was) out.push({ k, key: 'rn:' + k + ':' + r.ns, title: `«${f.name}» renovada`, body: `Habrá temporada ${r.ns}.` });
         if (was == null || r.ns > +was) upd.push({ user_id: uid, k: 'ns:' + k, v: String(r.ns) });
       }
+      if (r.pv) {
+        const was = state.get('pv:' + k), now = r.pv.join(', ');
+        if (was != null && was !== now) {
+          const old = was ? was.split(', ') : [], gone = old.filter((p) => !r!.pv!.includes(p)), added = r.pv.filter((p) => !old.includes(p));
+          const body = gone.length && added.length ? `Cambia de ${gone.join(', ')} a ${added.join(', ')}` : gone.length ? `Sale de ${gone.join(', ')}` + (r.pv.length ? ` (sigue en ${now})` : '') : `Ya está en ${added.join(', ')}`;
+          out.push({ k, key: 'pv:' + k + ':' + now, title: `«${f.name}» ${gone.length && !added.length ? 'sale de ' + gone.join(', ') : added.length && !gone.length ? 'llega a ' + added.join(', ') : 'cambia de plataforma'}`, body });
+        }
+        if (was !== now) upd.push({ user_id: uid, k: 'pv:' + k, v: now });
+      }
     }
     if (upd.length) await db('push_state?on_conflict=user_id,k', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(upd) });
     for (const s of mine) {
       const P = s.prefs || {};
-      const list = out.filter((n) => (n.key.startsWith('ep:') ? P.ep : n.key.startsWith('mv:') ? P.mv : P.rn) !== 0);
+      const list = out.filter((n) => (n.key.startsWith('ep:') ? P.ep : n.key.startsWith('mv:') ? P.mv : n.key.startsWith('pv:') ? P.pv : P.rn) !== 0);
       const msgs = list.length > 4 ? [{ title: `${list.length} novedades de lo que sigues`, body: list.map((n) => n.title.replace(/^.*«(.*)».*$/, '$1')).slice(0, 6).join(', '), k: '' }] : list;
       for (const m of msgs) {
         try { await webpush.sendNotification(s.sub, JSON.stringify({ title: m.title, body: m.body, k: m.k, tag: m.k || m.title })); sent++; }

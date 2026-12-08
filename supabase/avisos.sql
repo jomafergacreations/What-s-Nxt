@@ -5,7 +5,7 @@ create table if not exists public.push_subs (
   endpoint text primary key,
   user_id uuid not null references auth.users on delete cascade,
   sub jsonb not null,
-  prefs jsonb not null default '{"ep":1,"mv":1,"rn":1}'::jsonb,
+  prefs jsonb not null default '{"ep":1,"mv":1,"rn":1,"pv":1}'::jsonb,
   updated_at timestamptz not null default now()
 );
 alter table public.push_subs enable row level security;

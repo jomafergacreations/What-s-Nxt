@@ -315,6 +315,7 @@ button.lnk{border:0;min-height:36px;padding:0;color:var(--red);font-weight:700;m
 #h-chg:empty{display:none}
 .chgbox{margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:var(--panel);border-left:4px solid var(--red)}
 .chgbox h3{font-size:20px;margin:0}
+.chg-tag.move{background:color-mix(in srgb,#7c5cff 20%,transparent);color:#a991ff}
 .chg-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
 .chg-it:first-of-type{border-top:0}
 .chg-it .t{display:flex;flex-direction:column;line-height:1.3}
@@ -950,7 +951,7 @@ button:active{transform:scale(.96)}
         <p class="muted small">Original: el día que se estrena en su país (las horas siempre en hora de España). España: para películas, el estreno en cines o plataformas de España. Para series, las plataformas no publican la fecha de cada capítulo en España, así que se usa la emisión original.</p></div>
       <div id="ntfset"><label>Avisos de estreno</label>
         <div class="row"><button class="ghost" id="ntfon"></button><button class="ghost" id="ntftest" hidden>Probar aviso</button></div>
-        <div class="ntfk" id="ntfk"><button data-ntf="ep">Capítulos nuevos</button><button data-ntf="mv">Estrenos de películas</button><button data-ntf="rn">Renovaciones</button></div>
+        <div class="ntfk" id="ntfk"><button data-ntf="ep">Capítulos nuevos</button><button data-ntf="mv">Estrenos de películas</button><button data-ntf="rn">Renovaciones</button><button data-ntf="pv">Cambios de plataforma</button></div>
         <p class="muted small" id="ntfmsg"></p></div>
       <div><label>Aplicación</label>
         <div class="row"><button class="ghost" id="refresh"><svg width="18" height="18"><use href="#i-ref"/></svg>Actualizar datos</button><button class="ghost" id="chkupd">Buscar actualizaciones</button><button class="ghost" id="seechg">Novedades</button><button class="ghost" id="clear">Vaciar caché de datos</button></div>
@@ -980,7 +981,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.57.0';
+const VERSION='1.58.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1617,7 +1618,7 @@ async function info(f,force){
     }
   }
   try{await linkCont(f,v,force)}catch(e){}
-  watchDates(f,v);
+  watchDates(f,v);watchProvs(f,v);
   S.cache[ck]={t:Date.now(),v};{const F=S.follows.find(x=>fkey(x)===ck);if(F)F.ani=isAni(v)}save();
   return v;
 }
@@ -1697,6 +1698,9 @@ async function loadCal(force){
   await loading;
   renderAll();
   checkNotify();
+  if(newPchg.length){const L=newPchg;newPchg=[];save();drawChg();
+    toast(L.length===1?'«'+L[0].f.name+'»: '+pchgTx(L[0]).toLowerCase():L.length+' títulos que sigues han cambiado de plataforma','Ver',()=>{location.hash='#inicio';setTimeout(()=>$('#h-chg')?.scrollIntoView({behavior:'smooth'}),300)},4500);
+    const N=NTF();if(N.on&&N.pv!==0&&ntfOK()&&Notification.permission==='granted'){if(L.length>4)ntfShow(L.length+' cambios de plataforma',L.map(x=>x.f.name).slice(0,6).join(', '),'ntf-pv');else L.forEach(x=>ntfShow('«'+x.f.name+'» '+(x.gone.length&&!x.added.length?'sale de '+x.gone.join(', '):x.added.length&&!x.gone.length?'llega a '+x.added.join(', '):'cambia de plataforma'),pchgTx(x),fkey(x.f)))}}
   if(newChg){const n=newChg;newChg=0;save();toast(n===1?'Un estreno que sigues ha cambiado de fecha':n+' estrenos que sigues han cambiado de fecha','Ver',()=>{location.hash='#inicio';setTimeout(()=>$('#h-chg')?.scrollIntoView({behavior:'smooth'}),300)},4000)}
 }
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
@@ -1765,7 +1769,25 @@ function chgHTML(){const L=(S.dchg||[]).filter(x=>x.to>=addDays(today,-7)||x.fro
   const fd=d=>esc(fmt(d,{day:'numeric',month:'short',year:d.slice(0,4)!==today.slice(0,4)?'numeric':undefined}));
   return `<div class="chgbox"><div class="row between"><h3>Cambios de fecha</h3><button class="lnk" data-chgall>Borrar todo</button></div>${L.map(x=>{const late=x.to>x.from,k=reg(x.f),i=S.dchg.indexOf(x);
     return `<div class="chg-it" data-open="${esc(k)}"><span class="chg-tag ${late?'late':'early'}">${late?'Se retrasa':'Se adelanta'}</span><div class="t"><b>${esc(x.f.name)}</b><span class="muted small">${esc(x.label)}: <s>${fd(x.from)}</s> → <b>${fd(x.to)}</b></span></div><button class="x sm2" data-chgx="${i}" aria-label="Quitar">${ico('i-x',14)}</button></div>`}).join('')}</div>`}
-function drawChg(){const el=$('#h-chg');if(el)el.innerHTML=chgHTML()}
+/* ---------- cambios de plataforma (función 6 del plan del usuario) ----------
+   Se compara dónde se puede ver cada título (suscripción en España, TMDB/JustWatch) con lo que había la última vez.
+   Limitación: TMDB no publica fechas de salida, así que se avisa cuando el cambio ya ha ocurrido. */
+let newPchg=[];
+function watchProvs(f,v){
+  const k=fkey(f);if(!S.key||!S.follows.some(x=>fkey(x)===k)||!Array.isArray(v.provs))return;
+  const K=S.kprov||(S.kprov={}),now=[...new Set(v.provs)].sort(),old=K[k];K[k]=now;
+  if(!old)return;
+  const gone=old.filter(p=>!now.includes(p)),added=now.filter(p=>!old.includes(p));if(!gone.length&&!added.length)return;
+  const id=k+'|'+old.join(',')+'>'+now.join(',');if((S.pchgOff||[]).includes(id))return;
+  const x={id,f:{src:f.src,type:f.type,id:f.id,name:f.name,year:f.year,poster:f.poster},gone,added,now,at:Date.now()};
+  S.pchg=[x,...(S.pchg||[]).filter(y=>fkey(y.f)!==k)].slice(0,30);newPchg.push(x)}
+const pchgTx=x=>x.gone.length&&x.added.length?`Cambia de ${x.gone.join(', ')} a ${x.added.join(', ')}`:x.gone.length?`Sale de ${x.gone.join(', ')}`+(x.now.length?` (sigue en ${x.now.join(', ')})`:' · ya no está en ninguna plataforma de suscripción'):`Ya está en ${x.added.join(', ')}`;
+function pchgHTML(){const L=(S.pchg||[]).filter(x=>Date.now()-x.at<21*864e5);if(!L.length)return '';
+  return `<div class="chgbox"><div class="row between"><h3>Cambios de plataforma</h3><button class="lnk" data-pchgall>Borrar todo</button></div>${L.map(x=>{const k=reg(x.f),i=S.pchg.indexOf(x),t=x.gone.length&&x.added.length?['move','Cambia']:x.gone.length?['late','Sale']:['early','Llega'];
+    return `<div class="chg-it" data-open="${esc(k)}"><span class="chg-tag ${t[0]}">${t[1]}</span><div class="t"><b>${esc(x.f.name)}</b><span class="muted small">${esc(pchgTx(x))} · ${esc(fmt(ymd(new Date(x.at)),{day:'numeric',month:'short'}))}</span></div><button class="x sm2" data-pchgx="${i}" aria-label="Quitar">${ico('i-x',14)}</button></div>`}).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pchgx],[data-pchgall]');if(!b)return;e.stopPropagation();
+  const off=S.pchgOff||(S.pchgOff=[]);const gone=b.hasAttribute('data-pchgall')?S.pchg.splice(0):S.pchg.splice(+b.dataset.pchgx,1);for(const x of gone)off.push(x.id);S.pchgOff=off.slice(-200);save();drawChg()},true);
+function drawChg(){const el=$('#h-chg');if(el)el.innerHTML=pchgHTML()+chgHTML()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-chgx],[data-chgall]');if(!b)return;e.stopPropagation();
   const off=S.dchgOff||(S.dchgOff=[]);const gone=b.hasAttribute('data-chgall')?S.dchg.splice(0):S.dchg.splice(+b.dataset.chgx,1);for(const x of gone)if(x.id)off.push(x.id);S.dchgOff=off.slice(-200);save();drawChg()},true);
 /* no volver a pintar si nada ha cambiado: evita que la portada de «Lo siguiente» parpadee al cambiar de pestaña */
@@ -2647,6 +2669,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.58.0',items:['Nuevo: avisos de cambios de plataforma. Si algo de lo que sigues sale de su plataforma, llega a una nueva o cambia de una a otra, aparece en Inicio («Cambios de plataforma») y, si tienes los avisos activados, te llega una notificación.','En Ajustes → «Avisos de estreno» puedes activar o quitar estos avisos con el botón «Cambios de plataforma».']},
  {v:'1.57.0',items:['Nuevo: avisos de estreno. Actívalos en Ajustes → «Avisos de estreno» y elige de qué quieres enterarte: capítulos nuevos, estrenos de películas y renovaciones.','En el iPhone funcionan con la app añadida a la pantalla de inicio. Por ahora te avisa al abrir la app de todo lo que se haya estrenado desde la última vez; con la cuenta activada te llegarán también con la app cerrada.','Al tocar un aviso se abre directamente la ficha.']},
  {v:'1.56.1',items:['Quitada la pestaña «Música»: no encontraba la banda sonora de muchos títulos. Las fichas quedan con Reparto, Tráilers y Similares.']},
  {v:'1.56.0',items:['Fichas de series: «Capítulos» va ahora en su propio bloque, separado y destacado; debajo quedan las pestañas Reparto, Tráilers, Música y Similares.','Nueva pestaña «Música»: la banda sonora de cada película y serie, con un botón para copiar el título de cada canción. En series va por temporadas y tiene enlaces a Tunefind para ver en qué capítulo suena cada una.','Arreglado: las estrellas de «Has terminado la temporada: puntúala» ya no quedan tapadas por el texto.']},
@@ -2877,7 +2900,7 @@ addEventListener('hashchange',route);
    (b) con cuenta + Supabase, Web Push aunque la app esté cerrada (función «notify» programada).
    En iPhone solo con la app añadida a la pantalla de inicio e iOS 16.4 o posterior. */
 const VAPID='BB9PWWhm4mqbaekJ-p1oXuGZdU6r6tRnFLbmVzGZjqEur6MatqUdwka6J1V400A7uHmTab6yAdeU4MtnJpwSnYc';
-const NTF=()=>S.ntf||(S.ntf={on:false,ep:1,mv:1,rn:1,last:'',ns:{}});
+const NTF=()=>{const N=S.ntf||(S.ntf={on:false,ep:1,mv:1,rn:1,last:'',ns:{}});if(N.pv===undefined)N.pv=1;return N};
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const ntfOK=()=>'Notification' in window&&'serviceWorker' in navigator;
@@ -2890,7 +2913,7 @@ function drawNtf(){const N=NTF(),b=$('#ntfon'),m=$('#ntfmsg');if(!b)return;
   else if(!ntfOK())t='Este navegador no permite avisos.';
   else if(perm==='denied')t='Los avisos están bloqueados. Actívalos en Ajustes del iPhone → Notificaciones → What\'s Nxt.';
   else if(on)t=N.push?'Te llegan aunque la app esté cerrada.':'Por ahora te avisamos al abrir la app de todo lo que se haya estrenado desde la última vez. Para recibirlos con la app cerrada hace falta tener la cuenta activada (Supabase).';
-  else t='Te avisamos cuando sale un capítulo nuevo de lo que sigues, cuando se estrena una película que esperas o cuando renuevan una serie.';
+  else t='Te avisamos cuando sale un capítulo nuevo de lo que sigues, cuando se estrena una película que esperas, cuando renuevan una serie o cuando algo cambia de plataforma.';
   if((isIOS&&!standalone())||!ntfOK()){b.disabled=true}
   m.textContent=t}
 async function ntfShow(title,body,k){try{const r=await navigator.serviceWorker.ready;await r.showNotification(title,{body,icon:'icons/icon-192.png?v=3',badge:'icons/icon-192.png?v=3',tag:k||title,data:{k:k||''}})}catch(e){try{new Notification(title,{body})}catch(_){}}}
@@ -2928,7 +2951,7 @@ async function subsRest(method,q,body){const t=await authToken();if(!t)throw new
   if(!r.ok)throw new Error('Avisos: error '+r.status)}
 async function pushSub(){const N=NTF();if(!N.on||!supaOn()||!AU||!('PushManager' in window))return;
   try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
-    const j=sub.toJSON();await subsRest('POST','?on_conflict=endpoint',{endpoint:j.endpoint,user_id:AU.uid,sub:j,prefs:{ep:N.ep,mv:N.mv,rn:N.rn},updated_at:new Date().toISOString()});
+    const j=sub.toJSON();await subsRest('POST','?on_conflict=endpoint',{endpoint:j.endpoint,user_id:AU.uid,sub:j,prefs:{ep:N.ep,mv:N.mv,rn:N.rn,pv:N.pv},updated_at:new Date().toISOString()});
     N.push=1;save();drawNtf()}catch(e){N.push=0;save();drawNtf()}}
 async function pushUnsub(){const N=NTF();try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager?.getSubscription();
     if(sub){if(supaOn()&&AU)await subsRest('DELETE','?endpoint=eq.'+encodeURIComponent(sub.endpoint)).catch(()=>{});await sub.unsubscribe()}}catch(e){}N.push=0;save();drawNtf()}
