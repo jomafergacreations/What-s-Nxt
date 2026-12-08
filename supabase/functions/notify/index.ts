@@ -102,8 +102,9 @@ Deno.serve(async (req) => {
         const was = state.get('pv:' + k), now = r.pv.join(', ');
         if (was != null && was !== now) {
           const old = was ? was.split(', ') : [], gone = old.filter((p) => !r!.pv!.includes(p)), added = r.pv.filter((p) => !old.includes(p));
-          const body = gone.length && added.length ? `Cambia de ${gone.join(', ')} a ${added.join(', ')}` : gone.length ? `Sale de ${gone.join(', ')}` + (r.pv.length ? ` (sigue en ${now})` : '') : `Ya está en ${added.join(', ')}`;
-          out.push({ k, key: 'pv:' + k + ':' + now, title: `«${f.name}» ${gone.length && !added.length ? 'sale de ' + gone.join(', ') : added.length && !gone.length ? 'llega a ' + added.join(', ') : 'cambia de plataforma'}`, body });
+          const cine = f.type === 'movie' && !old.length && added.length > 0; // película de cines que llega a plataforma
+          const body = cine ? `Después de los cines, ya se puede ver en ${added.join(', ')}` : gone.length && added.length ? `Cambia de ${gone.join(', ')} a ${added.join(', ')}` : gone.length ? `Sale de ${gone.join(', ')}` + (r.pv.length ? ` (sigue en ${now})` : '') : `Ya está en ${added.join(', ')}`;
+          out.push({ k, key: 'pv:' + k + ':' + now, title: `«${f.name}» ${cine ? 'ya se puede ver en ' + added.join(', ') : gone.length && !added.length ? 'sale de ' + gone.join(', ') : added.length && !gone.length ? 'llega a ' + added.join(', ') : 'cambia de plataforma'}`, body });
         }
         if (was !== now) upd.push({ user_id: uid, k: 'pv:' + k, v: now });
       }

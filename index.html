@@ -981,7 +981,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.58.0';
+const VERSION='1.58.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1700,7 +1700,7 @@ async function loadCal(force){
   checkNotify();
   if(newPchg.length){const L=newPchg;newPchg=[];save();drawChg();
     toast(L.length===1?'«'+L[0].f.name+'»: '+pchgTx(L[0]).toLowerCase():L.length+' títulos que sigues han cambiado de plataforma','Ver',()=>{location.hash='#inicio';setTimeout(()=>$('#h-chg')?.scrollIntoView({behavior:'smooth'}),300)},4500);
-    const N=NTF();if(N.on&&N.pv!==0&&ntfOK()&&Notification.permission==='granted'){if(L.length>4)ntfShow(L.length+' cambios de plataforma',L.map(x=>x.f.name).slice(0,6).join(', '),'ntf-pv');else L.forEach(x=>ntfShow('«'+x.f.name+'» '+(x.gone.length&&!x.added.length?'sale de '+x.gone.join(', '):x.added.length&&!x.gone.length?'llega a '+x.added.join(', '):'cambia de plataforma'),pchgTx(x),fkey(x.f)))}}
+    const N=NTF();if(N.on&&N.pv!==0&&ntfOK()&&Notification.permission==='granted'){if(L.length>4)ntfShow(L.length+' cambios de plataforma',L.map(x=>x.f.name).slice(0,6).join(', '),'ntf-pv');else L.forEach(x=>ntfShow('«'+x.f.name+'» '+(x.cine?'ya se puede ver en '+x.added.join(', '):x.gone.length&&!x.added.length?'sale de '+x.gone.join(', '):x.added.length&&!x.gone.length?'llega a '+x.added.join(', '):'cambia de plataforma'),pchgTx(x),fkey(x.f)))}}
   if(newChg){const n=newChg;newChg=0;save();toast(n===1?'Un estreno que sigues ha cambiado de fecha':n+' estrenos que sigues han cambiado de fecha','Ver',()=>{location.hash='#inicio';setTimeout(()=>$('#h-chg')?.scrollIntoView({behavior:'smooth'}),300)},4000)}
 }
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
@@ -1779,11 +1779,13 @@ function watchProvs(f,v){
   if(!old)return;
   const gone=old.filter(p=>!now.includes(p)),added=now.filter(p=>!old.includes(p));if(!gone.length&&!added.length)return;
   const id=k+'|'+old.join(',')+'>'+now.join(',');if((S.pchgOff||[]).includes(id))return;
-  const x={id,f:{src:f.src,type:f.type,id:f.id,name:f.name,year:f.year,poster:f.poster},gone,added,now,at:Date.now()};
+  /* película que se estrenó en cines y llega por primera vez a una plataforma (pedido del usuario) */
+  const cine=f.type==='movie'&&!old.length&&added.length>0;
+  const x={id,f:{src:f.src,type:f.type,id:f.id,name:f.name,year:f.year,poster:f.poster},gone,added,now,cine,at:Date.now()};
   S.pchg=[x,...(S.pchg||[]).filter(y=>fkey(y.f)!==k)].slice(0,30);newPchg.push(x)}
-const pchgTx=x=>x.gone.length&&x.added.length?`Cambia de ${x.gone.join(', ')} a ${x.added.join(', ')}`:x.gone.length?`Sale de ${x.gone.join(', ')}`+(x.now.length?` (sigue en ${x.now.join(', ')})`:' · ya no está en ninguna plataforma de suscripción'):`Ya está en ${x.added.join(', ')}`;
+const pchgTx=x=>x.cine?`Después de los cines, ya se puede ver en ${x.added.join(', ')}`:x.gone.length&&x.added.length?`Cambia de ${x.gone.join(', ')} a ${x.added.join(', ')}`:x.gone.length?`Sale de ${x.gone.join(', ')}`+(x.now.length?` (sigue en ${x.now.join(', ')})`:' · ya no está en ninguna plataforma de suscripción'):`Ya está en ${x.added.join(', ')}`;
 function pchgHTML(){const L=(S.pchg||[]).filter(x=>Date.now()-x.at<21*864e5);if(!L.length)return '';
-  return `<div class="chgbox"><div class="row between"><h3>Cambios de plataforma</h3><button class="lnk" data-pchgall>Borrar todo</button></div>${L.map(x=>{const k=reg(x.f),i=S.pchg.indexOf(x),t=x.gone.length&&x.added.length?['move','Cambia']:x.gone.length?['late','Sale']:['early','Llega'];
+  return `<div class="chgbox"><div class="row between"><h3>Cambios de plataforma</h3><button class="lnk" data-pchgall>Borrar todo</button></div>${L.map(x=>{const k=reg(x.f),i=S.pchg.indexOf(x),t=x.cine?['early','En casa']:x.gone.length&&x.added.length?['move','Cambia']:x.gone.length?['late','Sale']:['early','Llega'];
     return `<div class="chg-it" data-open="${esc(k)}"><span class="chg-tag ${t[0]}">${t[1]}</span><div class="t"><b>${esc(x.f.name)}</b><span class="muted small">${esc(pchgTx(x))} · ${esc(fmt(ymd(new Date(x.at)),{day:'numeric',month:'short'}))}</span></div><button class="x sm2" data-pchgx="${i}" aria-label="Quitar">${ico('i-x',14)}</button></div>`}).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pchgx],[data-pchgall]');if(!b)return;e.stopPropagation();
   const off=S.pchgOff||(S.pchgOff=[]);const gone=b.hasAttribute('data-pchgall')?S.pchg.splice(0):S.pchg.splice(+b.dataset.pchgx,1);for(const x of gone)off.push(x.id);S.pchgOff=off.slice(-200);save();drawChg()},true);
@@ -2669,6 +2671,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.58.1',items:['Si sigues una película que se estrenó en cines, te avisamos en cuanto llega a una plataforma: «Ya se puede ver en Netflix».']},
  {v:'1.58.0',items:['Nuevo: avisos de cambios de plataforma. Si algo de lo que sigues sale de su plataforma, llega a una nueva o cambia de una a otra, aparece en Inicio («Cambios de plataforma») y, si tienes los avisos activados, te llega una notificación.','En Ajustes → «Avisos de estreno» puedes activar o quitar estos avisos con el botón «Cambios de plataforma».']},
  {v:'1.57.0',items:['Nuevo: avisos de estreno. Actívalos en Ajustes → «Avisos de estreno» y elige de qué quieres enterarte: capítulos nuevos, estrenos de películas y renovaciones.','En el iPhone funcionan con la app añadida a la pantalla de inicio. Por ahora te avisa al abrir la app de todo lo que se haya estrenado desde la última vez; con la cuenta activada te llegarán también con la app cerrada.','Al tocar un aviso se abre directamente la ficha.']},
  {v:'1.56.1',items:['Quitada la pestaña «Música»: no encontraba la banda sonora de muchos títulos. Las fichas quedan con Reparto, Tráilers y Similares.']},
