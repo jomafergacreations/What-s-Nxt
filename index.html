@@ -796,16 +796,6 @@ button:active{transform:scale(.96)}
 .epbox{margin:18px 0 22px;padding:14px 14px 10px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:inset 0 3px 0 var(--red)}
 .eph{display:flex;align-items:center;gap:8px;font-size:26px;margin:0 0 10px}.eph svg{color:var(--red)}
 .epbox .sec{margin-top:14px}
-.mus-tf{margin:6px 0 12px}.mus-tf>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.mus-tf .chip{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:14px;text-decoration:none;color:var(--ink)}
-.mus-alb{margin:10px 0 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
-.mus-ah{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-bottom:1px solid var(--line)}
-.mus-t{display:grid;grid-template-columns:26px minmax(0,1fr) 44px;align-items:center;gap:8px;padding:6px 6px 6px 14px}
-.mus-t+.mus-t{border-top:1px solid var(--line)}
-.mus-t .no{color:var(--soft);font-weight:700;font-size:13px}
-.mus-t .tt{display:flex;flex-direction:column;min-width:0}.mus-t .tt b{overflow-wrap:anywhere}
-.mus-cp{width:40px;min-height:40px;padding:0;border:0;border-radius:12px;background:var(--panel2);color:var(--ink)}
-.mus-cp.ok{background:var(--red);color:#fff}
 /* cambio de pantalla dentro de la hoja (pedido del usuario: transiciones al pulsar botones como «Ver ficha completa») */
 :root.vtpanel::view-transition-old(root),:root.vtpanel::view-transition-new(root){animation:none}
 :root.vtpanel #panel{view-transition-name:rpanel}
@@ -859,7 +849,6 @@ button:active{transform:scale(.96)}
   <symbol id="t-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 15.5h8.5M13.5 13l2.5 2.5-2.5 2.5"/></symbol>
   <symbol id="t-cat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="13" rx="2.5"/><path d="M8 21h8"/><path d="M10.2 8.4v5.2l4.3-2.6z" fill="currentColor"/></symbol>
   <symbol id="t-fol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5V14a2 2 0 0 0 0-4z"/><path d="M15 6.5v11" stroke-dasharray="1.6 2.4"/></symbol>
-  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-cat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 3l4 4 4-4"/><path d="M10.5 11.5v5l4-2.5z" fill="currentColor"/></symbol>
@@ -984,7 +973,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.56.0';
+const VERSION='1.56.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2293,53 +2282,6 @@ async function addSpecials(f,m){m.items=m.items||[];let L=[];
     m.items.push({id:'s'+e.no,u:'',t:e.n||'Especial '+e.no,o:'',ty:ova?'OVA':'Episodio especial',y:e.d,ep:0,img:e.img,c:rc?'r':'u',sp:1})}
   m.items.sort((a,b)=>(a.y||'9').localeCompare(b.y||'9'))}
 const CANL={u:['Canon sin confirmar','can-r'],c:['Canónica','can-c'],n:['No canónica','can-n'],r:['Recopilatorio','can-r']};
-/* ---------- Música (pedido del usuario): bandas sonoras de MusicBrainz (gratis, sin clave).
-   Limitación: MusicBrainz no dice en qué capítulo suena cada canción; en series se agrupan por el álbum de cada temporada
-   y se enlaza a Tunefind (por capítulo) para cada temporada. ---------- */
-const MB='https://musicbrainz.org/ws/2/';let mbLast=0;
-async function mbGet(path){const w=Math.max(0,mbLast+1100-Date.now());mbLast=Date.now()+w;if(w)await new Promise(r=>setTimeout(r,w));
-  const r=await fetch(MB+path+(path.includes('?')?'&':'?')+'fmt=json',{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('MusicBrainz '+r.status);return r.json()}
-const mbN=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-function mbSeason(t){const m=String(t).match(/\b(?:season|temporada|series|saison|staffel)\s*(\d+)|\bS(\d+)\b/i);return m?+(m[1]||m[2]):null}
-async function loadMusic(c){
-  const {f,v}=c,ck='mb:'+fkey(f),hit=S.cache[ck];
-  const redraw=()=>{if(cur===c&&cur.tab==='mus')drawSheet(true)};
-  if(hit&&Date.now()-hit.t<14*864e5){c.mus=hit.v;redraw();return}
-  try{
-    const names=[...new Set([v.orig,f.name].filter(Boolean))],y=+(f.year||(v.first||'').slice(0,4))||0,tv=f.type==='tv';let groups=[];
-    for(const nm of names){
-      const q=`releasegroup:"${nm.replace(/"/g,'')}" AND (secondarytype:soundtrack OR type:soundtrack)`;
-      const d=await mbGet('release-group/?limit=25&query='+encodeURIComponent(q)),key=mbN(nm);
-      groups=(d['release-groups']||[]).filter(g=>{const gy=+(g['first-release-date']||'').slice(0,4)||0,gt=mbN(g.title);
-        return (g.score||0)>=70&&(gt===key||gt.startsWith(key+' ')||gt.includes(' '+key+' ')||gt.endsWith(' '+key))&&(!y||!gy||(tv?gy>=y-1:Math.abs(gy-y)<=1))});
-      if(groups.length)break}
-    groups.sort((a,b)=>(mbSeason(a.title)||0)-(mbSeason(b.title)||0)||String(a['first-release-date']).localeCompare(String(b['first-release-date'])));
-    groups=groups.slice(0,tv?8:2);
-    const albums=[];
-    for(const g of groups){
-      const d=await mbGet('release?limit=1&inc=recordings+artist-credits&release-group='+g.id),rel=(d.releases||[])[0];if(!rel)continue;
-      const tracks=(rel.media||[]).flatMap(m=>m.tracks||[]).slice(0,80).map(t=>({t:t.title,a:(t['artist-credit']||rel['artist-credit']||[]).map(x=>x.name+(x.joinphrase||'')).join('')}));
-      if(tracks.length)albums.push({n:g.title,y:(g['first-release-date']||'').slice(0,4),s:mbSeason(g.title),tracks})}
-    c.mus={albums};S.cache[ck]={t:Date.now(),v:c.mus};save()
-  }catch(e){c.mus={err:e.message}}
-  redraw()}
-const tfLink=(f,v,n)=>'https://duckduckgo.com/?q='+encodeURIComponent('\\ tunefind '+(v?.orig||f.name)+(n?' season '+n:''));
-function musHTML(c){const {f,v}=c,m=c.mus,tv=f.type==='tv';
-  let h=`<h3 class="sec">Música de «${esc(f.name)}»</h3>`;
-  const tss=tv?seasonList(v).filter(n=>n>0):[];
-  const tf=tss.length?`<div class="mus-tf"><span class="muted small">Canciones por capítulo (Tunefind):</span><div>${tss.map(n=>`<a class="chip" href="${tfLink(f,v,n)}" target="_blank" rel="noopener">T${n} ↗</a>`).join('')}</div></div>`
-           :`<p class="small"><a class="lnk" href="${tfLink(f,v)}" target="_blank" rel="noopener">Ver dónde suena cada canción en Tunefind ↗</a></p>`;
-  if(!m)return h+`<div class="mus-list">${'<div class="sk skl" style="height:44px"></div>'.repeat(6)}</div>`;
-  if(m.err)return h+`<p class="muted small">No he podido cargar la música ahora mismo (${esc(m.err)}).</p>`+tf;
-  if(!m.albums.length)return h+`<p class="muted small">No encuentro la banda sonora ${kindDe(f,v)} en MusicBrainz.</p>`+tf;
-  h+=tv?`<p class="muted small">Agrupada por el álbum de la banda sonora de cada temporada. El capítulo exacto de cada canción está en Tunefind.</p>`+(tss.length?tf:''):'';
-  for(const a of m.albums){
-    h+=`<div class="mus-alb"><div class="mus-ah"><b>${a.s&&tv?'Temporada '+a.s:esc(a.n)}</b><span class="muted small">${a.s&&tv?esc(a.n)+' · ':''}${esc(a.y)} · ${a.tracks.length} temas</span></div>`+
-       a.tracks.map((t,i)=>`<div class="mus-t"><span class="no">${i+1}</span><div class="tt"><b>${esc(t.t)}</b>${t.a?`<span class="muted small">${esc(t.a)}</span>`:''}</div><button type="button" class="mus-cp" data-copy="${esc(t.t+(t.a?' - '+t.a:''))}" aria-label="Copiar «${esc(t.t)}»">${ico('i-copy',18)}</button></div>`).join('')+`</div>`}
-  if(!tss.length)h+=tf;
-  return h}
-async function copyTx(t){try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove()}toast('Copiado: '+t)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;e.stopPropagation();copyTx(b.dataset.copy);b.classList.remove('ok');void b.offsetWidth;b.classList.add('ok')},true);
 function malHTML(m){
   if(!m||m.busy&&!m.items?.length)return `<p class="muted small">Buscando OVAs, especiales y películas en AniList…</p>`+'<div class="sk skl" style="height:64px"></div>'.repeat(3);
   if(m.err)return `<p class="err small">${esc(m.err)}</p>`;
@@ -2614,10 +2556,9 @@ function drawSheet(keepScroll){
     const ani=isAni(v);if(ani&&cur.mal===undefined){cur.mal=null;loadMal(cur)}
     /* Capítulos va aparte, en su propio bloque (pedido del usuario); debajo, las pestañas del resto */
     if(f.type==='tv')h+=`<section class="epbox" id="epbox"><h3 class="eph">${ico('t-cat',20)}Capítulos</h3>${EP}</section>`;
-    if(cur.tab==='mus'&&cur.mus===undefined){cur.mus=null;loadMusic(cur)}
-    const tabs=(f.type==='tv'&&ani?[['ova','OVAs y pelis']]:[]).concat([['cast','Reparto'],['vids','Tráilers'],['mus','Música'],['rec','Similares']]);
+    const tabs=(f.type==='tv'&&ani?[['ova','OVAs y pelis']]:[]).concat([['cast','Reparto'],['vids','Tráilers'],['rec','Similares']]);
     if(!tabs.some(t=>t[0]===cur.tab))cur.tab='cast';
-    h+=`<div class="ftabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${cur.tab===k}" class="${cur.tab===k?'on':''}">${l}</button>`).join('')}</div><div class="tabp">${cur.tab==='ova'?malHTML(cur.mal):cur.tab==='cast'?CA:cur.tab==='vids'?TR:cur.tab==='mus'?musHTML(cur):RC}</div>`;
+    h+=`<div class="ftabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${cur.tab===k}" class="${cur.tab===k?'on':''}">${l}</button>`).join('')}</div><div class="tabp">${cur.tab==='ova'?malHTML(cur.mal):cur.tab==='cast'?CA:cur.tab==='vids'?TR:RC}</div>`;
   }
   h+='</div>';
   /* conservar la misma portada entre repintados para que no parpadee */
@@ -2698,6 +2639,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.56.1',items:['Quitada la pestaña «Música»: no encontraba la banda sonora de muchos títulos. Las fichas quedan con Reparto, Tráilers y Similares.']},
  {v:'1.56.0',items:['Fichas de series: «Capítulos» va ahora en su propio bloque, separado y destacado; debajo quedan las pestañas Reparto, Tráilers, Música y Similares.','Nueva pestaña «Música»: la banda sonora de cada película y serie, con un botón para copiar el título de cada canción. En series va por temporadas y tiene enlaces a Tunefind para ver en qué capítulo suena cada una.','Arreglado: las estrellas de «Has terminado la temporada: puntúala» ya no quedan tapadas por el texto.']},
  {v:'1.55.3',items:['Ruleta: los títulos largos ya no se cortan; se ven completos (en dos o tres líneas si hace falta) y las plataformas también. El cartel se ajusta para dejarles sitio.']},
  {v:'1.55.2',items:['Ruleta: mientras gira ya no queda un hueco vacío debajo; el cartel ocupa todo el espacio y, al salir el resultado, se encoge suavemente para dejar sitio al título, la nota y las plataformas.']},
@@ -2952,6 +2894,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElem
    Nunca se toca lo de los títulos que sigues ni nada fuera de S.cache */
 function pruneCache(){try{const C=S.cache||{},now=Date.now(),keep=new Set(S.follows.map(fkey)),ids=new Set(S.follows.map(f=>String(f.id))),pos=new Set(S.follows.map(f=>f.poster).filter(Boolean));let n=0;
   for(const k in C){const e=C[k];
+    if(k.startsWith('mb:')){delete C[k];n++;continue} /* restos de la pestaña Música (quitada en 1.56.1) */
     if(k.startsWith('season:')){if(e&&e.t&&now-e.t>30*864e5&&!ids.has(k.split(':')[1])){delete C[k];n++}continue}
     if(keep.has(k))continue;
     if(e&&typeof e==='object'&&!Array.isArray(e)&&e.t&&now-e.t>30*864e5){delete C[k];n++}}
