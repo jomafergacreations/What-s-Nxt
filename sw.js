@@ -1,6 +1,6 @@
 // What's Nxt: guarda la app para abrirla sin conexión y avisa de versiones nuevas.
 // Las llamadas a TMDB/TVmaze siempre van a la red.
-const CACHE = 'whatsnxt-1.56.1';
+const CACHE = 'whatsnxt-1.57.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png?v=3', './icons/icon-512.png?v=3', './icons/apple-touch-icon.png?v=3', './icons/favicon-32.png?v=3'];
 self.addEventListener('install', e => {
   // No se activa sola: la app muestra «Hay una versión nueva» y el usuario decide.
@@ -20,4 +20,23 @@ self.addEventListener('fetch', e => {
       return r;
     }).catch(() => caches.match('./index.html')))
   );
+});
+
+// Avisos de estreno (Web Push desde la función «notify» de Supabase)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || "What's Nxt", {
+    body: d.body || '', icon: 'icons/icon-192.png?v=3', badge: 'icons/icon-192.png?v=3', tag: d.tag || d.k || undefined, data: { k: d.k || '' }
+  }));
+});
+// Tocar un aviso abre la app en la ficha del título
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const k = (e.notification.data && e.notification.data.k) || '';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const c = cs.find(x => 'focus' in x);
+    if (c) { if (k) c.postMessage({ open: k }); return c.focus(); }
+    return self.clients.openWindow('./' + (k ? '#f=' + encodeURIComponent(k) : '#inicio'));
+  }));
 });

@@ -231,6 +231,9 @@ main{grid-area:main;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overfl
 .list .it{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid var(--line);padding:12px 0;cursor:pointer}
 .list .it img,.list .it .ph{width:56px;height:84px;object-fit:cover;border-radius:6px;background:var(--panel2)}
 .set{max-width:640px;display:grid;gap:22px;margin-top:16px}
+.ntfk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ntfk button{min-height:38px;border-radius:999px;border:1px solid var(--line);font-size:14px;padding:0 14px}
+.ntfk button.on{background:var(--red);border-color:var(--red);color:#fff}.ntfk.off{opacity:.45;pointer-events:none}
+#ntfon.on{background:var(--red);border-color:var(--red);color:#fff}
 label{font-weight:700;display:block;margin-bottom:6px}
 .ok{color:var(--ok);font-weight:700}
 .searchbar{position:relative;margin-top:14px}
@@ -945,6 +948,10 @@ button:active{transform:scale(.96)}
       <div><label>Fechas de estreno en el calendario</label>
         <div class="seg"><button class="dm" data-dm="orig">Original</button><button class="dm" data-dm="es">España</button></div>
         <p class="muted small">Original: el día que se estrena en su país (las horas siempre en hora de España). España: para películas, el estreno en cines o plataformas de España. Para series, las plataformas no publican la fecha de cada capítulo en España, así que se usa la emisión original.</p></div>
+      <div id="ntfset"><label>Avisos de estreno</label>
+        <div class="row"><button class="ghost" id="ntfon"></button><button class="ghost" id="ntftest" hidden>Probar aviso</button></div>
+        <div class="ntfk" id="ntfk"><button data-ntf="ep">Capítulos nuevos</button><button data-ntf="mv">Estrenos de películas</button><button data-ntf="rn">Renovaciones</button></div>
+        <p class="muted small" id="ntfmsg"></p></div>
       <div><label>Aplicación</label>
         <div class="row"><button class="ghost" id="refresh"><svg width="18" height="18"><use href="#i-ref"/></svg>Actualizar datos</button><button class="ghost" id="chkupd">Buscar actualizaciones</button><button class="ghost" id="seechg">Novedades</button><button class="ghost" id="clear">Vaciar caché de datos</button></div>
         <p class="muted small">Versión <span id="ver"></span></p></div>
@@ -973,7 +980,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.56.1';
+const VERSION='1.57.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1689,6 +1696,7 @@ async function loadCal(force){
   if(!loading)loading=Promise.all(S.follows.map(f=>info(f,force).then(v=>({f,v}),e=>({f,err:e.message})))).then(r=>{const mg=new Set(r.filter(x=>x.v?.cont).map(x=>x.v.cont.src+':tv:'+x.v.cont.id));RES=r.filter(x=>!mg.has(fkey(x.f)));loading=null});
   await loading;
   renderAll();
+  checkNotify();
   if(newChg){const n=newChg;newChg=0;save();toast(n===1?'Un estreno que sigues ha cambiado de fecha':n+' estrenos que sigues han cambiado de fecha','Ver',()=>{location.hash='#inicio';setTimeout(()=>$('#h-chg')?.scrollIntoView({behavior:'smooth'}),300)},4000)}
 }
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
@@ -2639,6 +2647,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.57.0',items:['Nuevo: avisos de estreno. Actívalos en Ajustes → «Avisos de estreno» y elige de qué quieres enterarte: capítulos nuevos, estrenos de películas y renovaciones.','En el iPhone funcionan con la app añadida a la pantalla de inicio. Por ahora te avisa al abrir la app de todo lo que se haya estrenado desde la última vez; con la cuenta activada te llegarán también con la app cerrada.','Al tocar un aviso se abre directamente la ficha.']},
  {v:'1.56.1',items:['Quitada la pestaña «Música»: no encontraba la banda sonora de muchos títulos. Las fichas quedan con Reparto, Tráilers y Similares.']},
  {v:'1.56.0',items:['Fichas de series: «Capítulos» va ahora en su propio bloque, separado y destacado; debajo quedan las pestañas Reparto, Tráilers, Música y Similares.','Nueva pestaña «Música»: la banda sonora de cada película y serie, con un botón para copiar el título de cada canción. En series va por temporadas y tiene enlaces a Tunefind para ver en qué capítulo suena cada una.','Arreglado: las estrellas de «Has terminado la temporada: puntúala» ya no quedan tapadas por el texto.']},
  {v:'1.55.3',items:['Ruleta: los títulos largos ya no se cortan; se ven completos (en dos o tres líneas si hace falta) y las plataformas también. El cartel se ajusta para dejarles sitio.']},
@@ -2823,7 +2832,7 @@ function drawAcct(){const A=$('#acct');if(!A)return;
     <div class="row"><button type="submit" class="sm" id="ain">Entrar</button><button type="button" class="ghost sm" id="aup">Crear cuenta</button><button type="button" class="lnk" id="arec">He olvidado la contraseña</button></div></form><p class="small" id="amsg" style="margin:8px 0 0"></p></div>`;
   const msg=(t,c)=>{$('#amsg').innerHTML=`<span class="${c||'muted'}">${esc(t)}</span>`};
   const cred=()=>({email:$('#aem').value.trim(),password:$('#apw').value});
-  $('#aform').onsubmit=async e=>{e.preventDefault();msg('Entrando…');try{setSession(await authApi('token?grant_type=password',cred()));msg('');drawAcct();toast('Sesión iniciada');await pullSync(true)}catch(err){msg(err.message,'err')}};
+  $('#aform').onsubmit=async e=>{e.preventDefault();msg('Entrando…');try{setSession(await authApi('token?grant_type=password',cred()));msg('');drawAcct();toast('Sesión iniciada');await pullSync(true);pushSub()}catch(err){msg(err.message,'err')}};
   $('#aup').onclick=async()=>{const c=cred();if(!c.email||c.password.length<6){msg('Escribe tu email y una contraseña de al menos 6 caracteres.','err');return}msg('Creando la cuenta…');
     try{const d=await authApi('signup',{...c});if(d.access_token){setSession(d);drawAcct();toast('Cuenta creada');await pullSync(true)}else msg('Te hemos enviado un email para confirmar la cuenta. Ábrelo, y después vuelve aquí y pulsa Entrar.','ok')}catch(err){msg(err.message,'err')}};
   $('#arec').onclick=async()=>{const em=$('#aem').value.trim();if(!em){msg('Escribe tu email arriba.','err');return}try{await authApi('recover',{email:em});msg('Te hemos enviado un email para cambiar la contraseña.','ok')}catch(err){msg(err.message,'err')}};
@@ -2863,6 +2872,67 @@ function route(){
   if(v==='buscar'&&!$('#q').value&&document.activeElement!==$('#q'))setTimeout(()=>$('#q').focus(),50);
 }
 addEventListener('hashchange',route);
+/* ---------- Avisos de estreno (función 1 del plan del usuario) ----------
+   Dos vías: (a) al abrir la app, aviso de lo que salió desde la última vez (funciona ya, sin servidor);
+   (b) con cuenta + Supabase, Web Push aunque la app esté cerrada (función «notify» programada).
+   En iPhone solo con la app añadida a la pantalla de inicio e iOS 16.4 o posterior. */
+const VAPID='BB9PWWhm4mqbaekJ-p1oXuGZdU6r6tRnFLbmVzGZjqEur6MatqUdwka6J1V400A7uHmTab6yAdeU4MtnJpwSnYc';
+const NTF=()=>S.ntf||(S.ntf={on:false,ep:1,mv:1,rn:1,last:'',ns:{}});
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const ntfOK=()=>'Notification' in window&&'serviceWorker' in navigator;
+function drawNtf(){const N=NTF(),b=$('#ntfon'),m=$('#ntfmsg');if(!b)return;
+  const perm=ntfOK()?Notification.permission:'unsupported',on=N.on&&perm==='granted';
+  b.classList.toggle('on',on);b.textContent=on?'Avisos activados':'Activar avisos';b.disabled=false;$('#ntftest').hidden=!on;
+  $('#ntfk').classList.toggle('off',!on);$('#ntfk').querySelectorAll('[data-ntf]').forEach(x=>x.classList.toggle('on',!!N[x.dataset.ntf]));
+  let t='';
+  if(isIOS&&!standalone())t='En el iPhone los avisos solo funcionan con la app añadida a la pantalla de inicio (Compartir → «Añadir a pantalla de inicio») y abierta desde ese icono. Hace falta iOS 16.4 o posterior.';
+  else if(!ntfOK())t='Este navegador no permite avisos.';
+  else if(perm==='denied')t='Los avisos están bloqueados. Actívalos en Ajustes del iPhone → Notificaciones → What\'s Nxt.';
+  else if(on)t=N.push?'Te llegan aunque la app esté cerrada.':'Por ahora te avisamos al abrir la app de todo lo que se haya estrenado desde la última vez. Para recibirlos con la app cerrada hace falta tener la cuenta activada (Supabase).';
+  else t='Te avisamos cuando sale un capítulo nuevo de lo que sigues, cuando se estrena una película que esperas o cuando renuevan una serie.';
+  if((isIOS&&!standalone())||!ntfOK()){b.disabled=true}
+  m.textContent=t}
+async function ntfShow(title,body,k){try{const r=await navigator.serviceWorker.ready;await r.showNotification(title,{body,icon:'icons/icon-192.png?v=3',badge:'icons/icon-192.png?v=3',tag:k||title,data:{k:k||''}})}catch(e){try{new Notification(title,{body})}catch(_){}}}
+$('#ntfon').onclick=async()=>{const N=NTF();
+  if(N.on&&Notification.permission==='granted'){N.on=false;save();drawNtf();pushUnsub();toast('Avisos desactivados');return}
+  let p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();
+  if(p!=='granted'){drawNtf();toast('No has dado permiso para los avisos');return}
+  N.on=true;if(!N.last)N.last=new Date().toISOString();N.ns=N.ns||{};for(const {f,v} of RES)if(v)N.ns[fkey(f)]=maxSeason(v);save();drawNtf();
+  ntfShow('Avisos activados','Te avisaremos de los estrenos de lo que sigues.','ntf-on');pushSub()};
+$('#ntftest').onclick=()=>{const r=RES.find(x=>x.v&&x.f.type==='tv')||RES[0];ntfShow(r?'Nuevo capítulo de «'+r.f.name+'»':'What\'s Nxt',r?'Así te llegará el aviso cuando se estrene.':'Así te llegarán los avisos.',r?fkey(r.f):'')};
+$('#ntfk').addEventListener('click',e=>{const b=e.target.closest('[data-ntf]');if(!b)return;const N=NTF(),k=b.dataset.ntf;N[k]=N[k]?0:1;save();drawNtf();pushSub()});
+const maxSeason=v=>Math.max(0,...seasonList(v).filter(n=>n>0));
+const evAt=e=>{const d=parse(e.date);if(e.time){const[h,m]=e.time.split(':').map(Number);d.setHours(h,m)}return d};
+/* al abrir la app: lo que salió entre el último repaso y ahora */
+function checkNotify(){const N=NTF();if(!N.on||!ntfOK()||Notification.permission!=='granted'||!RES.length)return;
+  const now=new Date(),last=N.last?new Date(N.last):now,out=[];N.ns=N.ns||{};
+  for(const {f,v} of RES){if(!v)continue;const k=fkey(f),nm=f.name;
+    const win=(v.events||[]).filter(e=>{const t=evAt(e);return t>last&&t<=now});
+    if(f.type==='tv'){
+      if(N.ep){const eps=win.filter(e=>e.s!=null);if(eps.length===1){const e=eps[0];out.push(['Nuevo capítulo de «'+nm+'»','T'+e.s+' · E'+e.e+(e.name?' · '+e.name:'')+' ya está disponible.',k])}
+        else if(eps.length>1)out.push([eps.length+' capítulos nuevos de «'+nm+'»','T'+eps[0].s+' · E'+eps[0].e+' a T'+eps.at(-1).s+' · E'+eps.at(-1).e,k])}
+      const ns=maxSeason(v);if(N.rn&&N.ns[k]!=null&&ns>N.ns[k])out.push(['«'+nm+'» renovada','Habrá temporada '+ns+'.',k]);N.ns[k]=ns}
+    else if(N.mv){const e=pickEvents(f,v).find(e=>win.includes(e));if(e)out.push(['Ya se ha estrenado «'+nm+'»',(e.label||'Estreno')+(f.year?' · '+f.year:''),k])}}
+  N.last=now.toISOString();save();
+  if(out.length>4)ntfShow(out.length+' novedades de lo que sigues',out.map(x=>x[0].replace(/^.*«(.*)».*$/,'$1')).slice(0,6).join(', '),'ntf-sum');
+  else out.forEach(x=>ntfShow(...x))}
+/* abrir la ficha al tocar un aviso */
+function openFromKey(k){const f=S.follows.find(x=>fkey(x)===k);if(f)openSheet(f)}
+{const m=location.hash.match(/^#f=(.+)$/);if(m){const k=decodeURIComponent(m[1]);history.replaceState(null,'','#inicio');setTimeout(()=>openFromKey(k),900)}}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.open)openFromKey(e.data.open)});
+/* Web Push: suscripción guardada en Supabase (tabla push_subs) para que la función «notify» mande los avisos */
+const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const r=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function subsRest(method,q,body){const t=await authToken();if(!t)throw new Error('Sesión caducada');
+  const r=await fetch(SUPA.url+'/rest/v1/push_subs'+q,{method,headers:{apikey:SUPA.anon,Authorization:'Bearer '+t,'content-type':'application/json',...(method==='POST'?{Prefer:'resolution=merge-duplicates'}:{})},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error('Avisos: error '+r.status)}
+async function pushSub(){const N=NTF();if(!N.on||!supaOn()||!AU||!('PushManager' in window))return;
+  try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+    const j=sub.toJSON();await subsRest('POST','?on_conflict=endpoint',{endpoint:j.endpoint,user_id:AU.uid,sub:j,prefs:{ep:N.ep,mv:N.mv,rn:N.rn},updated_at:new Date().toISOString()});
+    N.push=1;save();drawNtf()}catch(e){N.push=0;save();drawNtf()}}
+async function pushUnsub(){const N=NTF();try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager?.getSubscription();
+    if(sub){if(supaOn()&&AU)await subsRest('DELETE','?endpoint=eq.'+encodeURIComponent(sub.endpoint)).catch(()=>{});await sub.unsubscribe()}}catch(e){}N.push=0;save();drawNtf()}
+drawNtf();if(AU)pushSub();
 /* la entrada escalonada de tarjetas solo una vez: al volver a una pestaña ya no se repite (antes unas aparecían antes que otras) */
 document.addEventListener('animationend',e=>{if(e.animationName==='rise')e.target.classList.add('in')});
 /* modo anime */

@@ -1,0 +1,101 @@
+// Función «notify» de Supabase: cada hora mira lo que sigue cada usuario con avisos activados y manda Web Push
+// cuando sale un capítulo nuevo, se estrena una película o se renueva una serie.
+// Secretos del proyecto (nunca en el código): TMDB_KEY, VAPID_PRIVATE, CRON_SECRET. Supabase añade SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY.
+// Se despliega con verificación JWT desactivada (la llama el cron con la cabecera x-cron-secret).
+import webpush from 'npm:web-push@3.6.7';
+
+const VAPID_PUBLIC = 'BB9PWWhm4mqbaekJ-p1oXuGZdU6r6tRnFLbmVzGZjqEur6MatqUdwka6J1V400A7uHmTab6yAdeU4MtnJpwSnYc';
+const SB = Deno.env.get('SUPABASE_URL')!, SR = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const TZ = 'Europe/Madrid';
+
+const db = (path: string, init: RequestInit = {}) => fetch(SB + '/rest/v1/' + path, {
+  ...init, headers: { apikey: SR, Authorization: 'Bearer ' + SR, 'content-type': 'application/json', ...(init.headers || {}) },
+});
+const madridDate = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+const madridHour = (d = new Date()) => +new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hour12: false }).format(d);
+const addDays = (s: string, n: number) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+
+async function tmdb(path: string) {
+  const key = Deno.env.get('TMDB_KEY') || '';
+  const u = new URL('https://api.themoviedb.org/3' + path);
+  u.searchParams.set('language', 'es-ES');
+  const h: Record<string, string> = { accept: 'application/json' };
+  if (key.startsWith('eyJ')) h.Authorization = 'Bearer ' + key; else u.searchParams.set('api_key', key);
+  const r = await fetch(u, { headers: h });
+  if (!r.ok) throw new Error('TMDB ' + r.status);
+  return r.json();
+}
+async function tvmaze(path: string) {
+  const r = await fetch('https://api.tvmaze.com' + path);
+  if (!r.ok) throw new Error('TVmaze ' + r.status);
+  return r.json();
+}
+
+type F = { src: string; type: string; id: number | string; name: string };
+type Note = { k: string; title: string; body: string; key: string };
+
+// Qué hay de nuevo para un título: capítulo emitido hoy/ayer, película estrenada hoy, nueva temporada anunciada.
+async function check(f: F, today: string, hour: number, prev: Map<string, string>): Promise<{ notes: Note[]; ns?: number }> {
+  const k = `${f.src}:${f.type}:${f.id}`, notes: Note[] = [];
+  const recent = (d?: string) => !!d && (d === today || d === addDays(today, -1));
+  if (f.type === 'movie' && f.src === 'tmdb') {
+    const d = await tmdb('/movie/' + f.id);
+    const rel: string = d.release_date || '';
+    if (rel === today && hour >= 9) notes.push({ k, key: 'mv:' + k, title: `Ya se ha estrenado «${f.name}»`, body: 'Hoy es su estreno.' });
+    return { notes };
+  }
+  if (f.src === 'tvmaze') {
+    const s = await tvmaze(`/shows/${f.id}?embed[]=previousepisode&embed[]=seasons`);
+    const ep = s._embedded?.previousepisode;
+    if (ep && ep.airstamp && new Date(ep.airstamp) <= new Date() && Date.now() - new Date(ep.airstamp).getTime() < 36 * 3600e3)
+      notes.push({ k, key: `ep:${k}:${ep.season}-${ep.number}`, title: `Nuevo capítulo de «${f.name}»`, body: `T${ep.season} · E${ep.number}${ep.name ? ' · ' + ep.name : ''} ya está disponible.` });
+    const ns = Math.max(0, ...((s._embedded?.seasons || []) as { number: number }[]).map((x) => x.number));
+    return { notes, ns };
+  }
+  // serie de TMDB (fecha sin hora: se avisa a partir de las 9 de la mañana)
+  const d = await tmdb('/tv/' + f.id);
+  const ep = d.last_episode_to_air;
+  if (ep && recent(ep.air_date) && (ep.air_date !== today || hour >= 9))
+    notes.push({ k, key: `ep:${k}:${ep.season_number}-${ep.episode_number}`, title: `Nuevo capítulo de «${f.name}»`, body: `T${ep.season_number} · E${ep.episode_number}${ep.name ? ' · ' + ep.name : ''} ya está disponible.` });
+  return { notes, ns: d.number_of_seasons || 0 };
+}
+
+Deno.serve(async (req) => {
+  if (req.headers.get('x-cron-secret') !== Deno.env.get('CRON_SECRET')) return new Response('No autorizado', { status: 401 });
+  webpush.setVapidDetails('mailto:avisos@whatsnxt.invalid', VAPID_PUBLIC, Deno.env.get('VAPID_PRIVATE')!);
+  const today = madridDate(), hour = madridHour();
+
+  const subs: { endpoint: string; user_id: string; sub: webpush.PushSubscription; prefs: Record<string, number> }[] = await (await db('push_subs?select=*')).json();
+  const users = [...new Set(subs.map((s) => s.user_id))];
+  let sent = 0;
+  const cache = new Map<string, { notes: Note[]; ns?: number }>(); // un título seguido por varias personas se consulta una vez
+
+  for (const uid of users) {
+    const row = (await (await db(`user_data?select=data&user_id=eq.${uid}`)).json())[0];
+    const follows: F[] = (row?.data?.follows || []).slice(0, 300);
+    const state = new Map<string, string>(((await (await db(`push_state?select=k,v&user_id=eq.${uid}`)).json()) as { k: string; v: string }[]).map((x) => [x.k, x.v]));
+    const mine = subs.filter((s) => s.user_id === uid), out: Note[] = [], upd: { user_id: string; k: string; v: string }[] = [];
+    for (const f of follows) {
+      const k = `${f.src}:${f.type}:${f.id}`;
+      let r = cache.get(k);
+      if (!r) { try { r = await check(f, today, hour, state); } catch { continue; } cache.set(k, r); }
+      for (const n of r.notes) if (!state.has(n.key)) { out.push(n); upd.push({ user_id: uid, k: n.key, v: '1' }); }
+      if (r.ns != null) {
+        const was = state.get('ns:' + k);
+        if (was != null && r.ns > +was) out.push({ k, key: 'rn:' + k + ':' + r.ns, title: `«${f.name}» renovada`, body: `Habrá temporada ${r.ns}.` });
+        if (was == null || r.ns > +was) upd.push({ user_id: uid, k: 'ns:' + k, v: String(r.ns) });
+      }
+    }
+    if (upd.length) await db('push_state?on_conflict=user_id,k', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(upd) });
+    for (const s of mine) {
+      const P = s.prefs || {};
+      const list = out.filter((n) => (n.key.startsWith('ep:') ? P.ep : n.key.startsWith('mv:') ? P.mv : P.rn) !== 0);
+      const msgs = list.length > 4 ? [{ title: `${list.length} novedades de lo que sigues`, body: list.map((n) => n.title.replace(/^.*«(.*)».*$/, '$1')).slice(0, 6).join(', '), k: '' }] : list;
+      for (const m of msgs) {
+        try { await webpush.sendNotification(s.sub, JSON.stringify({ title: m.title, body: m.body, k: m.k, tag: m.k || m.title })); sent++; }
+        catch (e) { const code = (e as { statusCode?: number }).statusCode; if (code === 404 || code === 410) await db('push_subs?endpoint=eq.' + encodeURIComponent(s.endpoint), { method: 'DELETE' }); }
+      }
+    }
+  }
+  return new Response(JSON.stringify({ users: users.length, sent }), { headers: { 'content-type': 'application/json' } });
+});
