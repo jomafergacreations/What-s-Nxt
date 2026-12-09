@@ -1023,6 +1023,7 @@ button:active{transform:scale(.96)}
 .big .thumb{width:64px;aspect-ratio:2/3;height:auto;object-fit:cover;border-radius:8px;background:var(--panel2)}
 .big .t{display:flex;flex-direction:column;gap:3px;line-height:1.25;min-width:0}
 .big .t b{font-size:16px}
+.big .mrt{color:var(--gold,#f5c518);font-weight:700;font-variant-numeric:tabular-nums}
 .big .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.big .tags:empty{display:none}
 .big .tag.on{background:var(--red);color:#fff;border-color:var(--red)}
 /* acciones rápidas (pulsación prolongada) */
@@ -1148,6 +1149,10 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
         <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="API Key (v3) o token de lectura (v4)">
         <p class="small" id="keymsg"></p>
         <p class="muted small">Se guarda sola al pegarla y solo en este móvil. Sin clave funcionan el buscador y el calendario de series; con clave, también el catálogo por plataforma y las películas.</p></div>
+      <div><label for="mdbkey">Clave de MDBList (opcional)</label>
+        <input id="mdbkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="API key de mdblist.com">
+        <p class="small" id="mdbmsg"></p>
+        <p class="muted small">Con ella, «Los grandes del año» y las 10 mejores de tu resumen anual se ordenan por las notas de la gente en IMDb, Letterboxd, Rotten Tomatoes, Trakt y Metacritic. Es gratis: entra en mdblist.com, abre Preferences y copia tu API key. Solo se guarda en este móvil.</p></div>
       <div><label for="region">País del catálogo</label>
         <select id="region"><option value="ES">España</option><option value="MX">México</option><option value="AR">Argentina</option><option value="CO">Colombia</option><option value="CL">Chile</option><option value="US">Estados Unidos</option><option value="GB">Reino Unido</option></select></div>
       <div><label>Fechas de estreno en el calendario</label>
@@ -1186,7 +1191,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.62.4';
+const VERSION='1.63.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2633,8 +2638,10 @@ const WR50=50;
 async function wrList(Y,A){const B=await bigList(Y,A);
   const it=f=>({id:f.id,type:f.type,name:f.name,o:f.orig||'',year:String(f.year||''),poster:f.poster,g:f.g||[],pop:f.pop||0,sc:f.sc||0,sn:f.sn||0,nw:!!f.nw,fin:!!f.fin,date:f.date||''});
   const m=B.m.map(it),sr=B.s.map(it);
-  const T=new Set(bigMix(B.m,B.s).slice(0,WR50).map(f=>f.type+f.id));
-  return {m,s:sr,top:bigMix(m,sr).filter(x=>T.has(x.type+x.id))}}
+  const T=new Set(bigMix(B.m,B.s).slice(0,WR50).map(f=>f.type+f.id)),top=bigMix(m,sr).filter(x=>T.has(x.type+x.id));
+  /* las 10 mejores (pedido del usuario): de las 40 más importantes de cada tipo, por la nota de los usuarios (MDBList) */
+  const R=await bigRank([...m.slice(0,40),...sr.slice(0,40)],Y,A);
+  return {m:R.filter(x=>x.type==='movie'),s:R.filter(x=>x.type!=='movie'),top}}
 /* clave de lo visto: la de TMDB o, si se sigue desde TVmaze, la del mismo título y año */
 function wrKey(it){const k='tmdb:'+it.type+':'+it.id;if(S.seen[k])return k;
   const n=[wrT(it.name),wrT(it.o)].filter(Boolean);
@@ -2763,7 +2770,7 @@ function wrGo(i,first){const w=WR;if(!w||!w.L)return;i=Math.max(0,Math.min(w.n-1
    El año en curso se recalcula cada día hasta el 31 de diciembre. Decisión del usuario: desde el 1 de enero ese año está CERRADO:
    su lista queda congelada tal cual estaba y no se recalcula nunca más (pruneCache no la borra). */
 const rrf=(...r)=>r.reduce((a,x)=>a+(x>=0?1/(20+x):0),0);
-async function bigList(Y,A){const K=40,ck='big5:'+(A?'a':'n')+':'+Y,c=S.cache[ck],now=new Date(),nowY=now.getFullYear();
+async function bigList(Y,A){const K=60,ck='big6:'+(A?'a':'n')+':'+Y,c=S.cache[ck],now=new Date(),nowY=now.getFullYear();
   if(c&&c.v&&(Y<nowY||Date.now()-c.t<864e5))return c.v;
   const ani=A?{with_genres:16,with_original_language:'ja'}:{},ok=r=>(A||!isAniR(r))&&r.poster_path;
   const pages=async(path,p,n)=>{const out=[];for(let pg=1;pg<=n;pg++){const d=await tmdb(path,{...p,page:pg,...ani});out.push(...(d.results||[]).filter(ok));if(pg>=(d.total_pages||1))break}return out};
@@ -2789,11 +2796,11 @@ async function bigList(Y,A){const K=40,ck='big5:'+(A?'a':'n')+':'+Y,c=S.cache[ck
   const TM=new Map();tp.forEach((r,i)=>TM.set(r.id,{r,v:-1,p:i}));tv.forEach((r,i)=>{const x=TM.get(r.id);if(x)x.v=i;else TM.set(r.id,{r,v:i,p:-1})});
   tr.forEach((r,i)=>{if(!TM.has(r.id))TM.set(r.id,{r,v:-1,p:i})});
   for(const [id,x] of TM){x.po=x.v<0;if(x.v<0&&rec.has(id))x.v=x.p<0?rec.get(id):x.p}
-  const cand=[...TM.values()].map(x=>({...x,sc:rrf(x.v,x.p)})).sort((a,b)=>b.sc-a.sc).slice(0,70);
+  const cand=[...TM.values()].map(x=>({...x,sc:rrf(x.v,x.p)})).sort((a,b)=>b.sc-a.sc).slice(0,90);
   const s=[];
-  for(let i=0;i<cand.length&&s.length<K;i+=6){
+  for(let i=0;i<cand.length&&s.length<50;i+=6){
     const ds=await Promise.all(cand.slice(i,i+6).map(x=>tmdb('/tv/'+x.r.id,x.po?{append_to_response:'watch/providers'}:{}).catch(()=>null)));
-    ds.forEach((d,j)=>{if(!d||s.length>=K)return;const {r,sc,po}=cand[i+j];
+    ds.forEach((d,j)=>{if(!d||s.length>=50)return;const {r,sc,po}=cand[i+j];
       /* serie que entra solo por popularidad: debe verse en al menos 8 países o tener muchos votos (relevancia global) */
       if(po&&Object.keys(d['watch/providers']?.results||{}).length<8&&(d.vote_count||0)<200)return;
       const se=(d.seasons||[]).filter(x=>x.season_number>0&&String(x.air_date||'').startsWith(String(Y))).sort((a,b)=>a.season_number-b.season_number)[0];
@@ -2803,6 +2810,51 @@ async function bigList(Y,A){const K=40,ck='big5:'+(A?'a':'n')+':'+Y,c=S.cache[ck
 /* mezcla películas y series en un solo ranking: popularidad comparada entre todas + su puesto dentro de su tipo */
 function bigMix(m,s){const all=[...m.map((x,i)=>({x,t:i})),...s.map((x,i)=>({x,t:i}))],byP=[...all].sort((a,b)=>(b.x.pop||0)-(a.x.pop||0));
   byP.forEach((o,i)=>o.p=i);return all.sort((a,b)=>rrf(b.p,b.t)-rrf(a.p,a.t)).map(o=>o.x)}
+/* ---------- MDBList (pedido del usuario): «las 10 mejores» se ordenan por las notas de los USUARIOS de varias webs
+   (IMDb, Letterboxd, Trakt, público de Rotten Tomatoes, usuarios de Metacritic, TMDB; MyAnimeList en anime).
+   La clave es del usuario y vive solo en este móvil (S.mdbkey), nunca en el código. Sin clave: orden por importancia de TMDB.
+   Nota bayesiana: media de usuarios ajustada por el número de votos, para que 40 votos de 9 no ganen a 400.000 de 8.
+   Lo estrenado hace poco tiene sus votos multiplicados (hasta x6) para que los estrenos de final de año compitan. ---------- */
+const MDBU={imdb:10,tmdb:1,trakt:1,letterboxd:20,tomatoesaudience:1,popcorn:1,metacriticuser:10,myanimelist:10};
+const MDBN={imdb:'IMDb',letterboxd:'Letterboxd',popcorn:'RT público',tomatoesaudience:'RT público',trakt:'Trakt',metacriticuser:'Metacritic usuarios',myanimelist:'MAL',tmdb:'TMDB'};
+let MDBE='';
+function mdbParse(d){const R=Array.isArray(d?.ratings)?d.ratings:[],o={};let v=0;
+  for(const r of R){const k=String(r.source||'').toLowerCase(),mul=MDBU[k],x0=+r.value;if(!mul||!(x0>0))continue;
+    let x=x0*mul;if(k==='letterboxd'&&x0>5)x=x0*10;if(x>100)continue;
+    const kk=k==='tomatoesaudience'?'popcorn':k;if(o[kk]==null)o[kk]=Math.round(x*10)/10;if(+r.votes>0)v+=+r.votes}
+  return {r:o,v}}
+const mdbId=d=>String(d?.ids?.tmdb??d?.tmdbid??d?.tmdb_id??d?.id??'');
+async function mdbFetch(t,ids){const key=S.mdbkey,ty=t==='movie'?'movie':'show',out=new Map();
+  const url='https://api.mdblist.com/tmdb/'+ty+'/',q='?apikey='+encodeURIComponent(key);
+  try{for(let i=0;i<ids.length;i+=100){const r=await fetch(url+q,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ids:ids.slice(i,i+100).map(Number)})});
+      if(r.status===401||r.status===403){MDBE='key';return out}if(r.status===429){MDBE='lim';return out}if(!r.ok)throw new Error('b'+r.status);
+      const j=await r.json(),L=Array.isArray(j)?j:(j.items||j.results||Object.values(j||{}));for(const d of L)if(d&&typeof d==='object'){const id=mdbId(d);if(id)out.set(id,mdbParse(d))}}
+    return out}
+  catch(e){/* si el lote no pasa (p. ej. el navegador lo bloquea), uno a uno: petición simple */}
+  let fail=0;
+  for(let i=0;i<ids.length;i+=4)await Promise.all(ids.slice(i,i+4).map(async id=>{try{const r=await fetch(url+id+'/'+q);
+      if(r.status===401||r.status===403){MDBE='key';return}if(r.status===429){MDBE='lim';return}if(!r.ok)return;out.set(String(id),mdbParse(await r.json()))}catch(e){fail++}}));
+  if(fail&&!out.size&&!MDBE)MDBE='net';return out}
+/* notas de una lista de títulos (pelis y series mezcladas); caché por título: 3 días el año en curso, 25 días los años cerrados */
+async function mdbGet(arr,Y){const now=Date.now(),ttl=Y<new Date().getFullYear()?25*864e5:3*864e5,res=new Map(),need={movie:[],tv:[]};
+  for(const f of arr){const ck='mdb:'+f.type+':'+f.id,c=S.cache[ck];if(c&&c.v&&now-c.t<ttl)res.set(f.type+f.id,c.v);else need[f.type==='movie'?'movie':'tv'].push(f.id)}
+  for(const t of ['movie','tv'])if(need[t].length&&MDBE!=='key'){const got=await mdbFetch(t,need[t]);
+    for(const [id,v] of got){S.cache['mdb:'+t+':'+id]={t:now,v};res.set(t+id,v)}}
+  save();return res}
+function mdbScore(f,d,A){const r=d?.r||{},xs=Object.values(r);if(!xs.length)return null;
+  const u=xs.reduce((a,b)=>a+b,0)/xs.length,days=f.date?(Date.now()-new Date(f.date))/864e5:999;
+  const boost=days<=0?1:Math.min(6,Math.max(1,300/days)),ve=(d.v||0)*boost,m=(f.type==='movie'?25000:10000)/(A?5:1),C=62;
+  return (ve*u+m*C)/(ve+m)}
+/* ordena por la nota de los usuarios; lo que aún no tiene notas (sin estrenar) va detrás, en su orden de importancia */
+async function bigRank(arr,Y,A){if(!S.mdbkey||!arr.length)return arr;MDBE='';
+  let D;try{D=await mdbGet(arr,Y)}catch(e){return arr}
+  const L=arr.map((f,i)=>{const d=D.get(f.type+f.id);return {f:{...f,mr:d?.r||null},i,sc:mdbScore(f,d,A)}});
+  return L.sort((a,b)=>(b.sc!=null)-(a.sc!=null)||(b.sc||0)-(a.sc||0)||a.i-b.i).map(o=>o.f)}
+function mdbTxt(r){if(!r)return '';const o=[];
+  if(r.imdb!=null)o.push('IMDb '+(r.imdb/10).toFixed(1).replace('.',','));if(r.letterboxd!=null)o.push('Letterboxd '+(r.letterboxd/20).toFixed(1).replace('.',','));
+  if(r.popcorn!=null)o.push('RT '+Math.round(r.popcorn)+'%');if(!o.length&&r.myanimelist!=null)o.push('MAL '+(r.myanimelist/10).toFixed(1).replace('.',','));
+  if(o.length<2&&r.trakt!=null)o.push('Trakt '+Math.round(r.trakt)+'%');return o.slice(0,3).map(x=>x.replace(/ /g,'\u00a0')).join(' · ')}
+const mdbErr=()=>MDBE==='key'?'MDBList no acepta tu clave: revísala en Ajustes. De momento, orden por importancia.':MDBE==='lim'?'Has llegado al límite diario de MDBList. De momento, orden por importancia.':MDBE==='net'?'No se pudo conectar con MDBList. De momento, orden por importancia.':'';
 function bigSheet(){
   if(!S.key){toast('Añade tu clave de TMDB en Ajustes para ver los grandes del año');return}
   if(!SWAPPING)navPush();
@@ -2810,16 +2862,20 @@ function bigSheet(){
   cur=null;UV=null;PV=null;GV={y:GV?.y||new Date().getFullYear(),t:GV?.t||(S.anime?'all':'m'),L:null,err:''};
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');bigLoad()}
 async function bigLoad(){const g=GV;g.L=null;g.err='';drawBig();
-  try{g.L=await bigList(g.y,!!S.anime)}catch(e){g.err=e.message}
+  try{const B=await bigList(g.y,!!S.anime),A=!!S.anime;
+    /* el top 10 sale de los 40 más importantes de cada tipo, reordenados por la nota de los usuarios */
+    const m=B.m.slice(0,40),s=B.s.slice(0,40),R=await bigRank([...m,...s],g.y,A);
+    g.L={m:R.filter(x=>x.type==='movie'),s:R.filter(x=>x.type!=='movie'),all:S.mdbkey?R.filter(x=>bigMix(m,s).slice(0,40).some(y=>y.type===x.type&&y.id===x.id)):bigMix(m,s)};g.me=mdbErr()}
+  catch(e){g.err=e.message}
   if(GV===g)drawBig()}
 function drawBig(){if(!GV)return;const g=GV,P=$('#panel'),A=!!S.anime,nowY=new Date().getFullYear();
   P.className='panel tall bigp';
   const yrs=[];for(let y=nowY;y>=nowY-15;y--)yrs.push(y);
   if(!A&&g.t==='all')g.t='m';
   /* anime (pedido del usuario): un top 10 mezclado de pelis, animes nuevos y temporadas nuevas o finales, por popularidad */
-  const L=g.L?(g.t==='all'?bigMix(g.L.m,g.L.s):g.t==='m'?g.L.m:g.L.s).slice(0,10):null;
+  const L=g.L?(g.t==='all'?g.L.all:g.t==='m'?g.L.m:g.L.s).slice(0,10):null,MK=!!S.mdbkey&&!g.me;
   const fd=d=>d?esc(fmt(d,{day:'numeric',month:'short'})):'';
-  let h=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>Los grandes de ${g.y}</h2><p class="muted small">${g.t==='all'?`Los 10 grandes estrenos de anime de ${g.y}: películas, animes nuevos y temporadas nuevas o finales, de más a menos populares.`:g.t==='m'?`Las 10 ${A?'pelis de anime':'películas'} más importantes de ${g.y}: mezcla de las más votadas y las más populares, para que cuenten también los estrenos recientes.`:`${A?'Los 10 animes':'Las 10 series'} más populares con temporada estrenada en ${g.y}, ${A?'nuevos':'nuevas'} o no. Sin las de 10 temporadas o más.`}</p></div>
+  let h=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>Los grandes de ${g.y}</h2><p class="muted small">${MK?(g.t==='all'?`Los 10 estrenos de anime de ${g.y} mejor valorados por la gente (MyAnimeList, IMDb, Letterboxd…): películas, animes nuevos y temporadas nuevas o finales.`:g.t==='m'?`Las 10 ${A?'pelis de anime':'películas'} de ${g.y} mejor valoradas por la gente en IMDb, Letterboxd, Rotten Tomatoes, Trakt y Metacritic, entre las 40 más importantes del año.`:`${A?'Los 10 animes':'Las 10 series'} con temporada en ${g.y} mejor valorad${A?'os':'as'} por la gente en IMDb, Trakt, Rotten Tomatoes y Metacritic, entre ${A?'los':'las'} 40 más important${'es'} del año.`)+' Lo que aún no tiene notas va al final.':(g.t==='all'?`Los 10 grandes estrenos de anime de ${g.y}: películas, animes nuevos y temporadas nuevas o finales, de más a menos populares.`:g.t==='m'?`Las 10 ${A?'pelis de anime':'películas'} más importantes de ${g.y}: mezcla de las más votadas y las más populares, para que cuenten también los estrenos recientes.`:`${A?'Los 10 animes':'Las 10 series'} más populares con temporada estrenada en ${g.y}, ${A?'nuevos':'nuevas'} o no. Sin las de 10 temporadas o más.`)}${!S.mdbkey?' <button class="lnk" data-gmdb>Ordenar por las notas de IMDb, Letterboxd, Rotten Tomatoes…</button>':''}</p>${g.me?`<p class="small err">${esc(g.me)}</p>`:''}</div>
   <div class="pbody"><div class="gyears" role="group" aria-label="Año">${yrs.map(y=>`<button data-gy="${y}" class="${y===g.y?'on':''}">${y}</button>`).join('')}</div>
   <div class="seg" style="margin:2px 0 8px">${A?`<button data-gt="all" class="${g.t==='all'?'on':''}">Top 10</button>`:''}<button data-gt="m" class="${g.t==='m'?'on':''}">${A?'Pelis de anime':'Películas'}</button><button data-gt="s" class="${g.t==='s'?'on':''}">${A?'Animes':'Series'}</button></div>`;
   if(g.err)h+=`<p class="err">${esc(g.err)}</p>`;
@@ -2827,11 +2883,13 @@ function drawBig(){if(!GV)return;const g=GV,P=$('#panel'),A=!!S.anime,nowY=new D
   else if(!L.length)h+=`<p class="muted">No hay datos suficientes de ${g.y} todavía.</p>`;
   else h+=`<ol class="big">${L.map((f,i)=>{const k=reg(f),sv=seenOf(f),seen=f.type==='movie'?!!sv.movie:!!Object.keys(sv).length;
     const meta=f.type==='movie'?[A?'Peli de anime':'Película',f.date?'estreno '+fd(f.date):'']:[f.nw?(A?'Anime nuevo':'Serie nueva'):f.fin?'Temporada final ('+f.sn+')':'Temporada '+f.sn,f.date?'desde el '+fd(f.date):''];
-    return `<li style="--i:${i}"><button class="uit" data-go="${esc(k)}"><span class="num">${i+1}</span>${f.poster?`<img class="thumb" src="${esc(f.poster)}" alt="" loading="lazy">`:'<span class="thumb"></span>'}<span class="t"><b>${esc(f.name)}</b><span class="muted small">${esc(meta.filter(Boolean).join(' · '))}</span><span class="tags">${seen?`<span class="tag on">${f.type==='movie'?'Vista':'Vista o empezada'}</span>`:''}${isF(f)?'<span class="tag">Siguiendo</span>':''}</span></span></button></li>`}).join('')}</ol>`;
+    const mt=mdbTxt(f.mr);
+    return `<li style="--i:${i}"><button class="uit" data-go="${esc(k)}"><span class="num">${i+1}</span>${f.poster?`<img class="thumb" src="${esc(f.poster)}" alt="" loading="lazy">`:'<span class="thumb"></span>'}<span class="t"><b>${esc(f.name)}</b><span class="muted small">${esc(meta.filter(Boolean).join(' · '))}</span>${mt?`<span class="mrt small">${esc(mt)}</span>`:''}<span class="tags">${seen?`<span class="tag on">${f.type==='movie'?'Vista':'Vista o empezada'}</span>`:''}${isF(f)?'<span class="tag">Siguiendo</span>':''}</span></span></button></li>`}).join('')}</ol>`;
   P.innerHTML=h+'</div>'}
 $('#panel').addEventListener('click',e=>{if(!GV)return;const b=e.target.closest('button');if(!b)return;
   if(b.dataset.gy){const y=+b.dataset.gy;if(y===GV.y)return;GV.y=y;bigLoad();return}
   if(b.dataset.gt){if(b.dataset.gt===GV.t)return;GV.t=b.dataset.gt;drawBig();tabFx();return}
+  if(b.dataset.gmdb!==undefined){closeSheet(true);location.hash='#ajustes';setTimeout(()=>{const i=$('#mdbkey');if(i){i.scrollIntoView({block:'center'});i.focus()}},350);return}
   if(b.dataset.go){const f=ITEMS.get(b.dataset.go);if(f)openSheet(f)}});
 const RND={type:'any',pool:{},busy:false};
 const rndSeen=f=>Object.keys(seenOf(f)).length>0;
@@ -3110,6 +3168,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.63.0',items:['«Los grandes del año» y las 10 mejores de tu resumen anual pueden ordenarse por las notas de la gente en IMDb, Letterboxd, Rotten Tomatoes, Trakt y Metacritic. Solo tienes que pegar tu clave gratuita de MDBList en Ajustes.','Cada título de la lista muestra sus notas (por ejemplo, IMDb 7,8 · Letterboxd 3,9 · RT 92%).','La lista de candidatos es más amplia, para que no se quede fuera ningún estreno grande.']},
  {v:'1.62.4',items:['Lo más importante del año es ahora a nivel mundial: una película o serie que solo es popular en un país ya no se cuela. Lo que entra por popularidad tiene que estrenarse o verse en muchos países.']},
  {v:'1.62.3',items:['Desde el 1 de enero el año anterior queda cerrado: su lista de lo más importante se congela tal como estaba el 31 de diciembre y ya no cambia.']},
  {v:'1.62.2',items:['«Tu año en pantalla» y «Los grandes del año» tienen en cuenta los grandes estrenos de diciembre, también los que aún están por llegar ese mes. El ranking mezcla lo más votado con lo más popular del momento, así lo reciente no queda por detrás, y se actualiza cada día hasta el 31 de diciembre.']},
@@ -3298,6 +3357,17 @@ async function checkKey(){
 $('#key').addEventListener('input',()=>{delete $('#keymsg').dataset.ok;clearTimeout(kt);kt=setTimeout(checkKey,600)});
 $('#key').addEventListener('change',checkKey);
 if(S.key&&S.key!==PROXY)$('#keymsg').innerHTML='<span class="ok">✓ Clave guardada</span>';
+/* clave de MDBList: se guarda aunque la comprobación no pueda hacerse (el navegador podría bloquearla); el error real se ve en la lista */
+$('#mdbkey').value=S.mdbkey||'';if(S.mdbkey)$('#mdbmsg').innerHTML='<span class="ok">✓ Clave guardada</span>';
+let mkt;async function checkMdb(){const k=$('#mdbkey').value.trim();if(k===(S.mdbkey||'')&&$('#mdbmsg').dataset.ok)return;
+  if(!k){S.mdbkey='';save();$('#mdbmsg').textContent='';return}
+  $('#mdbmsg').innerHTML='<span class="muted">Comprobando…</span>';
+  let ok=null;try{const r=await fetch('https://api.mdblist.com/user?apikey='+encodeURIComponent(k));ok=r.ok?true:(r.status===401||r.status===403)?false:null}catch(e){ok=null}
+  if(ok===false){$('#mdbmsg').innerHTML='<span class="err">MDBList no reconoce esa clave. Cópiala de nuevo desde mdblist.com → Preferences.</span>';return}
+  S.mdbkey=k;save();$('#mdbmsg').dataset.ok=1;
+  $('#mdbmsg').innerHTML=ok?'<span class="ok">✓ Clave válida y guardada</span>':'<span class="ok">✓ Clave guardada</span> <span class="muted">(no he podido comprobarla ahora; se verá al abrir «Los grandes del año»)</span>';toast('Clave de MDBList guardada')}
+$('#mdbkey').addEventListener('input',()=>{delete $('#mdbmsg').dataset.ok;clearTimeout(mkt);mkt=setTimeout(checkMdb,600)});
+$('#mdbkey').addEventListener('change',checkMdb);
 $('#region').onchange=()=>{S.region=$('#region').value;S.cache={};cat={prov:null,type:'tv',page:1,provs:[],key:null};save();toast('País cambiado')};
 $('#clear').onclick=()=>{S.cache={};save();RES=[];EV=[];toast('Caché vaciada')};
 $('#bcopy').onclick=async()=>{const t=JSON.stringify({follows:S.follows,seen:S.seen});$('#backup').value=t;try{await navigator.clipboard.writeText(t);toast('Copia guardada en el portapapeles')}catch(e){toast('Selecciona el texto y cópialo')}};
