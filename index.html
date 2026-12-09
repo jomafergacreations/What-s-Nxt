@@ -978,6 +978,20 @@ button:active{transform:scale(.96)}
 .wtop5 .wn{position:absolute;left:-4px;bottom:-6px;z-index:1;font-family:'Big Shoulders Display','Big Shoulders',system-ui,sans-serif;font-size:34px;font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:1.5px rgb(0 0 0/.7);paint-order:stroke}
 .wtop5 .wok{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-size:13px;font-weight:900;box-shadow:0 0 0 2px #0b0b10}
 .wtop5 .wtn{font-size:11px;line-height:1.2;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.85;margin-top:4px}
+/* las 10 del año en el resumen */
+.w-tm{background:radial-gradient(90% 50% at 50% 0%,color-mix(in srgb,var(--red) 45%,transparent) 0%,transparent 70%),linear-gradient(180deg,#120d18,#0a0a0e)}
+.w-ts{background:radial-gradient(90% 50% at 50% 0%,#5b2bd677 0%,transparent 70%),linear-gradient(180deg,#0f0c1c,#0a0a0e)}
+.wten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 8px;margin:0;padding:0;list-style:none}
+.wten li{display:flex;flex-direction:column;gap:3px;min-width:0}
+.wten button{position:relative;padding:0;border:0;border-radius:9px;background:none;overflow:visible;min-height:0}
+.wten img,.wten .ph{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:9px;background:rgb(255 255 255/.08);box-shadow:0 10px 20px -10px rgb(0 0 0/.8)}
+.wten .wn{position:absolute;left:-4px;bottom:-6px;z-index:1;font-family:'Big Shoulders Display','Big Shoulders',system-ui,sans-serif;font-size:30px;font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:1.5px rgb(0 0 0/.7);paint-order:stroke}
+.wten .wok{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-size:13px;font-weight:900;box-shadow:0 0 0 2px #0b0b10}
+.wten .wtn{margin-top:5px;font-size:11px;line-height:1.2;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.wten .wtk{font-size:10px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsplit{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.wsplit span{padding:8px 14px;border-radius:999px;background:rgb(255 255 255/.1);font-size:15px}.wsplit b{font-size:17px}
+.wsum .wfull{grid-column:1/-1}.wsum small{font-size:.45em;opacity:.7;margin-left:2px}
 /* resumen final */
 .wsum{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .wsum div{display:flex;flex-direction:column;gap:2px;min-width:0;padding:16px;border-radius:18px;background:rgb(255 255 255/.07);border:1px solid rgb(255 255 255/.08)}
@@ -1151,7 +1165,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.60.2';
+const VERSION='1.61.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2592,40 +2606,37 @@ const wrNow=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()>=6?d.g
 const wrOpen=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()>=6||d.getMonth()===0};
 const wrBtn=()=>{const b=document.querySelector('.wrbtn');if(b)b.hidden=!wrOpen()};wrBtn();
 const wrT=t=>nrmT(t).replace(/[^a-z0-9]/g,'');
-async function wrList(Y,A){const ck='wr:'+(A?'a':'n')+':'+Y,c=S.cache[ck],nowY=new Date().getFullYear();
-  if(c&&c.v&&Date.now()-c.t<(Y>=nowY?2:30)*864e5)return c.v;
-  const N=A?WRA:WRN,out={m:[],s:[]};
-  for(const [t,key] of [['movie','m'],['tv','s']]){
-    const p={sort_by:'vote_count.desc','vote_count.gte':t==='movie'?20:10,include_adult:false};
-    if(t==='movie')p.primary_release_year=Y;else{p.first_air_date_year=Y;p.without_genres='10763,10764,10767'}
-    if(A){p.with_genres=16;p.with_original_language='ja'}
-    for(let pg=1;pg<=8&&out[key].length<N[key];pg++){const d=await tmdb('/discover/'+t,{...p,page:pg});
-      for(const r of d.results||[]){if(out[key].length>=N[key])break;if(!A&&isAniR(r))continue;
-        out[key].push({id:r.id,type:t,name:r.title||r.name||'',o:r.original_title||r.original_name||'',year:String(Y),poster:r.poster_path?IMG+'w342'+r.poster_path:'',g:r.genre_ids||[]})}
-      if(pg>=(d.total_pages||1))break}}
-  S.cache[ck]={t:Date.now(),v:out};save();return out}
+/* decisión del usuario: el porcentaje es GLOBAL sobre las 50 obras más importantes del año (películas y series juntas,
+   series = nuevas o con temporada estrenada ese año, como en «Los grandes del año»), y luego cuántas de cada tipo */
+const WR50=50;
+async function wrList(Y,A){const B=await bigList(Y,A);
+  const it=f=>({id:f.id,type:f.type,name:f.name,o:f.orig||'',year:String(f.year||''),poster:f.poster,g:f.g||[],pop:f.pop||0,sn:f.sn||0,nw:!!f.nw,fin:!!f.fin});
+  const m=B.m.map(it),sr=B.s.map(it);
+  return {m,s:sr,top:[...m,...sr].sort((a,b)=>b.pop-a.pop).slice(0,WR50)}}
 /* clave de lo visto: la de TMDB o, si se sigue desde TVmaze, la del mismo título y año */
 function wrKey(it){const k='tmdb:'+it.type+':'+it.id;if(S.seen[k])return k;
   const n=[wrT(it.name),wrT(it.o)].filter(Boolean);
-  const f=S.follows.find(f=>f.type===it.type&&String(f.year)===it.year&&S.seen[fkey(f)]&&n.includes(wrT(f.name)));return f?fkey(f):''}
-function wrSeenK(it){const k=wrKey(it),s=k&&S.seen[k];if(!s)return '';return it.type==='movie'?(s.movie?k:''):(Object.keys(s).length?k:'')}
+  const f=S.follows.find(f=>f.type===it.type&&(!it.year||String(f.year)===it.year)&&S.seen[fkey(f)]&&n.includes(wrT(f.name)));return f?fkey(f):''}
+/* una temporada cuenta si se ha visto algún capítulo de ESA temporada (o la serie entera) */
+function wrSeenK(it){const k=wrKey(it),s=k&&S.seen[k];if(!s)return '';if(it.type==='movie')return s.movie?k:'';
+  if(s.all)return k;if(!it.sn)return Object.keys(s).length?k:'';return Object.keys(s).some(x=>x.startsWith(it.sn+'-'))?k:''}
 function wrNote(k){const r=(S.rate||{})[k];if(!r)return 0;if(r.m)return r.m;if(r.all)return r.all;const v=Object.values(r.s||{});return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}
 const wrF=it=>({src:'tmdb',type:it.type,id:it.id,name:it.name,year:it.year,poster:it.poster,ani:!!S.anime});
-function wrStats(L,Y){const m=L.m.map(it=>({it,k:wrSeenK(it)})),s=L.s.map(it=>({it,k:wrSeenK(it)}));
+function wrStats(L,Y){const T=L.top.map(it=>({it,k:wrSeenK(it)})),m=T.filter(x=>x.it.type==='movie'),s=T.filter(x=>x.it.type!=='movie');
   const sm=m.filter(x=>x.k),ss=s.filter(x=>x.k),used=new Set([...sm,...ss].map(x=>x.k));
+  const t10=arr=>arr.slice(0,10).map(it=>({it,k:wrSeenK(it)}));
   /* lo visto de ese año que no entra en la lista (menos conocido): cuenta aparte */
   const extra=S.follows.filter(f=>String(f.year)===String(Y)&&!used.has(fkey(f))&&!!f.ani===!!S.anime&&(f.type==='movie'?seenOf(f).movie:Object.keys(seenOf(f)).length)).length;
   const G={};for(const {it} of [...sm,...ss])for(const g of it.g){const n=GEN[g];if(n&&!(S.anime&&g===16))G[n]=(G[n]||0)+1}
   const gen=Object.entries(G).sort((a,b)=>b[1]-a[1]).slice(0,4);
   const best=[...sm,...ss].map(x=>({...x,n:wrNote(x.k)})).filter(x=>x.n).sort((a,b)=>b.n-a.n)[0]||null;
-  const miss=[...m.filter(x=>!x.k).slice(0,3),...s.filter(x=>!x.k).slice(0,3)].map(x=>x.it);
-  return {m,s,sm,ss,extra,gen,best,miss}}
+  const miss=T.filter(x=>!x.k).slice(0,6).map(x=>x.it);
+  return {T,m,s,sm,ss,extra,gen,best,miss,tm:t10(L.m),ts:t10(L.s)}}
 /* pantalla propia a pantalla completa (decisión del usuario: nada de tarjetas/hoja), estilo historias:
    barras de progreso arriba, tocar a la derecha/izquierda para avanzar/volver, mantener pulsado para pausar,
    deslizar hacia abajo o la X para salir. Se queda debajo de #sheet: una ficha abierta desde aquí se ve encima y al cerrarla se vuelve. */
 function wrRing(p){const r=52,c=2*Math.PI*r;return `<svg class="wring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${r}"/><circle class="on" cx="60" cy="60" r="${r}" style="--c:${c.toFixed(1)};--o:${(c*(1-p/100)).toFixed(1)}"/></svg>`}
-function wrMsg(p,t){if(p>=50)return t==='m'?'Estás al día como muy pocos.':'Te has enganchado a casi todo.';if(p>=25)return t==='m'?'Un año de cine de los buenos.':'Un año de series de los buenos.';
-  if(p>=10)return 'Has elegido con cuidado.';if(p>0)return t==='m'?'Un año tranquilo de cine.':'Un año tranquilo de series.';return t==='m'?'Este año el cine se te ha escapado.':'Este año las series se te han escapado.'}
+function wrMsg(p){if(p>=50)return 'Estás al día como muy pocos.';if(p>=25)return 'Un año de los buenos.';if(p>=10)return 'Has elegido con cuidado.';if(p>0)return 'Un año tranquilo.';return 'Este año se te ha escapado casi todo.'}
 function wrSheet(){
   if(!wrOpen())return;
   if(!S.key){toast('Añade tu clave de TMDB en Ajustes para ver tu año');return}
@@ -2636,9 +2647,10 @@ function wrClose(){const W=$('#wrap');if(W.hidden)return;W.classList.add('bye');
 async function wrLoad(){const w=WR;w.L=null;w.err='';w.i=0;drawWrapped();
   try{w.L=await wrList(w.y,!!S.anime)}catch(e){w.err=e.message}
   if(WR===w)drawWrapped()}
-function wrSlides(){const w=WR,A=!!S.anime,Y=w.y,N=A?WRA:WRN,st=wrStats(w.L,Y),M=st.m.length,Sn=st.s.length;
-  const pm=M?Math.round(st.sm.length/M*100):0,ps=Sn?Math.round(st.ss.length/Sn*100):0;
-  const wM=A?'pelis de anime':'películas',wS=A?'animes':'series',one=(n,a,b)=>n===1?a:b;
+function wrSlides(){const w=WR,A=!!S.anime,Y=w.y,st=wrStats(w.L,Y),T=st.T.length,X=st.sm.length+st.ss.length,M=st.m.length,Sn=st.s.length;
+  const pg=T?Math.round(X/T*100):0;
+  const wM=A?'pelis de anime':'películas',wS=A?'animes':'series',one=(n,a,b)=>n===1?a:b,obr=A?'animes y pelis de anime':'obras';
+  const kd=it=>it.type==='movie'?(A?'Peli de anime':'Película'):it.nw?(A?'Anime nuevo':'Serie nueva'):it.fin?'Temporada final':it.sn?'Temporada '+it.sn:(A?'Anime':'Serie');
   /* portada: carrusel con los grandes estrenos del año (pelis arriba, series abajo); los vistos llevan ✓ */
   const rowOf=arr=>arr.filter(x=>x.it.poster).slice(0,12),rows=[rowOf(st.m),rowOf(st.s)].filter(r=>r.length);
   const tap=it=>`data-wo="${esc(reg(wrF(it)))}"`;
@@ -2646,36 +2658,35 @@ function wrSlides(){const w=WR,A=!!S.anime,Y=w.y,N=A?WRA:WRN,st=wrStats(w.L,Y),M
   /* 1. portada */
   L.push({c:'w-cov',h:`${rows.length?`<div class="wmarq" aria-hidden="true">${rows.map((R,r)=>{const R2=R.length<6?[...R,...R,...R]:R;return `<div class="wrow${r?' rev':''}">${[...R2,...R2].map(x=>`<span class="wpo${x.k?' ok':''}"><img src="${esc(x.it.poster)}" alt="">${x.k?'<i>✓</i>':''}</span>`).join('')}</div>`}).join('')}</div>`:'<div class="wblob" aria-hidden="true"></div>'}
     <div class="wtx"><span class="wk a1">Tu resumen de ${Y}</span><h2 class="wbig a2">Tu ${Y}</h2><p class="wsub a3">en ${A?'anime':'pantalla'}</p>
-    <p class="wp a4">${st.sm.length||st.ss.length?`Has visto <b>${st.sm.length}</b> ${one(st.sm.length,A?'peli de anime':'película',wM)} y <b>${st.ss.length}</b> ${one(st.ss.length,A?'anime':'serie',wS)} de lo más visto que se estrenó en ${Y}.`:`Aún no has marcado nada de lo más visto que se estrenó en ${Y}. Vamos a ver qué te espera.`}${st.extra?` Y además <b>${st.extra}</b> ${one(st.extra,'título menos conocido','títulos menos conocidos')}.`:''}</p></div>`});
-  /* lo más importante del año (pedido del usuario): las 5 películas y las 5 series nuevas con más votos, marcando las vistas */
-  const top=(arr,t)=>`<div class="wtop5"><span class="wk">${t==='m'?(A?'Pelis de anime':'Películas'):(A?'Animes':'Series')}</span><ol>${arr.slice(0,5).map((x,i)=>`<li style="--i:${i}"><button ${tap(x.it)} aria-label="${esc(x.it.name)}"><span class="wn">${i+1}</span>${x.it.poster?`<img src="${esc(x.it.poster)}" alt="">`:'<span class="ph"></span>'}${x.k?`<span class="wok" aria-label="Vista">✓</span>`:''}</button><span class="wtn">${esc(x.it.name)}</span></li>`).join('')}</ol></div>`;
-  if(st.m.length||st.s.length)L.push({c:'w-top',d:11,h:`<div class="wtx"><span class="wk a1">Lo más importante de ${Y}</span><h2 class="wbig wmid a2">Lo más grande</h2>
-    <div class="a3">${st.m.length?top(st.m,'m'):''}</div><div class="a4">${st.s.length?top(st.s,'s'):''}</div>
-    <p class="wq a5">${(()=>{const v=[...st.m.slice(0,5),...st.s.slice(0,5)].filter(x=>x.k).length,t=Math.min(5,st.m.length)+Math.min(5,st.s.length);return v?`Has visto ${v} de estos ${t}. Las marcadas con ✓ son las tuyas.`:`No has visto ninguno de estos ${t}… todavía.`})()}</p></div>`});
-  /* porcentajes */
-  const pct=(t,n,tot,p,list)=>({c:'w-pct '+(t==='m'?'w-m':'w-s'),h:`<div class="wtx wc"><span class="wk a1">${t==='m'?(A?'Pelis de anime':'Películas'):(A?'Animes':'Series')} de ${Y}</span>
-    <div class="wrw a2">${wrRing(p)}<span class="wpc" data-to="${p}">0%</span></div>
-    <p class="wp a3">${tot===1?(t==='m'?`${n?'Has visto':'Te falta'} la única ${A?'peli de anime':'película'} del año con votos suficientes.`:`${n?'Has visto o empezado':'Te falta'} ${A?'el único anime nuevo':'la única serie nueva'} del año con votos suficientes.`):t==='m'?`Has visto <b>${n}</b> de las <b>${tot}</b> ${wM} más vistas del año.`:`Has visto o empezado <b>${n}</b> de ${A?'los':'las'} <b>${tot}</b> ${wS} nuev${A?'os':'as'} más vist${A?'os':'as'} del año.`}</p>
-    <p class="wq a4">${wrMsg(p,t)}</p>
-    ${list.length?`<div class="wfan a5">${list.slice(0,7).map((x,i,a)=>`<button ${tap(x.it)} style="--k:${i-(a.length-1)/2}" aria-label="${esc(x.it.name)}">${x.it.poster?`<img src="${esc(x.it.poster)}" alt="">`:`<span>${esc(x.it.name)}</span>`}</button>`).join('')}</div>${list.length>7?`<span class="wq a5">y ${list.length-7} más</span>`:''}`:''}</div>`});
-  L.push(pct('m',st.sm.length,M,pm,st.sm),pct('s',st.ss.length,Sn,ps,st.ss));
-  /* 4. género */
+    <p class="wp a4">${X?`De ${A?'los':'las'} ${T} ${obr} más importantes de ${Y} has visto <b>${X}</b>: <b>${st.sm.length}</b> ${one(st.sm.length,A?'peli de anime':'película',wM)} y <b>${st.ss.length}</b> ${one(st.ss.length,A?'anime':'serie',wS)}.`:`Aún no has visto nada de ${A?'los':'las'} ${T} ${obr} más importantes de ${Y}. Vamos a ver qué te espera.`}${st.extra?` Y además <b>${st.extra}</b> ${one(st.extra,'título menos conocido','títulos menos conocidos')}.`:''}</p></div>`});
+  /* 2 y 3. las 10 mejores películas y las 10 mejores series del año (pedido del usuario), con ✓ en las vistas */
+  const ten=(arr,t)=>{const v=arr.filter(x=>x.k).length;return {c:'w-top '+(t==='m'?'w-tm':'w-ts'),d:10,h:`<div class="wtx"><span class="wk a1">Las 10 ${t==='m'?(A?'pelis de anime':'películas'):(A?'animes':'series')} de ${Y}</span><h2 class="wbig wmid a2">${t==='m'?(A?'Pelis':'Películas'):(A?'Animes':'Series')}</h2>
+    <ol class="wten a3">${arr.map((x,i)=>`<li style="--i:${i}"><button ${tap(x.it)} aria-label="${esc(x.it.name)}"><span class="wn">${i+1}</span>${x.it.poster?`<img src="${esc(x.it.poster)}" alt="">`:'<span class="ph"></span>'}${x.k?'<span class="wok">✓</span>':''}</button><span class="wtn">${esc(x.it.name)}</span>${t==='s'?`<span class="wtk">${esc(kd(x.it))}</span>`:''}</li>`).join('')}</ol>
+    <p class="wq a4">${v?`Has visto ${v} de ${t==='m'?(A?'estas':'estas'):'est'+(A?'os':'as')} ${arr.length}.`:`No has visto ${t==='m'?'ninguna':(A?'ninguno':'ninguna')} de ${t==='m'?'estas':'est'+(A?'os':'as')} ${arr.length}… todavía.`}</p></div>`}};
+  if(st.tm.length)L.push(ten(st.tm,'m'));if(st.ts.length)L.push(ten(st.ts,'s'));
+  /* 4. porcentaje global sobre las 50 */
+  L.push({c:'w-pct w-m',h:`<div class="wtx wc"><span class="wk a1">Lo más importante de ${Y}</span>
+    <div class="wrw a2">${wrRing(pg)}<span class="wpc" data-to="${pg}">0%</span></div>
+    <p class="wp a3">Has visto <b>${X}</b> de ${A?'los':'las'} <b>${T}</b> ${obr} más importantes del año.</p>
+    <div class="wsplit a4"><span><b>${st.sm.length}</b> de ${M} ${wM}</span><span><b>${st.ss.length}</b> de ${Sn} ${wS}</span></div>
+    <p class="wq a5">${wrMsg(pg)}</p></div>`});
+  /* 5. género */
   if(st.gen.length)L.push({c:'w-gen',h:`<div class="wtx"><span class="wk a1">Tu género de ${Y}</span><h2 class="wbig wgen a2">${esc(st.gen[0][0])}</h2>
     <div class="wbars a3">${st.gen.map(([g,n],i)=>`<div class="wbar" style="--w:${Math.round(n/st.gen[0][1]*100)}%;--i:${i}"><span>${esc(g)}</span><b>${n}</b></div>`).join('')}</div>
-    <p class="wq a4">Contando lo que has visto de lo estrenado en ${Y}.</p></div>`});
-  /* 5. nota más alta */
+    <p class="wq a4">Contando lo que has visto de lo más importante de ${Y}.</p></div>`});
+  /* 6. nota más alta */
   const b=st.best;if(b)L.push({c:'w-best',h:`<div class="wtx wc"><span class="wk a1">Tu nota más alta de ${Y}</span>
     <button class="wbest a2" ${tap(b.it)}>${b.it.poster?`<img src="${esc(b.it.poster)}" alt="">`:''}</button>
     <h3 class="wname a3">${esc(b.it.name)}</h3><span class="wstars a4">${[1,2,3,4,5].map(i=>`<i class="${i<=Math.round(b.n)?'on':''}" style="--s:${i}">★</i>`).join('')}</span></div>`});
-  /* 6. lo que falta (sin avance automático: es para tocar) */
-  if(st.miss.length)L.push({c:'w-miss',stay:1,h:`<div class="wtx"><span class="wk a1">Lo más visto de ${Y}</span><h2 class="wbig wmid a2">que te falta</h2>
-    <div class="wmiss a3">${st.miss.map((it,i)=>`<button ${tap(it)} style="--i:${i}">${it.poster?`<img src="${esc(it.poster)}" alt="">`:'<span class="ph"></span>'}<span class="small">${esc(it.name)}</span><span class="small wty">${it.type==='movie'?(A?'Peli de anime':'Película'):(A?'Anime':'Serie')}</span></button>`).join('')}</div>
+  /* 7. lo que falta (sin avance automático: es para tocar) */
+  if(st.miss.length)L.push({c:'w-miss',stay:1,h:`<div class="wtx"><span class="wk a1">Lo más importante de ${Y}</span><h2 class="wbig wmid a2">que te falta</h2>
+    <div class="wmiss a3">${st.miss.map((it,i)=>`<button ${tap(it)} style="--i:${i}">${it.poster?`<img src="${esc(it.poster)}" alt="">`:'<span class="ph"></span>'}<span class="small">${esc(it.name)}</span><span class="small wty">${esc(kd(it))}</span></button>`).join('')}</div>
     <p class="wq a4">Toca uno para ver su ficha.</p></div>`});
-  /* 7. resumen final */
+  /* 8. resumen final */
   L.push({c:'w-end',stay:1,h:`<div class="wtx"><span class="wk a1">Tu ${Y} en ${A?'anime':'pantalla'}</span>
-    <div class="wsum a2"><div><b>${st.sm.length}</b><span>${A?'pelis de anime':'películas'}</span><i>${pm}% de lo más visto</i></div><div><b>${st.ss.length}</b><span>${wS}</span><i>${ps}% de lo más visto</i></div>
+    <div class="wsum a2"><div class="wfull"><b>${X}<small>/${T}</small></b><span>de ${A?'los':'las'} ${T} ${obr} más importantes</span><i>${pg}% del año</i></div><div><b>${st.sm.length}</b><span>${wM}</span></div><div><b>${st.ss.length}</b><span>${wS}</span></div>
     ${st.gen.length?`<div><b class="wsm">${esc(st.gen[0][0])}</b><span>tu género</span></div>`:''}${b?`<div><b class="wsm">${esc(b.it.name)}</b><span>tu nota más alta</span></div>`:''}</div>
-    <p class="wq a3">Sobre ${A?`las ${N.m} pelis de anime y los ${N.s} animes nuevos`:`las ${N.m} películas y las ${N.s} series nuevas`} con más votos de ${Y} en TMDB.</p>
+    <p class="wq a3">${A?'Los':'Las'} ${T} más importantes: películas estrenadas en ${Y} y ${A?'animes':'series'} ${A?'nuevos':'nuevas'} o con temporada en ${Y}, de más a menos populares en TMDB.</p>
     <div class="wact a4"><button data-wagain>Verlo otra vez</button><button data-wyp>Ver otro año</button></div></div>`});
   return L}
 function drawWrapped(){if(!WR)return;const w=WR,W=$('#wrap'),A=!!S.anime,top=wrNow();
@@ -2724,20 +2735,20 @@ function wrGo(i,first){const w=WR;if(!w||!w.L)return;i=Math.max(0,Math.min(w.n-1
    Películas: estrenadas ese año con más votos en TMDB. Series: con temporada (nueva o no) estrenada ese año, de las más populares;
    se dejan fuera las de 10 temporadas o más (Los Simpson, Anatomía de Grey…), noticias, reality, telenovelas e infantiles.
    Respeta el modo anime. Caché 'big:' */
-async function bigList(Y,A){const ck='big2:'+(A?'a':'n')+':'+Y,c=S.cache[ck],nowY=new Date().getFullYear();
+async function bigList(Y,A){const K=40,ck='big3:'+(A?'a':'n')+':'+Y,c=S.cache[ck],nowY=new Date().getFullYear();
   if(c&&c.v&&Date.now()-c.t<(Y>=nowY?1:30)*864e5)return c.v;
   const ani=A?{with_genres:16,with_original_language:'ja'}:{};const m=[],s=[];
-  for(let pg=1;pg<=4&&m.length<10;pg++){const d=await tmdb('/discover/movie',{sort_by:'vote_count.desc','vote_count.gte':A?10:50,primary_release_year:Y,include_adult:false,page:pg,...ani});
-    for(const r of d.results||[]){if(m.length>=10)break;if(!A&&isAniR(r))continue;m.push({...fromTmdb(r,'movie'),date:r.release_date||'',pop:r.popularity||0})}if(pg>=(d.total_pages||1))break}
+  for(let pg=1;pg<=4&&m.length<K;pg++){const d=await tmdb('/discover/movie',{sort_by:'vote_count.desc','vote_count.gte':A?10:50,primary_release_year:Y,include_adult:false,page:pg,...ani});
+    for(const r of d.results||[]){if(m.length>=K)break;if(!A&&isAniR(r))continue;m.push({...fromTmdb(r,'movie'),date:r.release_date||'',pop:r.popularity||0,g:r.genre_ids||[]})}if(pg>=(d.total_pages||1))break}
   const cand=[];
-  for(let pg=1;pg<=3;pg++){const d=await tmdb('/discover/tv',{sort_by:'popularity.desc','air_date.gte':Y+'-01-01','air_date.lte':Y+'-12-31','vote_count.gte':A?10:30,without_genres:'10763,10764,10767,10766,10762',page:pg,...ani});
+  for(let pg=1;pg<=5;pg++){const d=await tmdb('/discover/tv',{sort_by:'popularity.desc','air_date.gte':Y+'-01-01','air_date.lte':Y+'-12-31','vote_count.gte':A?10:30,without_genres:'10763,10764,10767,10766,10762',page:pg,...ani});
     for(const r of d.results||[])if(A||!isAniR(r))cand.push(r);if(pg>=(d.total_pages||1))break}
-  for(let i=0;i<cand.length&&s.length<10;i+=6){
+  for(let i=0;i<cand.length&&s.length<K;i+=6){
     const ds=await Promise.all(cand.slice(i,i+6).map(r=>tmdb('/tv/'+r.id).catch(()=>null)));
-    ds.forEach((d,j)=>{if(!d||s.length>=10)return;const r=cand[i+j];
+    ds.forEach((d,j)=>{if(!d||s.length>=K)return;const r=cand[i+j];
       const se=(d.seasons||[]).filter(x=>x.season_number>0&&String(x.air_date||'').startsWith(String(Y))).sort((a,b)=>a.season_number-b.season_number)[0];
       if(!se||se.season_number>=10)return;
-      s.push({...fromTmdb(r,'tv'),sn:se.season_number,date:se.air_date,pop:r.popularity||0,nw:se.season_number===1&&String(d.first_air_date||'').startsWith(String(Y)),fin:d.status==='Ended'&&se.season_number>1&&se.season_number===d.number_of_seasons})})}
+      s.push({...fromTmdb(r,'tv'),sn:se.season_number,date:se.air_date,pop:r.popularity||0,g:r.genre_ids||[],nw:se.season_number===1&&String(d.first_air_date||'').startsWith(String(Y)),fin:d.status==='Ended'&&se.season_number>1&&se.season_number===d.number_of_seasons})})}
   const v={m,s};S.cache[ck]={t:Date.now(),v};save();return v}
 function bigSheet(){
   if(!S.key){toast('Añade tu clave de TMDB en Ajustes para ver los grandes del año');return}
@@ -2753,7 +2764,7 @@ function drawBig(){if(!GV)return;const g=GV,P=$('#panel'),A=!!S.anime,nowY=new D
   const yrs=[];for(let y=nowY;y>=nowY-15;y--)yrs.push(y);
   if(!A&&g.t==='all')g.t='m';
   /* anime (pedido del usuario): un top 10 mezclado de pelis, animes nuevos y temporadas nuevas o finales, por popularidad */
-  const L=g.L?(g.t==='all'?[...g.L.m,...g.L.s].sort((a,b)=>(b.pop||0)-(a.pop||0)).slice(0,10):g.t==='m'?g.L.m:g.L.s):null;
+  const L=g.L?(g.t==='all'?[...g.L.m,...g.L.s].sort((a,b)=>(b.pop||0)-(a.pop||0)):g.t==='m'?g.L.m:g.L.s).slice(0,10):null;
   const fd=d=>d?esc(fmt(d,{day:'numeric',month:'short'})):'';
   let h=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>Los grandes de ${g.y}</h2><p class="muted small">${g.t==='all'?`Los 10 grandes estrenos de anime de ${g.y}: películas, animes nuevos y temporadas nuevas o finales, de más a menos populares.`:g.t==='m'?`Las 10 ${A?'pelis de anime':'películas'} estrenadas en ${g.y} con más votos en TMDB.`:`${A?'Los 10 animes':'Las 10 series'} más populares con temporada estrenada en ${g.y}, ${A?'nuevos':'nuevas'} o no. Sin las de 10 temporadas o más.`}</p></div>
   <div class="pbody"><div class="gyears" role="group" aria-label="Año">${yrs.map(y=>`<button data-gy="${y}" class="${y===g.y?'on':''}">${y}</button>`).join('')}</div>
@@ -3046,6 +3057,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.61.0',items:['«Tu año en pantalla» cambia su cálculo: ahora es un porcentaje global sobre las 50 obras más importantes del año, películas y series juntas, y te dice cuántas de cada tipo has visto.','Nuevas diapositivas con las 10 mejores películas y las 10 mejores series del año, con ✓ en las que has visto. En series cuentan las nuevas y las temporadas estrenadas ese año.']},
  {v:'1.60.2',items:['«Tu año en pantalla»: la portada muestra en carrusel los grandes estrenos del año, con ✓ en los que has visto.','Arreglados los títulos que se montaban unos sobre otros en «Lo más visto que te falta».','«Los grandes del año» en modo anime: un Top 10 que mezcla películas, animes nuevos y temporadas nuevas o finales de los más populares. Las temporadas finales se indican como tales.']},
  {v:'1.60.1',items:['Anime: en la pestaña «OVAs y pelis» cada OVA, especial y película tiene su botón «Marcar como visto» (o «vista» en las películas).']},
  {v:'1.60.0',items:['Nuevo en Catálogo: «Los grandes del año». Las 10 películas y las 10 series más importantes de cada año, con las que ya has visto marcadas. En series entran tanto las nuevas como las temporadas nuevas estrenadas ese año.']},
