@@ -1025,6 +1025,24 @@ button:active{transform:scale(.96)}
 .big .t b{font-size:16px}
 .big .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.big .tags:empty{display:none}
 .big .tag.on{background:var(--red);color:#fff;border-color:var(--red)}
+/* acciones rápidas (pulsación prolongada) */
+[data-open],[data-uo],[data-go],[data-wo],[data-pw],[data-open] img,[data-uo] img,[data-go] img,[data-wo] img,[data-pw] img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.qpress{transition:transform .45s cubic-bezier(.2,.8,.2,1);transform:scale(.95)}
+#qa{position:fixed;inset:0;z-index:36;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 20px) 18px calc(env(safe-area-inset-bottom,0px) + 20px)}
+#qa .qscr{position:absolute;inset:0;background:rgb(0 0 0/.45);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);animation:qfade .2s ease-out}
+#qa .qbox{position:relative;width:min(340px,100%);display:grid;gap:10px;animation:qpop .28s cubic-bezier(.2,1.3,.4,1)}
+#qa.bye .qscr{animation:qfade .18s reverse forwards}#qa.bye .qbox{animation:qout .18s ease-in forwards}
+@keyframes qfade{from{opacity:0}}@keyframes qpop{from{opacity:0;transform:scale(.86)}}@keyframes qout{to{opacity:0;transform:scale(.92)}}
+.qhead{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border-radius:18px;background:var(--bg);box-shadow:0 20px 50px -20px rgb(0 0 0/.7)}
+.qhead img,.qhead .ph{width:72px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:var(--panel2)}
+.qhead b{display:block;font-size:17px;line-height:1.2}.qhead span{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.qhead .tag{display:inline-block;margin:6px 6px 0 0;color:var(--ink)}.qhead .tag.on{background:var(--red);color:#fff}
+.qlist{display:grid;border-radius:16px;overflow:hidden;background:color-mix(in srgb,var(--bg) 88%,transparent);box-shadow:0 20px 50px -20px rgb(0 0 0/.7)}
+.qlist button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:0 16px;border:0;border-radius:0;background:none;color:var(--ink);font-weight:600;text-align:left;white-space:normal}
+.qlist button+button{border-top:1px solid var(--line)}
+.qlist button:active{background:var(--panel)}
+.qlist button.danger{color:#ff453a}.qlist button.on svg{color:var(--red)}
+.qlist button.share svg{transform:rotate(90deg)}
 </style>
 </head>
 <body>
@@ -1165,7 +1183,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.61.0';
+const VERSION='1.62.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -3057,6 +3075,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.62.0',items:['Nuevo: acciones rápidas. Mantén pulsado cualquier cartel o título (catálogo, buscador, Siguiendo, calendario, los grandes del año…) y aparece un menú para seguir o dejar de seguir, marcar como vista, marcar el siguiente capítulo, ver la ficha o compartir.']},
  {v:'1.61.0',items:['«Tu año en pantalla» cambia su cálculo: ahora es un porcentaje global sobre las 50 obras más importantes del año, películas y series juntas, y te dice cuántas de cada tipo has visto.','Nuevas diapositivas con las 10 mejores películas y las 10 mejores series del año, con ✓ en las que has visto. En series cuentan las nuevas y las temporadas estrenadas ese año.']},
  {v:'1.60.2',items:['«Tu año en pantalla»: la portada muestra en carrusel los grandes estrenos del año, con ✓ en los que has visto.','Arreglados los títulos que se montaban unos sobre otros en «Lo más visto que te falta».','«Los grandes del año» en modo anime: un Top 10 que mezcla películas, animes nuevos y temporadas nuevas o finales de los más populares. Las temporadas finales se indican como tales.']},
  {v:'1.60.1',items:['Anime: en la pestaña «OVAs y pelis» cada OVA, especial y película tiene su botón «Marcar como visto» (o «vista» en las películas).']},
@@ -3147,6 +3166,59 @@ function showChanges(all){
 }
 {const last=S.lastVer;S.lastVer=VERSION;save();if((last&&last!==VERSION)||(!last&&(S.key||S.follows.length)))setTimeout(()=>showChanges(false),1700)}
 
+/* ---------- acciones rápidas con pulsación prolongada (pedido del usuario): sobre cualquier cartel o fila que abre una ficha
+   (catálogo, buscador, Siguiendo, calendario, universos, actores, los grandes, resumen anual…). Menú tipo iOS: seguir, marcar
+   como vista, siguiente capítulo, ver ficha, compartir. En ordenador, clic derecho. ---------- */
+const QSEL='[data-open],[data-uo],[data-go],[data-wo],[data-pw]';
+const qaKey=e=>e.dataset.open||e.dataset.uo||e.dataset.go||e.dataset.wo||e.dataset.pw;
+let QA=null;
+function qaRefresh(){if(!$('#sheet').hidden){if(cur)drawSheet(true);else if(GV)drawBig();else if(UV)drawUniverse();else if(PV)drawPerson()}
+  if(WR&&WR.L)drawWrapped();refreshView()}
+function qaFollow(f){const k=fkey(f);
+  if(isF(f)){S.follows=S.follows.filter(x=>fkey(x)!==k);(S.unf||(S.unf={}))[k]=Date.now();save();RES=RES.filter(r=>isF(r.f));
+    toast('Has dejado de seguir «'+f.name+'»','Deshacer',()=>{f.at=Date.now();S.follows.push(f);save();qaRefresh()})}
+  else{f.at=Date.now();S.follows.push(f);save();toast('«'+f.name+'» añadida a Siguiendo');if(!RES.some(r=>fkey(r.f)===k))info(f).then(v=>{RES.push({f,v});refreshView()},()=>{})}
+  qaRefresh()}
+function qaOpen(f,el){if(QA)return;const k=reg(f),r=RES.find(x=>fkey(x.f)===k),v=r?.v||S.cache[k]?.v||null,ani=f.ani??(v?isAni(v):false);
+  const mv=f.type==='movie',seen=mv?!!seenOf(f).movie:false,p=!mv&&v?progress(f,v):null;
+  const kind=mv?(ani?'Película de anime':'Película'):(ani?'Anime':'Serie'),g=mv?'a':(ani?'o':'a');
+  const A=[];
+  A.push(['fol',isF(f)?'Dejar de seguir':'Seguir',isF(f)?'i-x':'i-fol',isF(f)?'danger':'']);
+  if(mv)A.push(['seen',seen?'Quitar de vistas':'Marcar como vista','i-check',seen?'on':'']);
+  else{if(p?.next)A.push(['next',`Marcar T${p.next[0]} · E${p.next[1]} como visto`,'i-check','']);
+    if(!p||p.seen<p.aired)A.push(['whole',`Marcar ${ani?'el anime':'la serie'} entera como vist${g}`,'i-check',''])}
+  A.push(['open','Ver ficha','i-cat','']);
+  A.push(['share','Compartir','i-back','share']);
+  const im=el.querySelector('img')?.src||f.poster||'';
+  const Q=document.createElement('div');Q.id='qa';Q.innerHTML=`<div class="qscr" data-qx></div><div class="qbox" role="menu" aria-label="Acciones rápidas para ${esc(f.name)}">
+    <div class="qhead">${im?`<img src="${esc(im)}" alt="">`:'<span class="ph"></span>'}<div><b>${esc(f.name)}</b><span>${esc([kind,f.year].filter(Boolean).join(' · '))}</span>${isF(f)?'<span class="tag">Siguiendo</span>':''}${seen?'<span class="tag on">Vista</span>':''}</div></div>
+    <div class="qlist">${A.map(([a,l,ic,c])=>`<button role="menuitem" class="${c}" data-qa="${a}"><span>${esc(l)}</span>${ico(ic,20)}</button>`).join('')}</div></div>`;
+  document.body.appendChild(Q);QA={f,v,Q};document.documentElement.classList.add('qaon');
+  try{navigator.vibrate?.(12)}catch(e){}
+  Q.addEventListener('click',async e=>{const b=e.target.closest('[data-qa]');if(e.target.closest('[data-qx]')){qaClose();return}if(!b)return;const a=b.dataset.qa;qaClose();
+    if(a==='fol')qaFollow(f);
+    else if(a==='seen'){if(seen){delete S.seen[k];save();toast('«'+f.name+'» ya no está en vistas')}else{S.seen[k]={movie:1};save();toast('«'+f.name+'» marcada como vista','Deshacer',()=>{delete S.seen[k];save();qaRefresh()});afterSeen(f,null,[])}qaRefresh()}
+    else if(a==='next'){setSeen(f,[p.next],true);toast(`T${p.next[0]} · E${p.next[1]} vista`,'Deshacer',()=>{setSeen(f,[p.next],false);qaRefresh()});qaRefresh()}
+    else if(a==='whole'){let V=v;try{if(!V)V=await info(f)}catch(err){toast('No he podido cargar los capítulos');return}
+      const L=aired(V).filter(([s2,e2])=>!isSeen(f,s2,e2));if(!L.length){toast('Ya está todo visto');return}
+      if(!await confirmBox(`¿Marcar ${ani?'el anime':'la serie'} entera como vist${g}?`,`Se marcarán ${L.length} capítulo${L.length>1?'s':''} emitido${L.length>1?'s':''} que te faltan.`,'Sí, marcar todo','Cancelar'))return;
+      const sb=rSnap(f,V);setSeen(f,L,true);toast('«'+f.name+'» marcada entera como vista','Deshacer',()=>{setSeen(f,L,false);qaRefresh()});afterSeen(f,V,sb,true);qaRefresh()}
+    else if(a==='open')openSheet(f);
+    else if(a==='share'){const url=location.href.split('#')[0]+'#f='+encodeURIComponent(k),t=`${f.name}${f.year?' ('+f.year+')':''}`;
+      try{if(navigator.share)await navigator.share({title:t,text:t+' · What\'s Nxt',url});else{await navigator.clipboard.writeText(t+' '+url);toast('Enlace copiado')}}catch(err){}}})}
+function qaClose(){if(!QA)return;const Q=QA.Q;QA=null;document.documentElement.classList.remove('qaon');Q.classList.add('bye');setTimeout(()=>Q.remove(),180);
+  if(WR&&$('#sheet').hidden&&!WR.yp)$('#wrap').classList.remove('paused')}
+{let t=null,x0=0,y0=0,fired=false;
+ document.addEventListener('pointerdown',e=>{fired=false;if(e.button>0||QA)return;const c=e.target.closest(QSEL);if(!c)return;const f=ITEMS.get(qaKey(c));if(!f)return;
+   x0=e.clientX;y0=e.clientY;clearTimeout(t);c.classList.add('qpress');
+   t=setTimeout(()=>{t=null;fired=true;c.classList.remove('qpress');qaOpen(f,c)},480);
+   const off=()=>{c.classList.remove('qpress')};c.addEventListener('pointerleave',off,{once:true});setTimeout(off,600)},{passive:true});
+ document.addEventListener('pointermove',e=>{if(t&&(Math.abs(e.clientX-x0)>8||Math.abs(e.clientY-y0)>8)){clearTimeout(t);t=null;document.querySelectorAll('.qpress').forEach(x=>x.classList.remove('qpress'))}},{passive:true});
+ for(const n of ['pointerup','pointercancel'])document.addEventListener(n,()=>{if(t){clearTimeout(t);t=null}document.querySelectorAll('.qpress').forEach(x=>x.classList.remove('qpress'))},{passive:true});
+ /* el toque que suelta la pulsación larga no abre la ficha */
+ document.addEventListener('click',e=>{if(fired){fired=false;if(!e.target.closest('#qa')){e.preventDefault();e.stopPropagation()}}},true);
+ document.addEventListener('contextmenu',e=>{const c=e.target.closest(QSEL);if(!c)return;const f=ITEMS.get(qaKey(c));if(!f)return;e.preventDefault();if(!QA&&!fired)qaOpen(f,c)});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&QA){e.stopImmediatePropagation();qaClose()}},true);}
 /* ---------- acciones globales ---------- */
 document.addEventListener('click',e=>{
   const fb=e.target.closest('button[data-k]');
