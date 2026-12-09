@@ -1026,6 +1026,9 @@ button:active{transform:scale(.96)}
 .big .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.big .tags:empty{display:none}
 .big .tag.on{background:var(--red);color:#fff;border-color:var(--red)}
 /* acciones rápidas (pulsación prolongada) */
+/* como una app: mantener pulsado no selecciona texto ni abre el menú de iOS en ningún sitio, salvo en los campos de texto */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 [data-open],[data-uo],[data-go],[data-wo],[data-pw],[data-open] img,[data-uo] img,[data-go] img,[data-wo] img,[data-pw] img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .qpress{transition:transform .45s cubic-bezier(.2,.8,.2,1);transform:scale(.95)}
 #qa{position:fixed;inset:0;z-index:36;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 20px) 18px calc(env(safe-area-inset-bottom,0px) + 20px)}
@@ -1183,7 +1186,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.62.0';
+const VERSION='1.62.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -3075,6 +3078,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.62.1',items:['Al mantener pulsado ya no se selecciona el texto en ninguna parte de la app (salvo en los campos donde escribes).']},
  {v:'1.62.0',items:['Nuevo: acciones rápidas. Mantén pulsado cualquier cartel o título (catálogo, buscador, Siguiendo, calendario, los grandes del año…) y aparece un menú para seguir o dejar de seguir, marcar como vista, marcar el siguiente capítulo, ver la ficha o compartir.']},
  {v:'1.61.0',items:['«Tu año en pantalla» cambia su cálculo: ahora es un porcentaje global sobre las 50 obras más importantes del año, películas y series juntas, y te dice cuántas de cada tipo has visto.','Nuevas diapositivas con las 10 mejores películas y las 10 mejores series del año, con ✓ en las que has visto. En series cuentan las nuevas y las temporadas estrenadas ese año.']},
  {v:'1.60.2',items:['«Tu año en pantalla»: la portada muestra en carrusel los grandes estrenos del año, con ✓ en los que has visto.','Arreglados los títulos que se montaban unos sobre otros en «Lo más visto que te falta».','«Los grandes del año» en modo anime: un Top 10 que mezcla películas, animes nuevos y temporadas nuevas o finales de los más populares. Las temporadas finales se indican como tales.']},
@@ -3217,6 +3221,7 @@ function qaClose(){if(!QA)return;const Q=QA.Q;QA=null;document.documentElement.c
  for(const n of ['pointerup','pointercancel'])document.addEventListener(n,()=>{if(t){clearTimeout(t);t=null}document.querySelectorAll('.qpress').forEach(x=>x.classList.remove('qpress'))},{passive:true});
  /* el toque que suelta la pulsación larga no abre la ficha */
  document.addEventListener('click',e=>{if(fired){fired=false;if(!e.target.closest('#qa')){e.preventDefault();e.stopPropagation()}}},true);
+ document.addEventListener('selectstart',e=>{if(!e.target.closest?.('input,textarea,[contenteditable]')&&!(e.target.parentElement?.closest('input,textarea,[contenteditable]')))e.preventDefault()});
  document.addEventListener('contextmenu',e=>{const c=e.target.closest(QSEL);if(!c)return;const f=ITEMS.get(qaKey(c));if(!f)return;e.preventDefault();if(!QA&&!fired)qaOpen(f,c)});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&QA){e.stopImmediatePropagation();qaClose()}},true);}
 /* ---------- acciones globales ---------- */
