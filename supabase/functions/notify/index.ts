@@ -15,10 +15,11 @@ const madridDate = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZo
 const madridHour = (d = new Date()) => +new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hour12: false }).format(d);
 const addDays = (s: string, n: number) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
-async function tmdb(path: string) {
+async function tmdb(path: string, extra: Record<string, string> = {}) {
   const key = Deno.env.get('TMDB_KEY') || '';
   const u = new URL('https://api.themoviedb.org/3' + path);
   u.searchParams.set('language', 'es-ES');
+  for (const [a, b] of Object.entries(extra)) u.searchParams.set(a, b);
   const h: Record<string, string> = { accept: 'application/json' };
   if (key.startsWith('eyJ')) h.Authorization = 'Bearer ' + key; else u.searchParams.set('api_key', key);
   const r = await fetch(u, { headers: h });
@@ -48,14 +49,18 @@ type F = { src: string; type: string; id: number | string; name: string };
 type Note = { k: string; title: string; body: string; key: string };
 
 // Qué hay de nuevo para un título: capítulo emitido hoy/ayer, película estrenada hoy, nueva temporada anunciada.
-async function check(f: F, today: string, hour: number): Promise<{ notes: Note[]; ns?: number; pv?: string[] }> {
+async function check(f: F, today: string, hour: number): Promise<{ notes: Note[]; ns?: number; pv?: string[]; dg?: string; dgp?: string }> {
   const k = `${f.src}:${f.type}:${f.id}`, notes: Note[] = [];
   const recent = (d?: string) => !!d && (d === today || d === addDays(today, -1));
   if (f.type === 'movie' && f.src === 'tmdb') {
-    const d = await tmdb('/movie/' + f.id);
+    const d = await tmdb('/movie/' + f.id, { append_to_response: 'release_dates' });
     const rel: string = d.release_date || '';
+    // llegada a plataformas en España (tipo 4); la nota a veces dice cuál
+    const es = (d.release_dates?.results || []).find((x: { iso_3166_1: string }) => x.iso_3166_1 === 'ES')?.release_dates || [];
+    const dg = es.filter((x: { type: number }) => x.type === 4).sort((a: { release_date: string }, b: { release_date: string }) => a.release_date.localeCompare(b.release_date))[0];
+    const note = (dg?.note || '').trim(), dgp = /netflix|prime|amazon|disney|max|hbo|movistar|apple|filmin|skyshowtime|atres|rakuten|paramount|mubi|flixol|crunchyroll|rtve|3cat|pluto/i.test(note) ? provBase(note) : '';
     if (rel === today && hour >= 9) notes.push({ k, key: 'mv:' + k, title: `Ya se ha estrenado «${f.name}»`, body: 'Hoy es su estreno.' });
-    return { notes, pv: await provs('movie', f.id).catch(() => undefined) };
+    return { notes, pv: await provs('movie', f.id).catch(() => undefined), dg: dg ? dg.release_date.slice(0, 10) : '', dgp };
   }
   if (f.src === 'tvmaze') {
     const s = await tvmaze(`/shows/${f.id}?embed[]=previousepisode&embed[]=seasons`);
@@ -97,6 +102,14 @@ Deno.serve(async (req) => {
         const was = state.get('ns:' + k);
         if (was != null && r.ns > +was) out.push({ k, key: 'rn:' + k + ':' + r.ns, title: `«${f.name}» renovada`, body: `Habrá temporada ${r.ns}.` });
         if (was == null || r.ns > +was) upd.push({ user_id: uid, k: 'ns:' + k, v: String(r.ns) });
+      }
+      if (r.dg !== undefined) {
+        const was = state.get('dg:' + k);
+        if (was != null && r.dg && r.dg !== was && r.dg >= today && !(r.pv || []).length) {
+          const fd = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(r.dg + 'T12:00:00Z'));
+          out.push({ k, key: 'pv:dg:' + k + ':' + r.dg, title: `«${f.name}» llegará ${r.dgp ? 'a ' + r.dgp : 'a plataformas'} el ${fd}`, body: r.dgp ? `Fecha anunciada para España.` : 'Fecha anunciada para España (plataforma o alquiler).' });
+        }
+        if (was !== r.dg) upd.push({ user_id: uid, k: 'dg:' + k, v: r.dg });
       }
       if (r.pv) {
         const was = state.get('pv:' + k), now = r.pv.join(', ');

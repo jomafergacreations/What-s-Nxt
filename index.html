@@ -315,6 +315,8 @@ button.lnk{border:0;min-height:36px;padding:0;color:var(--red);font-weight:700;m
 #h-chg:empty{display:none}
 .chgbox{margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:var(--panel);border-left:4px solid var(--red)}
 .chgbox h3{font-size:20px;margin:0}
+.chg-tag.soon{background:color-mix(in srgb,#f5b700 20%,transparent);color:#f5c542}
+.soonl h4{margin:12px 0 2px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 .chg-tag.move{background:color-mix(in srgb,#7c5cff 20%,transparent);color:#a991ff}
 .chg-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
 .chg-it:first-of-type{border-top:0}
@@ -981,7 +983,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.58.1';
+const VERSION='1.58.2';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1559,8 +1561,8 @@ $('#panel').addEventListener('click',async e=>{if(!cur)return;const b=e.target.c
 
 async function info(f,force){
   const ck=fkey(f),c=S.cache[ck];
-  if(!force&&c&&c.v&&c.v.ver===13&&Date.now()-c.t<(c.v.events?.some(e=>e.date>=today&&e.date<=addDays(today,90))?2*3600e3:TTL))return c.v;
-  const v={ver:13,events:[],status:'',provs:[],overview:'',origin:'',country:''};
+  if(!force&&c&&c.v&&c.v.ver===14&&Date.now()-c.t<(c.v.events?.some(e=>e.date>=today&&e.date<=addDays(today,90))?2*3600e3:TTL))return c.v;
+  const v={ver:14,events:[],status:'',provs:[],overview:'',origin:'',country:''};
   if(f.src==='tmdb'&&f.type==='tv'){
     const d=await tmdb('/tv/'+f.id,{append_to_response:'watch/providers,external_ids,keywords'});
     tmdbMeta(v,d,d.keywords?.results);
@@ -1599,9 +1601,12 @@ async function info(f,force){
      v.world=first(3)||first(2)||first(4)||d.release_date||'';if(v.world)v.first=v.world}
     const pick=t=>rel.filter(r=>r.type===t).map(r=>r.release_date.slice(0,10)).sort()[0];
     const th=pick(3),dg=pick(4);
+    /* llegada a plataformas (tipo 4 «digital»): TMDB a veces indica en la nota en qué plataforma; si no, es alquiler o plataforma sin concretar */
+    {const e=rel.filter(r=>r.type===4).sort((a,b)=>a.release_date.localeCompare(b.release_date))[0],n=(e?.note||'').trim();
+     v.dig=dg?{date:dg,plat:/netflix|prime|amazon|disney|max|hbo|movistar|apple|filmin|skyshowtime|atres|rakuten|paramount|mubi|flixol|crunchyroll|rtve|3cat|pluto/i.test(n)?provBase(n):''}:null}
     if(v.world)v.events.push({date:v.world,label:'Estreno original',title:'Primer estreno en el mundo',first:true,mk:'orig'});
     if(th)v.events.push({date:th,label:'Cines en España',title:'Estreno en cines en España',first:true,mk:'cine'});
-    if(dg)v.events.push({date:dg,label:'Digital en España',title:'Llega a plataformas o alquiler en España',first:true,mk:'dig'});
+    if(dg)v.events.push({date:dg,label:v.dig?.plat?'Llega a '+v.dig.plat:'Digital en España',title:v.dig?.plat?'Llega a '+v.dig.plat+' en España':'Llega a plataformas o alquiler en España',first:true,mk:'dig'});
       }else{
     const d=await maze('/shows/'+f.id+'?embed=episodes');
     v.status=STATUS[d.status]||d.status;v.overview=(d.summary||'').replace(/<[^>]*>/g,'');
@@ -1699,8 +1704,8 @@ async function loadCal(force){
   renderAll();
   checkNotify();
   if(newPchg.length){const L=newPchg;newPchg=[];save();drawChg();
-    toast(L.length===1?'«'+L[0].f.name+'»: '+pchgTx(L[0]).toLowerCase():L.length+' títulos que sigues han cambiado de plataforma','Ver',()=>{location.hash='#inicio';setTimeout(()=>$('#h-chg')?.scrollIntoView({behavior:'smooth'}),300)},4500);
-    const N=NTF();if(N.on&&N.pv!==0&&ntfOK()&&Notification.permission==='granted'){if(L.length>4)ntfShow(L.length+' cambios de plataforma',L.map(x=>x.f.name).slice(0,6).join(', '),'ntf-pv');else L.forEach(x=>ntfShow('«'+x.f.name+'» '+(x.cine?'ya se puede ver en '+x.added.join(', '):x.gone.length&&!x.added.length?'sale de '+x.gone.join(', '):x.added.length&&!x.gone.length?'llega a '+x.added.join(', '):'cambia de plataforma'),pchgTx(x),fkey(x.f)))}}
+    toast(L.length===1?'«'+L[0].f.name+'»: '+pchgTx(L[0]).toLowerCase():'Novedades de plataformas en '+L.length+' títulos que sigues','Ver',()=>{location.hash='#inicio';setTimeout(()=>$('#h-chg')?.scrollIntoView({behavior:'smooth'}),300)},4500);
+    const N=NTF();if(N.on&&N.pv!==0&&ntfOK()&&Notification.permission==='granted'){if(L.length>4)ntfShow(L.length+' cambios de plataforma',L.map(x=>x.f.name).slice(0,6).join(', '),'ntf-pv');else L.forEach(x=>ntfShow('«'+x.f.name+'» '+(x.soon?'llegará '+(x.plat?'a '+x.plat:'a plataformas')+' el '+fdd(x.soon):x.cine?'ya se puede ver en '+x.added.join(', '):x.gone.length&&!x.added.length?'sale de '+x.gone.join(', '):x.added.length&&!x.gone.length?'llega a '+x.added.join(', '):'cambia de plataforma'),x.soon?(x.plat?'Fecha anunciada para España.':'Fecha anunciada para España (plataforma o alquiler).'):pchgTx(x),fkey(x.f)))}}
   if(newChg){const n=newChg;newChg=0;save();toast(n===1?'Un estreno que sigues ha cambiado de fecha':n+' estrenos que sigues han cambiado de fecha','Ver',()=>{location.hash='#inicio';setTimeout(()=>$('#h-chg')?.scrollIntoView({behavior:'smooth'}),300)},4000)}
 }
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
@@ -1775,18 +1780,28 @@ function chgHTML(){const L=(S.dchg||[]).filter(x=>x.to>=addDays(today,-7)||x.fro
 let newPchg=[];
 function watchProvs(f,v){
   const k=fkey(f);if(!S.key||!S.follows.some(x=>fkey(x)===k)||!Array.isArray(v.provs))return;
+  if(f.type==='movie'){const D=S.kdig||(S.kdig={}),dd=v.dig?.date||null,was=D[k];D[k]=dd;
+    /* fecha de llegada a plataformas recién anunciada (o cambiada): aviso por adelantado */
+    if(was!==undefined&&dd&&dd!==was&&dd>=today&&!(v.provs||[]).length){const id=k+'|dig|'+dd;if(!(S.pchgOff||[]).includes(id)){
+      const x={id,f:{src:f.src,type:f.type,id:f.id,name:f.name,year:f.year,poster:f.poster},gone:[],added:[],now:[],soon:dd,plat:v.dig.plat||'',at:Date.now()};
+      S.pchg=[x,...(S.pchg||[]).filter(y=>y.id!==id)].slice(0,30);newPchg.push(x)}}}
   const K=S.kprov||(S.kprov={}),now=[...new Set(v.provs)].sort(),old=K[k];K[k]=now;
   if(!old)return;
   const gone=old.filter(p=>!now.includes(p)),added=now.filter(p=>!old.includes(p));if(!gone.length&&!added.length)return;
   const id=k+'|'+old.join(',')+'>'+now.join(',');if((S.pchgOff||[]).includes(id))return;
   /* película que se estrenó en cines y llega por primera vez a una plataforma (pedido del usuario) */
   const cine=f.type==='movie'&&!old.length&&added.length>0;
-  const x={id,f:{src:f.src,type:f.type,id:f.id,name:f.name,year:f.year,poster:f.poster},gone,added,now,cine,at:Date.now()};
+  const x={id,f:{src:f.src,type:f.type,id:f.id,name:f.name,year:f.year,poster:f.poster},gone,added,now,cine,dig:cine&&v.dig?.date<=today?v.dig.date:'',at:Date.now()};
   S.pchg=[x,...(S.pchg||[]).filter(y=>fkey(y.f)!==k)].slice(0,30);newPchg.push(x)}
-const pchgTx=x=>x.cine?`Después de los cines, ya se puede ver en ${x.added.join(', ')}`:x.gone.length&&x.added.length?`Cambia de ${x.gone.join(', ')} a ${x.added.join(', ')}`:x.gone.length?`Sale de ${x.gone.join(', ')}`+(x.now.length?` (sigue en ${x.now.join(', ')})`:' · ya no está en ninguna plataforma de suscripción'):`Ya está en ${x.added.join(', ')}`;
-function pchgHTML(){const L=(S.pchg||[]).filter(x=>Date.now()-x.at<21*864e5);if(!L.length)return '';
-  return `<div class="chgbox"><div class="row between"><h3>Cambios de plataforma</h3><button class="lnk" data-pchgall>Borrar todo</button></div>${L.map(x=>{const k=reg(x.f),i=S.pchg.indexOf(x),t=x.cine?['early','En casa']:x.gone.length&&x.added.length?['move','Cambia']:x.gone.length?['late','Sale']:['early','Llega'];
-    return `<div class="chg-it" data-open="${esc(k)}"><span class="chg-tag ${t[0]}">${t[1]}</span><div class="t"><b>${esc(x.f.name)}</b><span class="muted small">${esc(pchgTx(x))} · ${esc(fmt(ymd(new Date(x.at)),{day:'numeric',month:'short'}))}</span></div><button class="x sm2" data-pchgx="${i}" aria-label="Quitar">${ico('i-x',14)}</button></div>`}).join('')}</div>`}
+const fdd=d=>fmt(d,{day:'numeric',month:'long',year:d.slice(0,4)!==today.slice(0,4)?'numeric':undefined});
+const pchgTx=x=>x.soon?`Llegará ${x.plat?'a '+x.plat:'a plataformas o alquiler'} el ${fdd(x.soon)}`:x.cine?`Después de los cines, ya se puede ver en ${x.added.join(', ')}`+(x.dig?` (desde el ${fdd(x.dig)})`:''):x.gone.length&&x.added.length?`Cambia de ${x.gone.join(', ')} a ${x.added.join(', ')}`:x.gone.length?`Sale de ${x.gone.join(', ')}`+(x.now.length?` (sigue en ${x.now.join(', ')})`:' · ya no está en ninguna plataforma de suscripción'):`Ya está en ${x.added.join(', ')}`;
+function soonHTML(){const L=RES.filter(r=>r.v&&r.f.type==='movie'&&r.v.dig?.date>=today&&!(r.v.provs||[]).length).sort((a,b)=>a.v.dig.date.localeCompare(b.v.dig.date));
+  if(!L.length)return '';
+  return `<div class="soonl"><h4>Próximamente en casa</h4>${L.map(({f,v})=>`<div class="chg-it" data-open="${esc(reg(f))}"><span class="chg-tag soon">${esc(fmt(v.dig.date,{day:'numeric',month:'short'}))}</span><div class="t"><b>${esc(f.name)}</b><span class="muted small">${v.dig.plat?'Llega a '+esc(v.dig.plat):'Llega a plataformas o alquiler'} el ${esc(fdd(v.dig.date))}</span></div><span></span></div>`).join('')}</div>`}
+function pchgHTML(){const L=(S.pchg||[]).filter(x=>Date.now()-x.at<21*864e5&&!x.soon) /* las fechas anunciadas van en «Próximamente en casa» */,SO=soonHTML();if(!L.length&&!SO)return '';
+  if(!L.length)return `<div class="chgbox"><div class="row between"><h3>Plataformas</h3></div>${SO}</div>`;
+  return `<div class="chgbox"><div class="row between"><h3>Cambios de plataforma</h3><button class="lnk" data-pchgall>Borrar todo</button></div>${L.map(x=>{const k=reg(x.f),i=S.pchg.indexOf(x),t=x.soon?['soon','Pronto']:x.cine?['early','En casa']:x.gone.length&&x.added.length?['move','Cambia']:x.gone.length?['late','Sale']:['early','Llega'];
+    return `<div class="chg-it" data-open="${esc(k)}"><span class="chg-tag ${t[0]}">${t[1]}</span><div class="t"><b>${esc(x.f.name)}</b><span class="muted small">${esc(pchgTx(x))} · ${esc(fmt(ymd(new Date(x.at)),{day:'numeric',month:'short'}))}</span></div><button class="x sm2" data-pchgx="${i}" aria-label="Quitar">${ico('i-x',14)}</button></div>`}).join('')}${SO}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pchgx],[data-pchgall]');if(!b)return;e.stopPropagation();
   const off=S.pchgOff||(S.pchgOff=[]);const gone=b.hasAttribute('data-pchgall')?S.pchg.splice(0):S.pchg.splice(+b.dataset.pchgx,1);for(const x of gone)off.push(x.id);S.pchgOff=off.slice(-200);save();drawChg()},true);
 function drawChg(){const el=$('#h-chg');if(el)el.innerHTML=pchgHTML()+chgHTML()}
@@ -2671,6 +2686,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.58.2',items:['Películas que sigues: si ya hay fecha anunciada para su llegada a plataformas en España, la ves en Inicio («Próximamente en casa») y en la ficha, y te avisamos en cuanto se anuncia. Cuando TMDB dice la plataforma, aparece (por ejemplo, «Llega a Netflix el 15 de enero»).','El aviso de llegada incluye desde qué día está disponible.']},
  {v:'1.58.1',items:['Si sigues una película que se estrenó en cines, te avisamos en cuanto llega a una plataforma: «Ya se puede ver en Netflix».']},
  {v:'1.58.0',items:['Nuevo: avisos de cambios de plataforma. Si algo de lo que sigues sale de su plataforma, llega a una nueva o cambia de una a otra, aparece en Inicio («Cambios de plataforma») y, si tienes los avisos activados, te llega una notificación.','En Ajustes → «Avisos de estreno» puedes activar o quitar estos avisos con el botón «Cambios de plataforma».']},
  {v:'1.57.0',items:['Nuevo: avisos de estreno. Actívalos en Ajustes → «Avisos de estreno» y elige de qué quieres enterarte: capítulos nuevos, estrenos de películas y renovaciones.','En el iPhone funcionan con la app añadida a la pantalla de inicio. Por ahora te avisa al abrir la app de todo lo que se haya estrenado desde la última vez; con la cuenta activada te llegarán también con la app cerrada.','Al tocar un aviso se abre directamente la ficha.']},
