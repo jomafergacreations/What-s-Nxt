@@ -1186,7 +1186,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.62.1';
+const VERSION='1.62.2';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2631,9 +2631,10 @@ const wrT=t=>nrmT(t).replace(/[^a-z0-9]/g,'');
    series = nuevas o con temporada estrenada ese año, como en «Los grandes del año»), y luego cuántas de cada tipo */
 const WR50=50;
 async function wrList(Y,A){const B=await bigList(Y,A);
-  const it=f=>({id:f.id,type:f.type,name:f.name,o:f.orig||'',year:String(f.year||''),poster:f.poster,g:f.g||[],pop:f.pop||0,sn:f.sn||0,nw:!!f.nw,fin:!!f.fin});
+  const it=f=>({id:f.id,type:f.type,name:f.name,o:f.orig||'',year:String(f.year||''),poster:f.poster,g:f.g||[],pop:f.pop||0,sc:f.sc||0,sn:f.sn||0,nw:!!f.nw,fin:!!f.fin,date:f.date||''});
   const m=B.m.map(it),sr=B.s.map(it);
-  return {m,s:sr,top:[...m,...sr].sort((a,b)=>b.pop-a.pop).slice(0,WR50)}}
+  const T=new Set(bigMix(B.m,B.s).slice(0,WR50).map(f=>f.type+f.id));
+  return {m,s:sr,top:bigMix(m,sr).filter(x=>T.has(x.type+x.id))}}
 /* clave de lo visto: la de TMDB o, si se sigue desde TVmaze, la del mismo título y año */
 function wrKey(it){const k='tmdb:'+it.type+':'+it.id;if(S.seen[k])return k;
   const n=[wrT(it.name),wrT(it.o)].filter(Boolean);
@@ -2707,7 +2708,7 @@ function wrSlides(){const w=WR,A=!!S.anime,Y=w.y,st=wrStats(w.L,Y),T=st.T.length
   L.push({c:'w-end',stay:1,h:`<div class="wtx"><span class="wk a1">Tu ${Y} en ${A?'anime':'pantalla'}</span>
     <div class="wsum a2"><div class="wfull"><b>${X}<small>/${T}</small></b><span>de ${A?'los':'las'} ${T} ${obr} más importantes</span><i>${pg}% del año</i></div><div><b>${st.sm.length}</b><span>${wM}</span></div><div><b>${st.ss.length}</b><span>${wS}</span></div>
     ${st.gen.length?`<div><b class="wsm">${esc(st.gen[0][0])}</b><span>tu género</span></div>`:''}${b?`<div><b class="wsm">${esc(b.it.name)}</b><span>tu nota más alta</span></div>`:''}</div>
-    <p class="wq a3">${A?'Los':'Las'} ${T} más importantes: películas estrenadas en ${Y} y ${A?'animes':'series'} ${A?'nuevos':'nuevas'} o con temporada en ${Y}, de más a menos populares en TMDB.</p>
+    <p class="wq a3">${A?'Los':'Las'} ${T} más importantes: películas estrenadas en ${Y} y ${A?'animes':'series'} ${A?'nuevos':'nuevas'} o con temporada en ${Y}, según votos y popularidad en TMDB. Incluye los estrenos de diciembre y se actualiza cada día hasta enero.</p>
     <div class="wact a4"><button data-wagain>Verlo otra vez</button><button data-wyp>Ver otro año</button></div></div>`});
   return L}
 function drawWrapped(){if(!WR)return;const w=WR,W=$('#wrap'),A=!!S.anime,top=wrNow();
@@ -2756,21 +2757,44 @@ function wrGo(i,first){const w=WR;if(!w||!w.L)return;i=Math.max(0,Math.min(w.n-1
    Películas: estrenadas ese año con más votos en TMDB. Series: con temporada (nueva o no) estrenada ese año, de las más populares;
    se dejan fuera las de 10 temporadas o más (Los Simpson, Anatomía de Grey…), noticias, reality, telenovelas e infantiles.
    Respeta el modo anime. Caché 'big:' */
-async function bigList(Y,A){const K=40,ck='big3:'+(A?'a':'n')+':'+Y,c=S.cache[ck],nowY=new Date().getFullYear();
-  if(c&&c.v&&Date.now()-c.t<(Y>=nowY?1:30)*864e5)return c.v;
-  const ani=A?{with_genres:16,with_original_language:'ja'}:{};const m=[],s=[];
-  for(let pg=1;pg<=4&&m.length<K;pg++){const d=await tmdb('/discover/movie',{sort_by:'vote_count.desc','vote_count.gte':A?10:50,primary_release_year:Y,include_adult:false,page:pg,...ani});
-    for(const r of d.results||[]){if(m.length>=K)break;if(!A&&isAniR(r))continue;m.push({...fromTmdb(r,'movie'),date:r.release_date||'',pop:r.popularity||0,g:r.genre_ids||[]})}if(pg>=(d.total_pages||1))break}
-  const cand=[];
-  for(let pg=1;pg<=5;pg++){const d=await tmdb('/discover/tv',{sort_by:'popularity.desc','air_date.gte':Y+'-01-01','air_date.lte':Y+'-12-31','vote_count.gte':A?10:30,without_genres:'10763,10764,10767,10766,10762',page:pg,...ani});
-    for(const r of d.results||[])if(A||!isAniR(r))cand.push(r);if(pg>=(d.total_pages||1))break}
+/* orden (pedido del usuario: que cuenten los grandes estrenos de diciembre, incluso los anunciados para lo que queda de mes):
+   se mezclan dos rankings con «fusión por puestos» (1/(20+puesto)): los más votados del año (lo ya consolidado) y los más
+   populares ahora (lo reciente, que aún tiene pocos votos). Así una peli de diciembre no queda enterrada por los votos acumulados.
+   El año en curso (y el anterior durante enero) se recalcula cada día. */
+const rrf=(...r)=>r.reduce((a,x)=>a+(x>=0?1/(20+x):0),0);
+async function bigList(Y,A){const K=40,ck='big4:'+(A?'a':'n')+':'+Y,c=S.cache[ck],now=new Date(),nowY=now.getFullYear();
+  const fresh=Y>=nowY||(Y===nowY-1&&now.getMonth()===0);
+  if(c&&c.v&&Date.now()-c.t<(fresh?1:30)*864e5)return c.v;
+  const ani=A?{with_genres:16,with_original_language:'ja'}:{},ok=r=>(A||!isAniR(r))&&r.poster_path;
+  const pages=async(path,p,n)=>{const out=[];for(let pg=1;pg<=n;pg++){const d=await tmdb(path,{...p,page:pg,...ani});out.push(...(d.results||[]).filter(ok));if(pg>=(d.total_pages||1))break}return out};
+  /* películas */
+  const mv=await pages('/discover/movie',{sort_by:'vote_count.desc','vote_count.gte':A?10:50,primary_release_year:Y,include_adult:false},3);
+  const mp=await pages('/discover/movie',{sort_by:'popularity.desc',primary_release_year:Y,include_adult:false},3);
+  const Q4=Y+'-10-01';
+  const MM=new Map();mv.forEach((r,i)=>MM.set(r.id,{r,v:i,p:-1}));mp.forEach((r,i)=>{const x=MM.get(r.id);if(x)x.p=i;else MM.set(r.id,{r,v:-1,p:i})});
+  /* lo estrenado (o por estrenar) en el último trimestre aún no ha podido acumular votos: se le supone el mismo puesto que en popularidad */
+  for(const x of MM.values())if(x.v<0&&(x.r.release_date||'')>=Q4)x.v=x.p;
+  const m=[...MM.values()].map(x=>({x,sc:rrf(x.v,x.p)})).sort((a,b)=>b.sc-a.sc).slice(0,K).map(({x,sc})=>({...fromTmdb(x.r,'movie'),date:x.r.release_date||'',pop:x.r.popularity||0,g:x.r.genre_ids||[],sc}));
+  /* series: con temporada (nueva o no) estrenada ese año */
+  const tq={'air_date.gte':Y+'-01-01','air_date.lte':Y+'-12-31',without_genres:'10763,10764,10767,10766,10762'};
+  const tp=await pages('/discover/tv',{sort_by:'popularity.desc',...tq},4);
+  const tv=await pages('/discover/tv',{sort_by:'vote_count.desc','vote_count.gte':A?10:30,...tq},2);
+  const tr=await pages('/discover/tv',{sort_by:'popularity.desc',...tq,'air_date.gte':Q4},2),rec=new Map(tr.map((r,i)=>[r.id,i]));
+  const TM=new Map();tp.forEach((r,i)=>TM.set(r.id,{r,v:-1,p:i}));tv.forEach((r,i)=>{const x=TM.get(r.id);if(x)x.v=i;else TM.set(r.id,{r,v:i,p:-1})});
+  tr.forEach((r,i)=>{if(!TM.has(r.id))TM.set(r.id,{r,v:-1,p:i})});
+  for(const [id,x] of TM)if(x.v<0&&rec.has(id))x.v=x.p<0?rec.get(id):x.p;
+  const cand=[...TM.values()].map(x=>({...x,sc:rrf(x.v,x.p)})).sort((a,b)=>b.sc-a.sc).slice(0,70);
+  const s=[];
   for(let i=0;i<cand.length&&s.length<K;i+=6){
-    const ds=await Promise.all(cand.slice(i,i+6).map(r=>tmdb('/tv/'+r.id).catch(()=>null)));
-    ds.forEach((d,j)=>{if(!d||s.length>=K)return;const r=cand[i+j];
+    const ds=await Promise.all(cand.slice(i,i+6).map(x=>tmdb('/tv/'+x.r.id).catch(()=>null)));
+    ds.forEach((d,j)=>{if(!d||s.length>=K)return;const {r,sc}=cand[i+j];
       const se=(d.seasons||[]).filter(x=>x.season_number>0&&String(x.air_date||'').startsWith(String(Y))).sort((a,b)=>a.season_number-b.season_number)[0];
       if(!se||se.season_number>=10)return;
-      s.push({...fromTmdb(r,'tv'),sn:se.season_number,date:se.air_date,pop:r.popularity||0,g:r.genre_ids||[],nw:se.season_number===1&&String(d.first_air_date||'').startsWith(String(Y)),fin:d.status==='Ended'&&se.season_number>1&&se.season_number===d.number_of_seasons})})}
+      s.push({...fromTmdb(r,'tv'),sn:se.season_number,date:se.air_date,pop:r.popularity||0,g:r.genre_ids||[],sc,nw:se.season_number===1&&String(d.first_air_date||'').startsWith(String(Y)),fin:d.status==='Ended'&&se.season_number>1&&se.season_number===d.number_of_seasons})})}
   const v={m,s};S.cache[ck]={t:Date.now(),v};save();return v}
+/* mezcla películas y series en un solo ranking: popularidad comparada entre todas + su puesto dentro de su tipo */
+function bigMix(m,s){const all=[...m.map((x,i)=>({x,t:i})),...s.map((x,i)=>({x,t:i}))],byP=[...all].sort((a,b)=>(b.x.pop||0)-(a.x.pop||0));
+  byP.forEach((o,i)=>o.p=i);return all.sort((a,b)=>rrf(b.p,b.t)-rrf(a.p,a.t)).map(o=>o.x)}
 function bigSheet(){
   if(!S.key){toast('Añade tu clave de TMDB en Ajustes para ver los grandes del año');return}
   if(!SWAPPING)navPush();
@@ -2785,9 +2809,9 @@ function drawBig(){if(!GV)return;const g=GV,P=$('#panel'),A=!!S.anime,nowY=new D
   const yrs=[];for(let y=nowY;y>=nowY-15;y--)yrs.push(y);
   if(!A&&g.t==='all')g.t='m';
   /* anime (pedido del usuario): un top 10 mezclado de pelis, animes nuevos y temporadas nuevas o finales, por popularidad */
-  const L=g.L?(g.t==='all'?[...g.L.m,...g.L.s].sort((a,b)=>(b.pop||0)-(a.pop||0)):g.t==='m'?g.L.m:g.L.s).slice(0,10):null;
+  const L=g.L?(g.t==='all'?bigMix(g.L.m,g.L.s):g.t==='m'?g.L.m:g.L.s).slice(0,10):null;
   const fd=d=>d?esc(fmt(d,{day:'numeric',month:'short'})):'';
-  let h=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>Los grandes de ${g.y}</h2><p class="muted small">${g.t==='all'?`Los 10 grandes estrenos de anime de ${g.y}: películas, animes nuevos y temporadas nuevas o finales, de más a menos populares.`:g.t==='m'?`Las 10 ${A?'pelis de anime':'películas'} estrenadas en ${g.y} con más votos en TMDB.`:`${A?'Los 10 animes':'Las 10 series'} más populares con temporada estrenada en ${g.y}, ${A?'nuevos':'nuevas'} o no. Sin las de 10 temporadas o más.`}</p></div>
+  let h=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>Los grandes de ${g.y}</h2><p class="muted small">${g.t==='all'?`Los 10 grandes estrenos de anime de ${g.y}: películas, animes nuevos y temporadas nuevas o finales, de más a menos populares.`:g.t==='m'?`Las 10 ${A?'pelis de anime':'películas'} más importantes de ${g.y}: mezcla de las más votadas y las más populares, para que cuenten también los estrenos recientes.`:`${A?'Los 10 animes':'Las 10 series'} más populares con temporada estrenada en ${g.y}, ${A?'nuevos':'nuevas'} o no. Sin las de 10 temporadas o más.`}</p></div>
   <div class="pbody"><div class="gyears" role="group" aria-label="Año">${yrs.map(y=>`<button data-gy="${y}" class="${y===g.y?'on':''}">${y}</button>`).join('')}</div>
   <div class="seg" style="margin:2px 0 8px">${A?`<button data-gt="all" class="${g.t==='all'?'on':''}">Top 10</button>`:''}<button data-gt="m" class="${g.t==='m'?'on':''}">${A?'Pelis de anime':'Películas'}</button><button data-gt="s" class="${g.t==='s'?'on':''}">${A?'Animes':'Series'}</button></div>`;
   if(g.err)h+=`<p class="err">${esc(g.err)}</p>`;
@@ -3078,6 +3102,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.62.2',items:['«Tu año en pantalla» y «Los grandes del año» tienen en cuenta los grandes estrenos de diciembre, también los que aún están por llegar ese mes. El ranking mezcla lo más votado con lo más popular del momento, así lo reciente no queda por detrás, y se actualiza cada día hasta enero.']},
  {v:'1.62.1',items:['Al mantener pulsado ya no se selecciona el texto en ninguna parte de la app (salvo en los campos donde escribes).']},
  {v:'1.62.0',items:['Nuevo: acciones rápidas. Mantén pulsado cualquier cartel o título (catálogo, buscador, Siguiendo, calendario, los grandes del año…) y aparece un menú para seguir o dejar de seguir, marcar como vista, marcar el siguiente capítulo, ver la ficha o compartir.']},
  {v:'1.61.0',items:['«Tu año en pantalla» cambia su cálculo: ahora es un porcentaje global sobre las 50 obras más importantes del año, películas y series juntas, y te dice cuántas de cada tipo has visto.','Nuevas diapositivas con las 10 mejores películas y las 10 mejores series del año, con ✓ en las que has visto. En series cuentan las nuevas y las temporadas estrenadas ese año.']},
