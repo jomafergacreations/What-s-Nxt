@@ -1230,7 +1230,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.66.1';
+const VERSION='1.66.2';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1331,8 +1331,11 @@ const PURL=[[/^netflix/i,'https://www.netflix.com/search?q='],[/^prime video|ama
   [/^apple tv/i,'https://tv.apple.com/es/search?term='],[/^crunchyroll/i,'https://www.crunchyroll.com/es/search?q='],
   [/^youtube/i,'https://www.youtube.com/results?search_query=']];
 function provUrl(n,f,v){const J=cur&&cur.f===f&&cur.jw;if(J){const b=provBase(n);if(J[b])return J[b]}
-  const q=encodeURIComponent(f.name||v?.orig||''),x=PURL.find(([r])=>r.test(n));
-  return x?x[1]+q:'https://www.justwatch.com/es/buscar?q='+q}
+  /* sin enlace exacto (JustWatch no responde desde el navegador): la página «Dónde ver» de TMDB de ESE título, donde un toque en
+     la plataforma lleva a la película o serie exacta (el buscador de algunas plataformas, como HBO Max, se quedaba vacío) */
+  const q=encodeURIComponent(f.name||v?.orig||'');
+  if(f.src==='tmdb')return 'https://www.themoviedb.org/'+(f.type==='movie'?'movie':'tv')+'/'+f.id+'/watch?locale='+(S.region||'ES');
+  const x=PURL.find(([r])=>r.test(n));return x?x[1]+q:'https://www.justwatch.com/es/buscar?q='+q}
 /* pedido del usuario: llegar a la serie o película EXACTA dentro de la plataforma, en su app si está instalada.
    El enlace exacto de cada plataforma lo da JustWatch (la misma fuente que usa TMDB para las plataformas).
    Se intenta directamente desde el navegador; si JustWatch no lo permite, a través de la función «jw» de Supabase (cuando haya cuentas).
@@ -3268,6 +3271,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.66.2',items:['Si no se encuentra el enlace exacto de la plataforma, en lugar de su buscador (que en algunas, como HBO Max, se quedaba vacío) se abre la página «Dónde ver» de ese título: un toque en la plataforma y llegas a la película o serie exacta.']},
  {v:'1.66.1',items:['Cambiar de pestaña en la barra inferior es más natural: la pantalla nueva entra desde el lado de la pestaña que pulsas (derecha o izquierda) con un fundido suave, en vez del barrido fijo hacia la derecha.']},
  {v:'1.66.0',items:['Al tocar la plataforma en la ficha se busca el enlace exacto de esa serie o película (vía JustWatch), así llegas directamente a ella y no al buscador.','En el iPhone, Netflix, Prime Video, Disney+, Crunchyroll y YouTube se intentan abrir en su app; si no la tienes instalada, se abre la web del título.','Funciona igual en el modo anime.']},
  {v:'1.65.0',items:['Inicio renovado: «Tu año en pantalla» ahora es una tarjeta roja destacada, con los estrenos más populares del año desfilando de fondo.','La ruleta «¿No sabes qué ver?» pasa al centro de la barra inferior, como botón redondo destacado: está siempre a mano desde cualquier pantalla.']},
