@@ -847,6 +847,7 @@ button:active{transform:scale(.96)}
 }
 @media(prefers-reduced-motion:reduce){#splash{display:none}}
 /* Tu año en pantalla (tipo Wrapped) */
+.wrbtn[hidden]{display:none}
 .wrbtn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;margin:-6px 0 18px;padding:12px 14px;text-align:left;white-space:normal;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink)}
 .wrbtn .wic{display:flex;align-items:flex-end;gap:3px;width:40px;height:40px;padding:8px 8px 9px;border-radius:12px;background:color-mix(in srgb,var(--red) 16%,transparent)}
 .wrbtn .wic i{flex:1;border-radius:2px;background:var(--red)}
@@ -1044,7 +1045,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.59.0';
+const VERSION='1.59.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1871,6 +1872,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-chgx],[dat
 /* no volver a pintar si nada ha cambiado: evita que la portada de «Lo siguiente» parpadee al cambiar de pestaña */
 let lastRender='';
 function renderAll(force){
+  wrBtn();
   const sig=JSON.stringify([!!S.anime,RES.map(r=>[fkey(r.f),r.err||'',r.v?r.v.events:null,r.v?r.v.status:'']),S.seen,S.dmode||'',today,Math.floor(Date.now()/60000),S.follows.map(fkey),(S.dchg||[]).length]);
   if(!force&&sig===lastRender)return;lastRender=sig;
   EV=[];const nod=[],errs=[],pend=[];
@@ -2478,7 +2480,11 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-start]'))startS
    registró en la app (así vale también para una cuenta nueva): las N películas y series nuevas con más votos en TMDB de ese año
    y cuántas de ellas tiene marcadas como vistas. Respeta el modo anime (anime solo anime; normal sin anime). Caché 'wr:' */
 const WRN={m:100,s:50},WRA={m:20,s:40};
-const wrNow=()=>{const d=new Date();return d.getMonth()<1?d.getFullYear()-1:d.getFullYear()};
+/* decisión del usuario: el resumen solo aparece a partir del 6 de diciembre (hasta el 31 de enero, para ver el del año que acaba);
+   el año en curso no se puede elegir antes del 6 de diciembre */
+const wrNow=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()>=6?d.getFullYear():d.getFullYear()-1};
+const wrOpen=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()>=6||d.getMonth()===0};
+const wrBtn=()=>{const b=document.querySelector('.wrbtn');if(b)b.hidden=!wrOpen()};wrBtn();
 const wrT=t=>nrmT(t).replace(/[^a-z0-9]/g,'');
 async function wrList(Y,A){const ck='wr:'+(A?'a':'n')+':'+Y,c=S.cache[ck],nowY=new Date().getFullYear();
   if(c&&c.v&&Date.now()-c.t<(Y>=nowY?2:30)*864e5)return c.v;
@@ -2509,6 +2515,7 @@ function wrStats(L,Y){const m=L.m.map(it=>({it,k:wrSeenK(it)})),s=L.s.map(it=>({
   const miss=[...m.filter(x=>!x.k).slice(0,3),...s.filter(x=>!x.k).slice(0,3)].map(x=>x.it);
   return {m,s,sm,ss,extra,gen,best,miss}}
 function wrSheet(){
+  if(!wrOpen())return;
   if(!S.key){toast('Añade tu clave de TMDB en Ajustes para ver tu año');return}
   if(!SWAPPING)navPush();
   if(swapGo(wrSheet))return;
@@ -2522,7 +2529,7 @@ function wrMsg(p,t){if(p>=50)return t==='m'?'Estás al día como muy pocos.':'Te
   if(p>=10)return 'Has elegido con cuidado.';if(p>0)return t==='m'?'Un año tranquilo de cine.':'Un año tranquilo de series.';return t==='m'?'Este año el cine se te ha escapado.':'Este año las series se te han escapado.'}
 function drawWrapped(){if(!WR)return;const w=WR,P=$('#panel'),A=!!S.anime,Y=w.y,nowY=new Date().getFullYear(),N=A?WRA:WRN;
   P.className='panel tall wrp';
-  const yrs=[];for(let y=nowY;y>=nowY-15;y--)yrs.push(y);
+  const yrs=[],top=wrNow();for(let y=top;y>=top-15;y--)yrs.push(y);
   let h=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>Tu año en ${A?'anime':'pantalla'}</h2><p class="muted small">Lo que has visto de ${A?`las ${N.m} pelis de anime y los ${N.s} animes nuevos`:`las ${N.m} películas y las ${N.s} series nuevas`} más votad${A?'os':'as'} de cada año en TMDB. Cuenta aunque acabes de empezar a usar la app.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
   <div class="pbody"><div class="wyears" role="group" aria-label="Año">${yrs.map(y=>`<button data-wy="${y}" class="${y===Y?'on':''}">${y}</button>`).join('')}</div>`;
   if(w.err){P.innerHTML=h+`<p class="err" style="margin:16px 20px">${esc(w.err)}</p></div>`;return}
@@ -2834,6 +2841,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.59.1',items:['«Tu año en pantalla» aparece en Inicio a partir del 6 de diciembre y se queda hasta el 31 de enero, para que puedas ver el resumen del año que acaba.']},
  {v:'1.59.0',items:['Nuevo en Inicio: «Tu año en pantalla», tu resumen anual. Elige un año y verás qué parte de lo más visto que se estrenó ese año has visto tú: películas, series, tu género del año, tu nota más alta y lo que te falta.','Se calcula sobre lo estrenado cada año (las 100 películas y 50 series nuevas con más votos en TMDB), no sobre lo que has apuntado en la app, así que vale también para años anteriores.']},
  {v:'1.58.2',items:['Películas que sigues: si ya hay fecha anunciada para su llegada a plataformas en España, la ves en Inicio («Próximamente en casa») y en la ficha, y te avisamos en cuanto se anuncia. Cuando TMDB dice la plataforma, aparece (por ejemplo, «Llega a Netflix el 15 de enero»).','El aviso de llegada incluye desde qué día está disponible.']},
  {v:'1.58.1',items:['Si sigues una película que se estrenó en cines, te avisamos en cuanto llega a una plataforma: «Ya se puede ver en Netflix».']},
