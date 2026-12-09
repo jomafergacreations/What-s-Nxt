@@ -71,7 +71,7 @@ header .tools{display:flex;gap:2px}
 .strip{position:absolute;left:0;right:0;bottom:-6px;height:6px;background:repeating-linear-gradient(90deg,var(--ink) 0 14px,transparent 14px 22px);opacity:0;transition:opacity .2s;pointer-events:none}
 .loading .strip{opacity:.85}
 /* pestañas */
-#tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);z-index:5}
+#tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 76px repeat(2,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);z-index:5}
 #tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 6px;text-decoration:none;font:900 13px/1.1 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
 #tabs svg{width:25px;height:25px}
 #tabs .lb{display:block;height:15px;line-height:15px;white-space:nowrap}
@@ -777,6 +777,7 @@ header .tools{grid-area:tools;gap:4px;padding-right:max(16px,env(safe-area-inset
 #tabs a.on .pill{background:#fff;color:var(--red);box-shadow:none}
 #tabs svg{width:20px;height:20px}
 #tabs span.lb{display:none}
+.tbrnd{padding:0;order:0}.tbrnd .rb{position:static;margin:0 6px;width:44px;height:44px;background:#fff;color:var(--red);box-shadow:none}.tbrnd .rb svg{width:24px;height:24px}
 #tabs a .pill::after{content:attr(data-l)}
 .strip{top:calc(60px + env(safe-area-inset-top,0px));bottom:auto;position:fixed}
 .sheet{align-items:center}
@@ -856,11 +857,38 @@ button:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){#splash{display:none}}
 /* Tu año en pantalla (tipo Wrapped) */
 .wrbtn[hidden]{display:none}
-.wrbtn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;margin:-6px 0 18px;padding:12px 14px;text-align:left;white-space:normal;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink)}
-.wrbtn .wic{display:flex;align-items:flex-end;gap:3px;width:40px;height:40px;padding:8px 8px 9px;border-radius:12px;background:color-mix(in srgb,var(--red) 16%,transparent)}
-.wrbtn .wic i{flex:1;border-radius:2px;background:var(--red)}
-.wrbtn b{display:block;font-size:15px}.wrbtn .muted{display:block}
-.wrbtn .chev{font-size:24px;color:var(--soft)}
+/* Tu año en pantalla en Inicio (pedido del usuario): tarjeta roja destacada con un carrusel de los estrenos más populares del año de fondo */
+.wrbtn{position:relative;display:block;width:100%;height:188px;margin:4px 0 18px;padding:0;overflow:hidden;isolation:isolate;text-align:left;white-space:normal;border:0;border-radius:22px;
+  background:linear-gradient(135deg,#ff4a2b,#c81d0e 60%,#8f1208);color:#fff;box-shadow:0 16px 34px -18px rgb(232 52 28/.9)}
+.wrbg{position:absolute;inset:-34px -40px -34px 34%;z-index:-1;display:grid;align-content:center;gap:10px;transform:rotate(-9deg);opacity:0;transition:opacity .8s ease;
+  mask-image:linear-gradient(90deg,transparent,#000 30%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.wrbg.on{opacity:1}
+.wrbg .wrow{animation-duration:48s}.wrbg .wrow.rev{animation-duration:56s}
+.wrbg .wpo{margin-right:9px}
+.wrbg .wpo img{width:66px;border-radius:9px;box-shadow:0 10px 20px -8px rgb(0 0 0/.65);filter:none}
+.wrbtn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#c81d0e 0%,rgb(200 29 14/.92) 36%,rgb(200 29 14/.25) 70%,transparent),linear-gradient(0deg,rgb(120 10 4/.55),transparent 45%);pointer-events:none}
+.wrtx{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;height:100%;max-width:64%;padding:16px 18px}
+.wrk{font:800 11px/1 Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.wrt{display:block;font:900 34px/.92 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;letter-spacing:.005em;text-wrap:balance}
+.wrs{font-size:13px;line-height:1.3;opacity:.92}
+.wrgo{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 14px;border-radius:999px;background:#fff;color:#c81d0e;font-weight:800;font-size:13px;box-shadow:0 6px 14px -6px rgb(0 0 0/.5)}
+.wrgo i{font-style:normal;font-size:17px;line-height:1}
+.wrbtn:active{transform:scale(.985)}
+:root.ani .wrbtn{background:linear-gradient(135deg,#ff2e88,#b23bff);box-shadow:0 16px 34px -18px rgb(255 46 136/.9)}
+:root.ani .wrbtn::after{background:linear-gradient(90deg,#d51f78 0%,rgb(213 31 120/.92) 36%,rgb(178 59 255/.25) 70%,transparent),linear-gradient(0deg,rgb(80 10 90/.5),transparent 45%)}
+:root.ani .wrt{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:23px;line-height:1.05}:root.ani .wrtx{max-width:68%}
+@media(max-width:899px){:root.ani #tabs a,:root.ani .tbrnd{font-size:8.5px;letter-spacing:0}}
+:root.ani .wrgo{color:#d51f78}
+@media(prefers-reduced-motion:reduce){.wrbg .wrow{animation:none}}
+/* ruleta en el centro de la barra inferior (pedido del usuario): botón redondo elevado y destacado */
+.tbrnd{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-height:0;padding:0 0 6px;border:0;background:none;color:var(--red);font:900 13px/1.1 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.tbrnd .rb{position:absolute;left:50%;top:-22px;display:grid;place-items:center;width:62px;height:62px;margin-left:-31px;border-radius:50%;background:var(--red);color:#fff;
+  box-shadow:0 0 0 5px var(--bg),0 10px 22px -6px rgb(232 52 28/.85);transition:transform .2s cubic-bezier(.2,.9,.25,1.4)}
+.tbrnd .rb svg{width:32px;height:32px}
+.tbrnd .lb{display:block;height:15px;line-height:15px}
+.tbrnd:active .rb{transform:scale(.9) rotate(-12deg)}
+:root.ani .tbrnd{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:10px}
+:root.ani .tbrnd .rb{background:linear-gradient(135deg,#ff2e88,#b23bff);box-shadow:0 0 0 5px var(--bg),0 10px 22px -6px rgb(255 46 136/.8)}
 /* Tu año en pantalla: pantalla completa propia, estilo historias */
 #wrap{position:fixed;inset:0;z-index:19;height:var(--app-h,100%);overflow:hidden;color:#fff;background:#0b0b0f;transform-origin:50% 0;transition:transform .3s cubic-bezier(.2,.9,.25,1);animation:wIn .38s cubic-bezier(.2,.9,.25,1)}
 #wrap[hidden]{display:none}
@@ -1085,14 +1113,15 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 <nav id="tabs" aria-label="Secciones">
   <a href="#inicio"><span class="pill" data-l="Inicio"><svg><use href="#t-home"/></svg></span><span class="lb">Inicio</span></a>
   <a href="#calendario"><span class="pill" data-l="Calendario"><svg><use href="#t-cal"/></svg></span><span class="lb">Calendario</span></a>
+  <button class="tbrnd" data-rnd type="button" aria-label="¿No sabes qué ver? Abre la ruleta"><span class="rb"><svg><use href="#i-dice"/></svg></span><span class="lb">¿Qué veo?</span></button>
   <a href="#catalogo"><span class="pill" data-l="Catálogo"><svg><use href="#t-cat"/></svg></span><span class="lb">Catálogo</span></a>
   <a href="#siguiendo"><span class="pill" data-l="Siguiendo"><svg><use href="#t-fol"/></svg></span><span class="lb">Siguiendo</span></a>
 </nav>
 <main id="main"><div id="ptr" aria-hidden="true"><span><svg width="20" height="20"><use href="#i-ref"/></svg></span></div><div class="wrap">
   <section class="view" id="v-inicio">
     <div class="hello"><h2 id="hi">Hola</h2><p class="muted" id="hisum"></p></div>
-    <div class="duo"><button class="rndbtn" data-rnd type="button"><span class="rdice" aria-hidden="true"><svg width="34" height="34"><use href="#i-dice"/></svg></span><span><b>¿No sabes <em>qué ver?</em></b><span class="small rsub">Pulsa y la ruleta te elige algo de tus plataformas</span></span><span class="rreel" aria-hidden="true"><span class="rr"><svg><use href="#t-cat"/></svg><svg><use href="#t-home"/></svg><svg><use href="#i-dice"/></svg><svg><use href="#t-cat"/></svg></span></span></button><button class="stbtn stduo" data-start type="button"><span>✦</span><span><b>Quiero empezar a ver anime</b><span class="muted small">Los más recomendados para empezar, por género, duración y época</span></span><span class="chev" aria-hidden="true">›</span></button></div>
-    <button class="wrbtn" data-wrap type="button"><span class="wic" aria-hidden="true"><i style="height:45%"></i><i style="height:100%"></i><i style="height:70%"></i></span><span><b>Tu año en pantalla</b><span class="muted small">Qué has visto de lo que se estrenó cada año</span></span><span class="chev" aria-hidden="true">›</span></button>
+    <button class="wrbtn" data-wrap type="button" hidden aria-label="Tu año en pantalla: abre tu resumen del año"><span class="wrbg" aria-hidden="true"></span><span class="wrtx"><span class="wrk">Resumen del año</span><b class="wrt">Tu <span id="wryr"></span> en pantalla</b><span class="wrs">Qué has visto de lo más importante del año</span><span class="wrgo">Ver mi resumen <i>›</i></span></span></button>
+    <button class="stbtn" data-start type="button"><span>✦</span><span><b>Quiero empezar a ver anime</b><span class="muted small">Los más recomendados para empezar, por género, duración y época</span></span><span class="chev" aria-hidden="true">›</span></button>
     <div id="h-chg"></div>
     <div id="h-hero"></div>
     <div id="h-pending"></div>
@@ -1195,7 +1224,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.64.0';
+const VERSION='1.65.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2644,7 +2673,20 @@ const WRN={m:100,s:50},WRA={m:20,s:40};
    el año en curso no se puede elegir antes del 6 de diciembre */
 const wrNow=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()>=6?d.getFullYear():d.getFullYear()-1};
 const wrOpen=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()>=6||d.getMonth()===0};
-const wrBtn=()=>{const b=document.querySelector('.wrbtn');if(b)b.hidden=!wrOpen()};wrBtn();
+/* tarjeta de Inicio: año en el título y, de fondo, un carrusel con los estrenos más populares del año (pelis arriba, series abajo).
+   Usa la misma lista que «Los grandes del año»; si aún no está calculada, se pide unos segundos después de abrir la app */
+let WRBG='',wrBgT=0;
+function wrBg(L,A){const b=$('.wrbg');if(!b)return;const rowOf=a=>a.filter(f=>f.poster).slice(0,10);
+  const rows=[rowOf(L.m),rowOf(L.s)].filter(r=>r.length>=3);
+  if(!rows.length)return;
+  b.innerHTML=rows.map((R,r)=>`<div class="wrow${r?' rev':''}">${[...R,...R].map(f=>`<span class="wpo"><img src="${esc(f.poster)}" alt="" loading="lazy"></span>`).join('')}</div>`).join('');
+  requestAnimationFrame(()=>b.classList.add('on'))}
+function wrBtn(){const b=document.querySelector('.wrbtn');if(!b)return;const on=wrOpen();b.hidden=!on;if(!on)return;
+  const Y=wrNow(),A=!!S.anime,k=Y+(A?'a':'n');$('#wryr').textContent=Y;
+  if(WRBG===k||!S.key)return;$('.wrbg').classList.remove('on');const c=S.cache['big6:'+(A?'a':'n')+':'+Y];
+  if(c&&c.v){WRBG=k;wrBg(c.v,A);return}
+  clearTimeout(wrBgT);wrBgT=setTimeout(async()=>{if(WRBG===k||!!S.anime!==A)return;try{const L=await bigList(Y,A);if(!!S.anime===A){WRBG=k;wrBg(L,A)}}catch(e){}},4000)}
+wrBtn();
 const wrT=t=>nrmT(t).replace(/[^a-z0-9]/g,'');
 /* decisión del usuario: el porcentaje es GLOBAL sobre las 50 obras más importantes del año (películas y series juntas,
    series = nuevas o con temporada estrenada ese año, como en «Los grandes del año»), y luego cuántas de cada tipo */
@@ -3182,6 +3224,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.65.0',items:['Inicio renovado: «Tu año en pantalla» ahora es una tarjeta roja destacada, con los estrenos más populares del año desfilando de fondo.','La ruleta «¿No sabes qué ver?» pasa al centro de la barra inferior, como botón redondo destacado: está siempre a mano desde cualquier pantalla.']},
  {v:'1.64.0',items:['En la ficha, toca la plataforma (Netflix, Prime Video, Disney+…) y te lleva a ella con el título ya buscado. En el iPhone, si tienes la app instalada, suele abrirse directamente.','Las plataformas sin buscador enlazable te llevan a JustWatch, desde donde se abre el título exacto.']},
  {v:'1.63.0',items:['«Los grandes del año» y las 10 mejores de tu resumen anual pueden ordenarse por las notas de la gente en IMDb, Letterboxd, Rotten Tomatoes, Trakt y Metacritic. Solo tienes que pegar tu clave gratuita de MDBList en Ajustes.','Cada título de la lista muestra sus notas (por ejemplo, IMDb 7,8 · Letterboxd 3,9 · RT 92%).','La lista de candidatos es más amplia, para que no se quede fuera ningún estreno grande.']},
  {v:'1.62.4',items:['Lo más importante del año es ahora a nivel mundial: una película o serie que solo es popular en un país ya no se cuela. Lo que entra por popularidad tiene que estrenarse o verse en muchos países.']},
