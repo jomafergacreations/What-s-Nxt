@@ -1186,7 +1186,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.62.2';
+const VERSION='1.62.3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2708,7 +2708,7 @@ function wrSlides(){const w=WR,A=!!S.anime,Y=w.y,st=wrStats(w.L,Y),T=st.T.length
   L.push({c:'w-end',stay:1,h:`<div class="wtx"><span class="wk a1">Tu ${Y} en ${A?'anime':'pantalla'}</span>
     <div class="wsum a2"><div class="wfull"><b>${X}<small>/${T}</small></b><span>de ${A?'los':'las'} ${T} ${obr} más importantes</span><i>${pg}% del año</i></div><div><b>${st.sm.length}</b><span>${wM}</span></div><div><b>${st.ss.length}</b><span>${wS}</span></div>
     ${st.gen.length?`<div><b class="wsm">${esc(st.gen[0][0])}</b><span>tu género</span></div>`:''}${b?`<div><b class="wsm">${esc(b.it.name)}</b><span>tu nota más alta</span></div>`:''}</div>
-    <p class="wq a3">${A?'Los':'Las'} ${T} más importantes: películas estrenadas en ${Y} y ${A?'animes':'series'} ${A?'nuevos':'nuevas'} o con temporada en ${Y}, según votos y popularidad en TMDB. Incluye los estrenos de diciembre y se actualiza cada día hasta enero.</p>
+    <p class="wq a3">${A?'Los':'Las'} ${T} más importantes: películas estrenadas en ${Y} y ${A?'animes':'series'} ${A?'nuevos':'nuevas'} o con temporada en ${Y}, según votos y popularidad en TMDB. Incluye los estrenos de diciembre; se actualiza cada día hasta el 31 y después queda cerrada.</p>
     <div class="wact a4"><button data-wagain>Verlo otra vez</button><button data-wyp>Ver otro año</button></div></div>`});
   return L}
 function drawWrapped(){if(!WR)return;const w=WR,W=$('#wrap'),A=!!S.anime,top=wrNow();
@@ -2760,11 +2760,11 @@ function wrGo(i,first){const w=WR;if(!w||!w.L)return;i=Math.max(0,Math.min(w.n-1
 /* orden (pedido del usuario: que cuenten los grandes estrenos de diciembre, incluso los anunciados para lo que queda de mes):
    se mezclan dos rankings con «fusión por puestos» (1/(20+puesto)): los más votados del año (lo ya consolidado) y los más
    populares ahora (lo reciente, que aún tiene pocos votos). Así una peli de diciembre no queda enterrada por los votos acumulados.
-   El año en curso (y el anterior durante enero) se recalcula cada día. */
+   El año en curso se recalcula cada día hasta el 31 de diciembre. Decisión del usuario: desde el 1 de enero ese año está CERRADO:
+   su lista queda congelada tal cual estaba y no se recalcula nunca más (pruneCache no la borra). */
 const rrf=(...r)=>r.reduce((a,x)=>a+(x>=0?1/(20+x):0),0);
 async function bigList(Y,A){const K=40,ck='big4:'+(A?'a':'n')+':'+Y,c=S.cache[ck],now=new Date(),nowY=now.getFullYear();
-  const fresh=Y>=nowY||(Y===nowY-1&&now.getMonth()===0);
-  if(c&&c.v&&Date.now()-c.t<(fresh?1:30)*864e5)return c.v;
+  if(c&&c.v&&(Y<nowY||Date.now()-c.t<864e5))return c.v;
   const ani=A?{with_genres:16,with_original_language:'ja'}:{},ok=r=>(A||!isAniR(r))&&r.poster_path;
   const pages=async(path,p,n)=>{const out=[];for(let pg=1;pg<=n;pg++){const d=await tmdb(path,{...p,page:pg,...ani});out.push(...(d.results||[]).filter(ok));if(pg>=(d.total_pages||1))break}return out};
   /* películas */
@@ -3102,7 +3102,8 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
- {v:'1.62.2',items:['«Tu año en pantalla» y «Los grandes del año» tienen en cuenta los grandes estrenos de diciembre, también los que aún están por llegar ese mes. El ranking mezcla lo más votado con lo más popular del momento, así lo reciente no queda por detrás, y se actualiza cada día hasta enero.']},
+ {v:'1.62.3',items:['Desde el 1 de enero el año anterior queda cerrado: su lista de lo más importante se congela tal como estaba el 31 de diciembre y ya no cambia.']},
+ {v:'1.62.2',items:['«Tu año en pantalla» y «Los grandes del año» tienen en cuenta los grandes estrenos de diciembre, también los que aún están por llegar ese mes. El ranking mezcla lo más votado con lo más popular del momento, así lo reciente no queda por detrás, y se actualiza cada día hasta el 31 de diciembre.']},
  {v:'1.62.1',items:['Al mantener pulsado ya no se selecciona el texto en ninguna parte de la app (salvo en los campos donde escribes).']},
  {v:'1.62.0',items:['Nuevo: acciones rápidas. Mantén pulsado cualquier cartel o título (catálogo, buscador, Siguiendo, calendario, los grandes del año…) y aparece un menú para seguir o dejar de seguir, marcar como vista, marcar el siguiente capítulo, ver la ficha o compartir.']},
  {v:'1.61.0',items:['«Tu año en pantalla» cambia su cálculo: ahora es un porcentaje global sobre las 50 obras más importantes del año, películas y series juntas, y te dice cuántas de cada tipo has visto.','Nuevas diapositivas con las 10 mejores películas y las 10 mejores series del año, con ✓ en las que has visto. En series cuentan las nuevas y las temporadas estrenadas ese año.']},
@@ -3489,6 +3490,7 @@ function pruneCache(){try{const C=S.cache||{},now=Date.now(),keep=new Set(S.foll
     if(k.startsWith('mb:')){delete C[k];n++;continue} /* restos de la pestaña Música (quitada en 1.56.1) */
     if(k.startsWith('season:')){if(e&&e.t&&now-e.t>30*864e5&&!ids.has(k.split(':')[1])){delete C[k];n++}continue}
     if(keep.has(k))continue;
+    if(k.startsWith('big4:')&&+k.split(':')[2]<new Date().getFullYear())continue; /* años cerrados: lista congelada */
     if(e&&typeof e==='object'&&!Array.isArray(e)&&e.t&&now-e.t>30*864e5){delete C[k];n++}}
   const col=Object.keys(C).filter(k=>k.startsWith('col:')&&!pos.has(k.slice(4)));if(col.length>300)for(const k of col.slice(0,col.length-300)){delete C[k];n++}
   if(n)saveLocal()}catch(e){}}
