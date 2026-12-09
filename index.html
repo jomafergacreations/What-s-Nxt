@@ -1224,7 +1224,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.65.0';
+const VERSION='1.66.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1324,9 +1324,45 @@ const PURL=[[/^netflix/i,'https://www.netflix.com/search?q='],[/^prime video|ama
   [/^disney/i,'https://www.disneyplus.com/search?q='],[/^hbo max|^max$/i,'https://play.hbomax.com/search?q='],
   [/^apple tv/i,'https://tv.apple.com/es/search?term='],[/^crunchyroll/i,'https://www.crunchyroll.com/es/search?q='],
   [/^youtube/i,'https://www.youtube.com/results?search_query=']];
-function provUrl(n,f,v){const q=encodeURIComponent(f.name||v?.orig||''),x=PURL.find(([r])=>r.test(n));
+function provUrl(n,f,v){const J=cur&&cur.f===f&&cur.jw;if(J){const b=provBase(n);if(J[b])return J[b]}
+  const q=encodeURIComponent(f.name||v?.orig||''),x=PURL.find(([r])=>r.test(n));
   return x?x[1]+q:'https://www.justwatch.com/es/buscar?q='+q}
-function provLinks(f,v){return v.provs.map(n=>`<a class="pvl" href="${esc(provUrl(n,f,v))}" target="_blank" rel="noopener" aria-label="Ver «${esc(f.name)}» en ${esc(n)}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>${esc(n)}</a>`).join('')}
+/* pedido del usuario: llegar a la serie o película EXACTA dentro de la plataforma, en su app si está instalada.
+   El enlace exacto de cada plataforma lo da JustWatch (la misma fuente que usa TMDB para las plataformas).
+   Se intenta directamente desde el navegador; si JustWatch no lo permite, a través de la función «jw» de Supabase (cuando haya cuentas).
+   Si nada responde, se queda el buscador de la plataforma. */
+async function jwOffers(f,v){const ck='jw:'+fkey(f),c=S.cache[ck];if(c&&Date.now()-c.t<3*864e5)return c.v;
+  const tid=f.src==='tmdb'?String(f.id):'',ty=f.type==='movie'?'MOVIE':'SHOW',yr=+String(v.first||f.year||'').slice(0,4)||0;
+  const ask=async q=>{const vars={q,c:S.region||'ES',l:'es'};let j=null;
+    try{const r=await fetch('https://apis.justwatch.com/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:JWQ,variables:{f:{searchQuery:q},c:vars.c,l:vars.l,n:8,p:'WEB'}})});if(r.ok)j=await r.json()}catch(e){}
+    if(!j&&SUPA.url&&AU){try{const t=await authToken();const r=await fetch(SUPA.url+'/functions/v1/jw',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t,apikey:SUPA.anon},body:JSON.stringify(vars)});if(r.ok)j=await r.json()}catch(e){}}
+    return j?.data?.popularTitles?.edges?.map(e=>e.node)||null};
+  const nt=x=>nrmT(x||'').replace(/[^a-z0-9]/g,'');
+  const pick=L=>L.filter(n=>n.objectType===ty).find(n=>{const C=n.content||{},X=C.externalIds||{};
+    if(tid&&String(X.tmdbId||'')===tid)return true;if(v.imdb&&X.imdbId===v.imdb)return true;
+    return !tid&&[nt(f.name),nt(v.orig)].includes(nt(C.title))&&(!yr||Math.abs((C.originalReleaseYear||0)-yr)<=1)});
+  let L=await ask(f.name),hit=L&&pick(L);
+  if(L&&!hit&&v.orig&&v.orig!==f.name){const L2=await ask(v.orig);hit=L2&&pick(L2)}
+  if(!L)return null; /* sin respuesta: no se guarda, se reintenta la próxima vez */
+  const out={},rank={FLATRATE:0,FREE:1,ADS:2,FLATRATE_AND_BUY:3};
+  for(const o of (hit?.offers||[]).filter(o=>o.standardWebURL&&o.package&&o.monetizationType in rank).sort((a,b)=>rank[a.monetizationType]-rank[b.monetizationType])){
+    const b=provBase(o.package.clearName);if(!out[b])out[b]=o.standardWebURL}
+  S.cache[ck]={t:Date.now(),v:out};save();return out}
+const JWQ='query T($f:TitleFilter!,$c:Country!,$l:Language!,$n:Int!,$p:Platform!){popularTitles(country:$c,filter:$f,first:$n){edges{node{id objectType content(country:$c,language:$l){title originalReleaseYear externalIds{imdbId tmdbId}} offers(country:$c,platform:$p){monetizationType standardWebURL package{clearName technicalName}}}}}}';
+/* en el iPhone, una app web añadida a la pantalla de inicio abre los enlaces en un navegador interno, donde iOS no salta a las apps.
+   Para las plataformas que tienen esquema propio se abre la app con él; si a los 1,5 s seguimos aquí (no está instalada), se abre la web */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function appUrl(u){let m;
+  if((m=u.match(/^https:\/\/www\.netflix\.com\/(?:[a-z-]+\/)?(title|watch)\/(\d+)/)))return 'nflx://www.netflix.com/title/'+m[2];
+  if((m=u.match(/^https:\/\/(?:www\.|m\.)?youtube\.com\/(.*)$/)))return 'youtube://www.youtube.com/'+m[1];
+  if((m=u.match(/^https:\/\/(?:app|www)\.primevideo\.com\/.*?[?&]gti=([^&]+)/)))return 'aiv://aiv/detail?gti='+m[1];
+  if((m=u.match(/^https:\/\/(?:www\.)?disneyplus\.com\/(.*)$/)))return 'disneyplus://www.disneyplus.com/'+m[1];
+  if((m=u.match(/^https:\/\/www\.crunchyroll\.com\/(?:[a-z-]+\/)?(series|watch)\/([^/?#]+)/)))return 'crunchyroll://'+m[1]+'/'+m[2];
+  return ''}
+document.addEventListener('click',e=>{const a=e.target.closest('a.pvl,a.ptag');if(!a||!IOS)return;const web=a.href,app=appUrl(web);if(!app)return;
+  e.preventDefault();let gone=false;const h=()=>{if(document.hidden)gone=true};document.addEventListener('visibilitychange',h);
+  location.href=app;setTimeout(()=>{document.removeEventListener('visibilitychange',h);if(!gone&&!document.hidden)window.open(web,'_blank')},1500)},true);
+function provLinks(f,v){return v.provs.map(n=>`<a class="pvl" data-pvn="${esc(n)}" href="${esc(provUrl(n,f,v))}" target="_blank" rel="noopener" aria-label="Ver «${esc(f.name)}» en ${esc(n)}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>${esc(n)}</a>`).join('')}
 function provNames(wp){const r=wp?.results?.[S.region];return r?[...new Set((r.flatrate||[]).concat(r.free||[],r.ads||[]).map(p=>provBase(p.provider_name)))]:[]}
 const MZG={Horror:27,'Science-Fiction':878,Fantasy:14,Supernatural:14,Anime:16,Comedy:35,Crime:80,Thriller:53,Mystery:9648,Drama:18,Romance:10749,Action:28,Adventure:12,Espionage:53};
 function tmdbMeta(v,d,kw){
@@ -2457,6 +2493,8 @@ async function openSheet(f){
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
   drawSheet();
   try{cur.v=await info(f)}catch(e){cur.err=e.message}
+  if(cur&&cur.f===f&&cur.v&&(cur.v.provs||[]).length)jwOffers(f,cur.v).then(m=>{if(m&&cur&&cur.f===f){cur.jw=m;
+    document.querySelectorAll('#panel a.pvl,#panel a.ptag').forEach(a=>{const n=a.dataset.pvn;if(n)a.href=provUrl(n,f,cur.v)})}}).catch(()=>{});
   if(cur&&cur.f===f&&cur.v)extras(f,cur.v).then(x=>{if(cur&&cur.f===f){cur.x=x;const P=$('#panel'),sx=P.querySelector('.seasons')?.scrollLeft||0;drawSheet(true);const se=P.querySelector('.seasons');if(se)se.scrollLeft=sx}},()=>{if(cur&&cur.f===f){cur.x={vids:[],cast:[],sp:{},fail:1};drawSheet(true)}});
   if(cur&&cur.f===f){
     if(f.type==='tv'&&cur.v){const ss=seasonList(cur.v);const p=progress(f,cur.v);cur.season=(p.next?p.next[0]:null)??(cur.v.last?.[0])??ss[ss.length-1];await loadSeason()}
@@ -3071,7 +3109,7 @@ function drawSheet(keepScroll){
     side=v?`<div class="bigrate">${v.vote?`<span class="stars" style="--p:${Math.round(v.vote*10)}%" aria-label="${st} de 5 estrellas"></span><span><b>${String(st).replace('.',',')}</b> <span class="muted small">${esc(v.vote.toFixed(1).replace('.',','))}/10${v.votes?' · '+v.votes.toLocaleString('es-ES')+' votos':''}</span></span>`:'<span class="muted small">Sin puntuación todavía</span>'}</div>
       <dl class="bigfacts">${v.world||v.first?`<dt>Estreno</dt><dd>${fd(v.world||v.first)}</dd>`:''}${f.type==='tv'&&v.ns?`<dt>Temporadas</dt><dd>${v.ns} · ${v.ne} cap.</dd>`:''}${f.type==='tv'&&v.lastAir?`<dt>Final</dt><dd>${fd(v.lastAir)}</dd>`:''}${v.runtime?`<dt>Duración</dt><dd>${Math.floor(v.runtime/60)} h ${v.runtime%60} min</dd>`:''}${(v.g||[]).some(g=>GEN[g])?`<dt>Género</dt><dd>${esc((v.g||[]).map(g=>GEN[g]).filter(Boolean).slice(0,2).join(', '))}</dd>`:''}</dl>`
       :'<div class="sk skl" style="height:16px;margin-top:10px"></div><div class="sk skl" style="width:70%;height:16px"></div>'}
-  let h=`<div class="grab" aria-hidden="true"></div><div class="ph-top">${img(f.poster,'ph')}<div><h2>${fol?`<span class="dot" style="--c:${colOf(f)}"></span>`:''}${esc(f.name)}</h2><div class="muted small">${esc([kindN(f,v),f.year,v?.status].filter(Boolean).join(' · '))}</div>${side}<div>${(v?.provs||[]).map(p=>`<a class="tag ptag" href="${esc(provUrl(p,f,v))}" target="_blank" rel="noopener" aria-label="Ver en ${esc(p)}">${esc(p)} ›</a>`).join('')}</div>
+  let h=`<div class="grab" aria-hidden="true"></div><div class="ph-top">${img(f.poster,'ph')}<div><h2>${fol?`<span class="dot" style="--c:${colOf(f)}"></span>`:''}${esc(f.name)}</h2><div class="muted small">${esc([kindN(f,v),f.year,v?.status].filter(Boolean).join(' · '))}</div>${side}<div>${(v?.provs||[]).map(p=>`<a class="tag ptag" data-pvn="${esc(p)}" href="${esc(provUrl(p,f,v))}" target="_blank" rel="noopener" aria-label="Ver en ${esc(p)}">${esc(p)} ›</a>`).join('')}</div>
     ${big?'':btns}</div>${big?btns:''}
     <button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pbody">${myNoteHTML(f,v)}`;
   if(!v&&!cur.err)h+='<div class="sk skl" style="height:16px"></div><div class="sk skl" style="width:80%;height:16px"></div><div class="sk skl" style="width:60%;height:16px"></div>';
@@ -3224,6 +3262,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.66.0',items:['Al tocar la plataforma en la ficha se busca el enlace exacto de esa serie o película (vía JustWatch), así llegas directamente a ella y no al buscador.','En el iPhone, Netflix, Prime Video, Disney+, Crunchyroll y YouTube se intentan abrir en su app; si no la tienes instalada, se abre la web del título.','Funciona igual en el modo anime.']},
  {v:'1.65.0',items:['Inicio renovado: «Tu año en pantalla» ahora es una tarjeta roja destacada, con los estrenos más populares del año desfilando de fondo.','La ruleta «¿No sabes qué ver?» pasa al centro de la barra inferior, como botón redondo destacado: está siempre a mano desde cualquier pantalla.']},
  {v:'1.64.0',items:['En la ficha, toca la plataforma (Netflix, Prime Video, Disney+…) y te lleva a ella con el título ya buscado. En el iPhone, si tienes la app instalada, suele abrirse directamente.','Las plataformas sin buscador enlazable te llevan a JustWatch, desde donde se abre el título exacto.']},
  {v:'1.63.0',items:['«Los grandes del año» y las 10 mejores de tu resumen anual pueden ordenarse por las notas de la gente en IMDb, Letterboxd, Rotten Tomatoes, Trakt y Metacritic. Solo tienes que pegar tu clave gratuita de MDBList en Ajustes.','Cada título de la lista muestra sus notas (por ejemplo, IMDb 7,8 · Letterboxd 3,9 · RT 92%).','La lista de candidatos es más amplia, para que no se quede fuera ningún estreno grande.']},
