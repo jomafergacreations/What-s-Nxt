@@ -1230,7 +1230,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.66.2';
+const VERSION='1.66.3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -3044,9 +3044,13 @@ async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),
     strip.innerHTML=frames.map(u=>`<div style="background-image:url('${esc(u)}')"></div>`).join('');
     void strip.offsetWidth;
     const red=matchMedia('(prefers-reduced-motion: reduce)').matches,end=-(frames.length-1)*100;
-    await new Promise(ok=>{if(red){strip.style.transform=`translateY(${end}%)`;return ok()}
-      st.classList.add('spin');strip.style.transition='transform 4.2s cubic-bezier(.12,.7,.15,1)';strip.style.transform=`translateY(${end}%)`;
-      setTimeout(()=>st.classList.remove('spin'),2800);const fin=()=>{strip.removeEventListener('transitionend',fin);ok()};strip.addEventListener('transitionend',fin);setTimeout(fin,4500)});
+    /* el giro se hace con la API de animaciones (no con transition): en el iPhone, al volver a tirar, Safari a veces se saltaba la
+       transición porque el cambio de fotogramas y el de posición caían en el mismo instante y la ruleta aparecía ya parada (fallo reportado) */
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    if(red){strip.style.transform=`translateY(${end}%)`}
+    else{st.classList.add('spin');setTimeout(()=>st.classList.remove('spin'),2800);
+      const an=strip.animate([{transform:'translateY(0)'},{transform:`translateY(${end}%)`}],{duration:4200,easing:'cubic-bezier(.12,.7,.15,1)',fill:'forwards'});
+      await Promise.race([an.finished.catch(()=>{}),new Promise(r=>setTimeout(r,4600))]);strip.style.transform=`translateY(${end}%)`;an.cancel()}
     if(!$('#rstage'))return;
     st.classList.add('landed');
     if(!red)for(let i=0;i<18;i++){const sp=document.createElement('span');sp.className='rspark';const a=Math.random()*Math.PI*2,r=120+Math.random()*90;
@@ -3271,6 +3275,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.66.3',items:['Arreglado: al tirar otra vez en la ruleta, a veces no se veía girar y aparecía ya parada.']},
  {v:'1.66.2',items:['Si no se encuentra el enlace exacto de la plataforma, en lugar de su buscador (que en algunas, como HBO Max, se quedaba vacío) se abre la página «Dónde ver» de ese título: un toque en la plataforma y llegas a la película o serie exacta.']},
  {v:'1.66.1',items:['Cambiar de pestaña en la barra inferior es más natural: la pantalla nueva entra desde el lado de la pestaña que pulsas (derecha o izquierda) con un fundido suave, en vez del barrido fijo hacia la derecha.']},
  {v:'1.66.0',items:['Al tocar la plataforma en la ficha se busca el enlace exacto de esa serie o película (vía JustWatch), así llegas directamente a ella y no al buscador.','En el iPhone, Netflix, Prime Video, Disney+, Crunchyroll y YouTube se intentan abrir en su app; si no la tienes instalada, se abre la web del título.','Funciona igual en el modo anime.']},
