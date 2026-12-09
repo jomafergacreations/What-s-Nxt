@@ -1023,6 +1023,10 @@ button:active{transform:scale(.96)}
 .big .thumb{width:64px;aspect-ratio:2/3;height:auto;object-fit:cover;border-radius:8px;background:var(--panel2)}
 .big .t{display:flex;flex-direction:column;gap:3px;line-height:1.25;min-width:0}
 .big .t b{font-size:16px}
+.pvls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
+.pvl{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.pvl:active,.ptag:active{transform:scale(.96)}
+a.ptag{text-decoration:none;color:inherit}
 .big .mrt{color:var(--gold,#f5c518);font-weight:700;font-variant-numeric:tabular-nums}
 .big .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.big .tags:empty{display:none}
 .big .tag.on{background:var(--red);color:#fff;border-color:var(--red)}
@@ -1191,7 +1195,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.63.0';
+const VERSION='1.64.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1284,6 +1288,16 @@ function provBase(n){n=String(n||'').trim();
   n=n.replace(/\s+(standard|basic|básico|premium)?\s*with ads$/i,'').replace(/\s+(amazon|apple tv|roku premium|prime video)\s+channels?$/i,'').replace(/\s+(ficci[oó]n total|deportes|plus total|total|kids)$/i,'').replace(/\s+(standard|basic|premium)$/i,'').trim();
   if(/^movistar\s*(plus|\+)/i.test(n))n='Movistar Plus+';if(/^(hbo\s*)?max$/i.test(n))n='HBO Max';if(/^atres ?player/i.test(n))n='Atresplayer';if(/^skyshowtime/i.test(n))n='SkyShowtime';
   return PN[n]||n}
+/* pedido del usuario: tocar la plataforma en la ficha lleva a ella. Las plataformas no dan enlaces públicos a cada título,
+   así que se abre su buscador con el título (en iPhone, si la app está instalada, iOS suele abrirla directamente).
+   Las que no tienen buscador con enlace fiable van a JustWatch, que lleva a la página exacta del título en esa plataforma. */
+const PURL=[[/^netflix/i,'https://www.netflix.com/search?q='],[/^prime video|amazon/i,'https://www.primevideo.com/search?phrase='],
+  [/^disney/i,'https://www.disneyplus.com/search?q='],[/^hbo max|^max$/i,'https://play.hbomax.com/search?q='],
+  [/^apple tv/i,'https://tv.apple.com/es/search?term='],[/^crunchyroll/i,'https://www.crunchyroll.com/es/search?q='],
+  [/^youtube/i,'https://www.youtube.com/results?search_query=']];
+function provUrl(n,f,v){const q=encodeURIComponent(f.name||v?.orig||''),x=PURL.find(([r])=>r.test(n));
+  return x?x[1]+q:'https://www.justwatch.com/es/buscar?q='+q}
+function provLinks(f,v){return v.provs.map(n=>`<a class="pvl" href="${esc(provUrl(n,f,v))}" target="_blank" rel="noopener" aria-label="Ver «${esc(f.name)}» en ${esc(n)}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>${esc(n)}</a>`).join('')}
 function provNames(wp){const r=wp?.results?.[S.region];return r?[...new Set((r.flatrate||[]).concat(r.free||[],r.ads||[]).map(p=>provBase(p.provider_name)))]:[]}
 const MZG={Horror:27,'Science-Fiction':878,Fantasy:14,Supernatural:14,Anime:16,Comedy:35,Crime:80,Thriller:53,Mystery:9648,Drama:18,Romance:10749,Action:28,Adventure:12,Espionage:53};
 function tmdbMeta(v,d,kw){
@@ -3015,7 +3029,7 @@ function drawSheet(keepScroll){
     side=v?`<div class="bigrate">${v.vote?`<span class="stars" style="--p:${Math.round(v.vote*10)}%" aria-label="${st} de 5 estrellas"></span><span><b>${String(st).replace('.',',')}</b> <span class="muted small">${esc(v.vote.toFixed(1).replace('.',','))}/10${v.votes?' · '+v.votes.toLocaleString('es-ES')+' votos':''}</span></span>`:'<span class="muted small">Sin puntuación todavía</span>'}</div>
       <dl class="bigfacts">${v.world||v.first?`<dt>Estreno</dt><dd>${fd(v.world||v.first)}</dd>`:''}${f.type==='tv'&&v.ns?`<dt>Temporadas</dt><dd>${v.ns} · ${v.ne} cap.</dd>`:''}${f.type==='tv'&&v.lastAir?`<dt>Final</dt><dd>${fd(v.lastAir)}</dd>`:''}${v.runtime?`<dt>Duración</dt><dd>${Math.floor(v.runtime/60)} h ${v.runtime%60} min</dd>`:''}${(v.g||[]).some(g=>GEN[g])?`<dt>Género</dt><dd>${esc((v.g||[]).map(g=>GEN[g]).filter(Boolean).slice(0,2).join(', '))}</dd>`:''}</dl>`
       :'<div class="sk skl" style="height:16px;margin-top:10px"></div><div class="sk skl" style="width:70%;height:16px"></div>'}
-  let h=`<div class="grab" aria-hidden="true"></div><div class="ph-top">${img(f.poster,'ph')}<div><h2>${fol?`<span class="dot" style="--c:${colOf(f)}"></span>`:''}${esc(f.name)}</h2><div class="muted small">${esc([kindN(f,v),f.year,v?.status].filter(Boolean).join(' · '))}</div>${side}<div>${(v?.provs||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}</div>
+  let h=`<div class="grab" aria-hidden="true"></div><div class="ph-top">${img(f.poster,'ph')}<div><h2>${fol?`<span class="dot" style="--c:${colOf(f)}"></span>`:''}${esc(f.name)}</h2><div class="muted small">${esc([kindN(f,v),f.year,v?.status].filter(Boolean).join(' · '))}</div>${side}<div>${(v?.provs||[]).map(p=>`<a class="tag ptag" href="${esc(provUrl(p,f,v))}" target="_blank" rel="noopener" aria-label="Ver en ${esc(p)}">${esc(p)} ›</a>`).join('')}</div>
     ${big?'':btns}</div>${big?btns:''}
     <button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pbody">${myNoteHTML(f,v)}`;
   if(!v&&!cur.err)h+='<div class="sk skl" style="height:16px"></div><div class="sk skl" style="width:80%;height:16px"></div><div class="sk skl" style="width:60%;height:16px"></div>';
@@ -3044,7 +3058,7 @@ function drawSheet(keepScroll){
      }else if(v.world)w+=`<p><b>Estreno original${o?' ('+esc(o)+')':''}:</b> ${fd(v.world)}</p>`;
      if(v.cont)w+=`<p><b>Continúa como «${esc(v.cont.name)}»:</b> desde la temporada ${v.cont.off+1}. <span class="muted">Se estrenó con otro título y las bases de datos la tratan como serie aparte; aquí la ves unida como una temporada más.</span></p>`;
      {const B=f.type==='tv'&&contFrom(f,v);if(B)w+=`<p><b>Es la continuación de «${esc(B.es)}».</b> <span class="muted">Si sigues «${esc(B.es)}», ya la tienes unida allí como una temporada más.</span></p>`}
-     w+=`<p><b>En España:</b> ${v.provs.length?esc(v.provs.join(', ')):'aún no está en ninguna plataforma de suscripción'}${f.type==='tv'&&v.provs.length?'. <span class="muted">Las plataformas no publican la fecha de cada capítulo en España; suelen subirlos el mismo día o unos días o semanas después.</span>':''}</p>`;
+     w+=`<p><b>En España:</b> ${v.provs.length?`<span class="pvls">${provLinks(f,v)}</span>`:'aún no está en ninguna plataforma de suscripción'}${f.type==='tv'&&v.provs.length?'<span class="muted">Las plataformas no publican la fecha de cada capítulo en España; suelen subirlos el mismo día o unos días o semanas después.</span>':''}</p>`;
      if(f.type==='movie'&&isAni(v)){const m=cur.mal;w+=m?.movie?`<p><b>Canon:</b> <span class="tag ${CANL[m.c][1]}">${CANL[m.c][0]}</span>${m.par?` <span class="muted">· de «${esc(m.par)}»</span>`:''}</p>`:m&&!m.movie?'':'<p class="muted small">Comprobando si es canónica…</p>'}
      h+=`<div class="box" style="padding:14px 16px;margin:8px 0 14px"><h3 style="font-size:22px">Dónde y cuándo</h3>${w}</div>`;}
     let TR='',CA='',EP='',RC='';
@@ -3168,6 +3182,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.64.0',items:['En la ficha, toca la plataforma (Netflix, Prime Video, Disney+…) y te lleva a ella con el título ya buscado. En el iPhone, si tienes la app instalada, suele abrirse directamente.','Las plataformas sin buscador enlazable te llevan a JustWatch, desde donde se abre el título exacto.']},
  {v:'1.63.0',items:['«Los grandes del año» y las 10 mejores de tu resumen anual pueden ordenarse por las notas de la gente en IMDb, Letterboxd, Rotten Tomatoes, Trakt y Metacritic. Solo tienes que pegar tu clave gratuita de MDBList en Ajustes.','Cada título de la lista muestra sus notas (por ejemplo, IMDb 7,8 · Letterboxd 3,9 · RT 92%).','La lista de candidatos es más amplia, para que no se quede fuera ningún estreno grande.']},
  {v:'1.62.4',items:['Lo más importante del año es ahora a nivel mundial: una película o serie que solo es popular en un país ya no se cuela. Lo que entra por popularidad tiene que estrenarse o verse en muchos países.']},
  {v:'1.62.3',items:['Desde el 1 de enero el año anterior queda cerrado: su lista de lo más importante se congela tal como estaba el 31 de diciembre y ya no cambia.']},
