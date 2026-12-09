@@ -1186,7 +1186,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.62.3';
+const VERSION='1.62.4';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2763,7 +2763,7 @@ function wrGo(i,first){const w=WR;if(!w||!w.L)return;i=Math.max(0,Math.min(w.n-1
    El año en curso se recalcula cada día hasta el 31 de diciembre. Decisión del usuario: desde el 1 de enero ese año está CERRADO:
    su lista queda congelada tal cual estaba y no se recalcula nunca más (pruneCache no la borra). */
 const rrf=(...r)=>r.reduce((a,x)=>a+(x>=0?1/(20+x):0),0);
-async function bigList(Y,A){const K=40,ck='big4:'+(A?'a':'n')+':'+Y,c=S.cache[ck],now=new Date(),nowY=now.getFullYear();
+async function bigList(Y,A){const K=40,ck='big5:'+(A?'a':'n')+':'+Y,c=S.cache[ck],now=new Date(),nowY=now.getFullYear();
   if(c&&c.v&&(Y<nowY||Date.now()-c.t<864e5))return c.v;
   const ani=A?{with_genres:16,with_original_language:'ja'}:{},ok=r=>(A||!isAniR(r))&&r.poster_path;
   const pages=async(path,p,n)=>{const out=[];for(let pg=1;pg<=n;pg++){const d=await tmdb(path,{...p,page:pg,...ani});out.push(...(d.results||[]).filter(ok));if(pg>=(d.total_pages||1))break}return out};
@@ -2773,6 +2773,12 @@ async function bigList(Y,A){const K=40,ck='big4:'+(A?'a':'n')+':'+Y,c=S.cache[ck
   const Q4=Y+'-10-01';
   const MM=new Map();mv.forEach((r,i)=>MM.set(r.id,{r,v:i,p:-1}));mp.forEach((r,i)=>{const x=MM.get(r.id);if(x)x.p=i;else MM.set(r.id,{r,v:-1,p:i})});
   /* lo estrenado (o por estrenar) en el último trimestre aún no ha podido acumular votos: se le supone el mismo puesto que en popularidad */
+  /* relevancia GLOBAL (decisión del usuario: se coló una peli muy seguida solo en Turquía): lo que entra solo por popularidad
+     tiene que estrenarse en al menos 8 países; si no, fuera */
+  const po=[...MM.values()].filter(x=>x.v<0).sort((a,b)=>a.p-b.p).slice(0,30);
+  for(let i=0;i<po.length;i+=6){const rd=await Promise.all(po.slice(i,i+6).map(x=>tmdb('/movie/'+x.r.id+'/release_dates').catch(()=>null)));
+    rd.forEach((d,j)=>{const n=(d?.results||[]).length;if(n<8)MM.delete(po[i+j].r.id)})}
+  for(const x of MM.values())if(x.v<0&&!po.includes(x))MM.delete(x.r.id);
   for(const x of MM.values())if(x.v<0&&(x.r.release_date||'')>=Q4)x.v=x.p;
   const m=[...MM.values()].map(x=>({x,sc:rrf(x.v,x.p)})).sort((a,b)=>b.sc-a.sc).slice(0,K).map(({x,sc})=>({...fromTmdb(x.r,'movie'),date:x.r.release_date||'',pop:x.r.popularity||0,g:x.r.genre_ids||[],sc}));
   /* series: con temporada (nueva o no) estrenada ese año */
@@ -2782,12 +2788,14 @@ async function bigList(Y,A){const K=40,ck='big4:'+(A?'a':'n')+':'+Y,c=S.cache[ck
   const tr=await pages('/discover/tv',{sort_by:'popularity.desc',...tq,'air_date.gte':Q4},2),rec=new Map(tr.map((r,i)=>[r.id,i]));
   const TM=new Map();tp.forEach((r,i)=>TM.set(r.id,{r,v:-1,p:i}));tv.forEach((r,i)=>{const x=TM.get(r.id);if(x)x.v=i;else TM.set(r.id,{r,v:i,p:-1})});
   tr.forEach((r,i)=>{if(!TM.has(r.id))TM.set(r.id,{r,v:-1,p:i})});
-  for(const [id,x] of TM)if(x.v<0&&rec.has(id))x.v=x.p<0?rec.get(id):x.p;
+  for(const [id,x] of TM){x.po=x.v<0;if(x.v<0&&rec.has(id))x.v=x.p<0?rec.get(id):x.p}
   const cand=[...TM.values()].map(x=>({...x,sc:rrf(x.v,x.p)})).sort((a,b)=>b.sc-a.sc).slice(0,70);
   const s=[];
   for(let i=0;i<cand.length&&s.length<K;i+=6){
-    const ds=await Promise.all(cand.slice(i,i+6).map(x=>tmdb('/tv/'+x.r.id).catch(()=>null)));
-    ds.forEach((d,j)=>{if(!d||s.length>=K)return;const {r,sc}=cand[i+j];
+    const ds=await Promise.all(cand.slice(i,i+6).map(x=>tmdb('/tv/'+x.r.id,x.po?{append_to_response:'watch/providers'}:{}).catch(()=>null)));
+    ds.forEach((d,j)=>{if(!d||s.length>=K)return;const {r,sc,po}=cand[i+j];
+      /* serie que entra solo por popularidad: debe verse en al menos 8 países o tener muchos votos (relevancia global) */
+      if(po&&Object.keys(d['watch/providers']?.results||{}).length<8&&(d.vote_count||0)<200)return;
       const se=(d.seasons||[]).filter(x=>x.season_number>0&&String(x.air_date||'').startsWith(String(Y))).sort((a,b)=>a.season_number-b.season_number)[0];
       if(!se||se.season_number>=10)return;
       s.push({...fromTmdb(r,'tv'),sn:se.season_number,date:se.air_date,pop:r.popularity||0,g:r.genre_ids||[],sc,nw:se.season_number===1&&String(d.first_air_date||'').startsWith(String(Y)),fin:d.status==='Ended'&&se.season_number>1&&se.season_number===d.number_of_seasons})})}
@@ -3102,6 +3110,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.62.4',items:['Lo más importante del año es ahora a nivel mundial: una película o serie que solo es popular en un país ya no se cuela. Lo que entra por popularidad tiene que estrenarse o verse en muchos países.']},
  {v:'1.62.3',items:['Desde el 1 de enero el año anterior queda cerrado: su lista de lo más importante se congela tal como estaba el 31 de diciembre y ya no cambia.']},
  {v:'1.62.2',items:['«Tu año en pantalla» y «Los grandes del año» tienen en cuenta los grandes estrenos de diciembre, también los que aún están por llegar ese mes. El ranking mezcla lo más votado con lo más popular del momento, así lo reciente no queda por detrás, y se actualiza cada día hasta el 31 de diciembre.']},
  {v:'1.62.1',items:['Al mantener pulsado ya no se selecciona el texto en ninguna parte de la app (salvo en los campos donde escribes).']},
@@ -3490,7 +3499,7 @@ function pruneCache(){try{const C=S.cache||{},now=Date.now(),keep=new Set(S.foll
     if(k.startsWith('mb:')){delete C[k];n++;continue} /* restos de la pestaña Música (quitada en 1.56.1) */
     if(k.startsWith('season:')){if(e&&e.t&&now-e.t>30*864e5&&!ids.has(k.split(':')[1])){delete C[k];n++}continue}
     if(keep.has(k))continue;
-    if(k.startsWith('big4:')&&+k.split(':')[2]<new Date().getFullYear())continue; /* años cerrados: lista congelada */
+    if(/^big\d:/.test(k)&&+k.split(':')[2]<new Date().getFullYear())continue; /* años cerrados: lista congelada */
     if(e&&typeof e==='object'&&!Array.isArray(e)&&e.t&&now-e.t>30*864e5){delete C[k];n++}}
   const col=Object.keys(C).filter(k=>k.startsWith('col:')&&!pos.has(k.slice(4)));if(col.length>300)for(const k of col.slice(0,col.length-300)){delete C[k];n++}
   if(n)saveLocal()}catch(e){}}
