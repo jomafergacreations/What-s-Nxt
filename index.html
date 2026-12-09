@@ -846,6 +846,66 @@ button:active{transform:scale(.96)}
 @keyframes lift{to{transform:translateY(-100%)}}
 }
 @media(prefers-reduced-motion:reduce){#splash{display:none}}
+/* Tu año en pantalla (tipo Wrapped) */
+.wrbtn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;margin:-6px 0 18px;padding:12px 14px;text-align:left;white-space:normal;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink)}
+.wrbtn .wic{display:flex;align-items:flex-end;gap:3px;width:40px;height:40px;padding:8px 8px 9px;border-radius:12px;background:color-mix(in srgb,var(--red) 16%,transparent)}
+.wrbtn .wic i{flex:1;border-radius:2px;background:var(--red)}
+.wrbtn b{display:block;font-size:15px}.wrbtn .muted{display:block}
+.wrbtn .chev{font-size:24px;color:var(--soft)}
+.panel.wrp{display:flex;flex-direction:column}
+.wrp .pbody{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.wrp .dhead p{max-width:52ch}
+.wyears{display:flex;gap:6px;overflow-x:auto;padding:4px 20px 12px;scrollbar-width:none;flex:none}
+.wyears::-webkit-scrollbar,.wrs::-webkit-scrollbar{display:none}
+.wyears button{flex:none;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.wyears button.on{background:var(--red);border-color:var(--red);color:#fff}
+.wrs{flex:1;min-height:340px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 20px;scroll-padding:0 20px;scrollbar-width:none;overscroll-behavior-x:contain}
+.wsl{position:relative;flex:0 0 100%;border:1px solid rgb(255 255 255/.06);scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:0;padding:24px 22px;border-radius:24px;overflow:hidden auto;justify-content:safe center;color:#fff;background:#16161c}
+.wsl>*{position:relative;z-index:1}
+.wsl::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none}
+.wload{background:var(--panel);color:var(--ink);align-items:center;text-align:center}
+.w1{background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--red) 75%,#ffd23f) 0%,var(--red) 40%,color-mix(in srgb,var(--red) 40%,#1a0526) 100%)}
+.w2{background:radial-gradient(90% 70% at 50% 38%,color-mix(in srgb,var(--red) 38%,#16161c) 0%,#101015 70%);align-items:center;text-align:center}
+.w3{background:linear-gradient(160deg,#1d1a3a 0%,#121018 70%)}
+.w4{background:radial-gradient(100% 80% at 50% 30%,#3a2a08 0%,#121010 75%);align-items:center;text-align:center}
+.w5{background:linear-gradient(180deg,#1a1a22 0%,#101014 100%)}
+.wk{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.wh{margin:0;font-family:'Big Shoulders Display','Big Shoulders',system-ui,sans-serif;font-size:clamp(44px,14vw,76px);line-height:.92;text-transform:uppercase;color:#fff}
+.wp{margin:0;font-size:17px;line-height:1.4}.wp b{font-size:1.15em}
+.wq{margin:0;font-size:14px;opacity:.75}
+.whint{position:absolute!important;right:20px;bottom:16px;font-size:13px;font-weight:700;opacity:.8;animation:whint 1.8s ease-in-out infinite}
+@keyframes whint{50%{transform:translateX(5px)}}
+.wcol{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;max-width:330px}
+.wcol img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;box-shadow:0 8px 18px -8px rgb(0 0 0/.6);transform:rotate(calc((var(--i) - 4) * .8deg))}
+.wrw{position:relative;width:min(220px,52vw);aspect-ratio:1;display:grid;place-items:center}
+.wring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.wring circle{fill:none;stroke:rgb(255 255 255/.12);stroke-width:10}
+.wring .on{stroke:var(--red);stroke-linecap:round;stroke-dasharray:var(--c);stroke-dashoffset:var(--c);transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1) .1s}
+.wsl.seen .wring .on{stroke-dashoffset:var(--o)}
+.wpc{font-family:'Big Shoulders Display','Big Shoulders',system-ui,sans-serif;font-size:clamp(52px,16vw,74px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.wmini{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.wmini button{width:38px;padding:0;border:0;border-radius:6px;overflow:hidden;background:rgb(255 255 255/.1)}
+.wmini img,.wmini span{display:block;width:38px;aspect-ratio:2/3;object-fit:cover;font-size:8px;overflow:hidden}
+.wmore{align-self:center;font-size:13px;font-weight:700;opacity:.8}
+.wbars{display:grid;gap:10px}
+.wbar{position:relative;display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:0 14px;border-radius:12px;background:rgb(255 255 255/.07);overflow:hidden}
+.wbar::before{content:"";position:absolute;inset:0 auto 0 0;width:0;background:color-mix(in srgb,var(--red) 70%,transparent);border-radius:12px;transition:width .9s cubic-bezier(.2,.8,.2,1) calc(.15s + var(--i) * .1s)}
+.wsl.seen .wbar::before{width:var(--w)}
+.wbar>*{position:relative}
+.wbest{display:flex;flex-direction:column;align-items:center;gap:10px;padding:0;border:0;background:none;color:#fff}
+.wbest img{width:min(190px,46vw);aspect-ratio:2/3;object-fit:cover;border-radius:14px;box-shadow:0 18px 40px -14px rgb(255 190 60/.45)}
+.wbest b{font-size:22px;line-height:1.15}
+.wstars{font-size:24px;letter-spacing:2px;color:#ffc93c}.wstars i{font-style:normal;color:rgb(255 255 255/.18)}
+.wmiss{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.wmiss button{display:flex;flex-direction:column;gap:3px;padding:0;border:0;background:none;color:#fff;text-align:left;min-width:0}
+.wmiss img,.wmiss .ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:rgb(255 255 255/.08)}
+.wmiss .small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2}
+.wmiss .muted{color:rgb(255 255 255/.6)}
+.wdots{display:flex;justify-content:center;gap:6px;padding:12px 0 2px;flex:none}
+.wdots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .3s,background .3s}
+.wdots i.on{width:20px;background:var(--red)}
+@media (min-width:900px){.wrs{min-height:520px}}
+:root.ani .wh{font-size:clamp(34px,10vw,52px);line-height:1.05}
 </style>
 </head>
 <body>
@@ -887,6 +947,7 @@ button:active{transform:scale(.96)}
   <section class="view" id="v-inicio">
     <div class="hello"><h2 id="hi">Hola</h2><p class="muted" id="hisum"></p></div>
     <div class="duo"><button class="rndbtn" data-rnd type="button"><span class="rdice" aria-hidden="true"><svg width="34" height="34"><use href="#i-dice"/></svg></span><span><b>¿No sabes <em>qué ver?</em></b><span class="small rsub">Pulsa y la ruleta te elige algo de tus plataformas</span></span><span class="rreel" aria-hidden="true"><span class="rr"><svg><use href="#t-cat"/></svg><svg><use href="#t-home"/></svg><svg><use href="#i-dice"/></svg><svg><use href="#t-cat"/></svg></span></span></button><button class="stbtn stduo" data-start type="button"><span>✦</span><span><b>Quiero empezar a ver anime</b><span class="muted small">Los más recomendados para empezar, por género, duración y época</span></span><span class="chev" aria-hidden="true">›</span></button></div>
+    <button class="wrbtn" data-wrap type="button"><span class="wic" aria-hidden="true"><i style="height:45%"></i><i style="height:100%"></i><i style="height:70%"></i></span><span><b>Tu año en pantalla</b><span class="muted small">Qué has visto de lo que se estrenó cada año</span></span><span class="chev" aria-hidden="true">›</span></button>
     <div id="h-chg"></div>
     <div id="h-hero"></div>
     <div id="h-pending"></div>
@@ -983,7 +1044,7 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-const VERSION='1.58.2';
+const VERSION='1.59.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1442,11 +1503,11 @@ async function topicParts(U){
 function sextraHTML(us,ts){if(!us.length&&!ts.length)return '';
   return `<div class="sx-row">${us.map(U=>`<button class="ucard" data-su="${esc(U.id)}">${ico('i-cat',22)}<span><b>${esc(U.name)}</b><span class="muted small">Universo · ${U.kwq?'todas sus películas y series':U.items.length+' títulos en orden'}</span></span></button>`).join('')}${ts.map((T,i)=>`<button class="ucard tp" data-st="${i}">${ico('i-search',20)}<span><b>${esc(T.name)}</b><span class="muted small">Tema · películas y series</span></span></button>`).join('')}</div>`}
 let SX={u:[],t:[]},SP=[];
-let UV=null;
+let UV=null,WR=null;/* WR: «Tu año en pantalla» */
 async function universeSheet(U,back){
   if(!SWAPPING)navPush();
   if(swapGo(()=>universeSheet(U,back)))return;
-  UV={U,back,mode:UV&&UV.U===U?UV.mode:'rec',res:null};cur=null;PV=null;
+  UV={U,back,mode:UV&&UV.U===U?UV.mode:'rec',res:null};cur=null;PV=null;WR=null;
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawUniverse();
   try{UV.res=U.topic?(S.key?await topicParts(U):[]):U.coll?await collParts(U):U.kwq?await kwParts(U):await resolveU(U);
     /* universos y temas son de series y películas normales: fuera el anime (las sagas de una película anime sí son anime) */
@@ -1507,7 +1568,7 @@ async function personSheet(id,back,seed){
   if(!SWAPPING)navPush();
   if(swapGo(()=>personSheet(id,back,seed)))return;
   if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
-  cur=null;UV=null;PV={id:+id,back,seed:seed||{},p:null,tab:'all',bio:0};
+  cur=null;UV=null;WR=null;PV={id:+id,back,seed:seed||{},p:null,tab:'all',bio:0};
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawPerson();$('#panel').scrollTop=0;
   try{const p=await personInfo(+id);if(PV&&PV.id===+id){PV.p=p;drawPerson()}}catch(e){if(PV&&PV.id===+id){PV.err=e.message;drawPerson()}}
 }
@@ -2186,10 +2247,10 @@ let SWAPPING=false,SWAPBACK=false;
    (pestaña, temporada, datos cargados y scroll), sin recargar ni cerrar la hoja */
 let NAV=[];
 function navPush(){const sh=$('#sheet');if(sh.hidden||sh.classList.contains('closing')){NAV=[];return}
-  if(cur||PV||UV){NAV.push({cur,PV,UV,top:$('#panel').scrollTop});if(NAV.length>25)NAV.shift()}}
+  if(cur||PV||UV||WR){NAV.push({cur,PV,UV,WR,top:$('#panel').scrollTop});if(NAV.length>25)NAV.shift()}}
 function navBack(){const s=NAV.pop();if(!s)return false;const P=$('#panel');
-  const go=()=>{P.style.cssText='';P.classList.remove('drag');$('#sheet .scrim').style.cssText='';cur=s.cur;PV=s.PV;UV=s.UV;
-    const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');if(PV)drawPerson();else if(UV)drawUniverse();else drawSheet();P.scrollTop=s.top};
+  const go=()=>{P.style.cssText='';P.classList.remove('drag');$('#sheet .scrim').style.cssText='';cur=s.cur;PV=s.PV;UV=s.UV;WR=s.WR||null;
+    const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');if(PV)drawPerson();else if(UV)drawUniverse();else if(WR)drawWrapped();else drawSheet();P.scrollTop=s.top};
   SWAPBACK=true;if(!swapGo(go))go();return true}
 function swapGo(fn){const sh=$('#sheet'),root=document.documentElement;
   if(SWAPPING||sh.hidden||sh.classList.contains('closing')||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){SWAPBACK=false;return false}
@@ -2201,7 +2262,7 @@ async function openSheet(f){
   if(swapGo(()=>openSheet(f)))return;
   /* volver a la ficha de la que se salió (actor, universo): se recupera tal cual estaba, con su pestaña y su scroll, sin recargar */
   if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
-  UV=null;PV=null;cur={f,v:null,season:null,eps:null};
+  UV=null;PV=null;WR=null;cur={f,v:null,season:null,eps:null};
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
   drawSheet();
   try{cur.v=await info(f)}catch(e){cur.err=e.message}
@@ -2413,6 +2474,93 @@ async function stResolve(x){if(x.f)return x.f;const ck='st:'+x.q,c=S.cache[ck];
   x.f=fromTmdb(r,x.t);x.f.ani=true;S.cache[ck]={t:Date.now(),v:x.f};saveLocal();return x.f}
 document.addEventListener('click',e=>{if(e.target.closest('[data-start]'))startSheet()});
 /* «¿No sabes qué ver?»: ruleta de series y películas de las plataformas del usuario */
+/* ---------- Tu año en pantalla (tipo Wrapped, pedido del usuario). Se calcula sobre lo ESTRENADO cada año, no sobre lo que se
+   registró en la app (así vale también para una cuenta nueva): las N películas y series nuevas con más votos en TMDB de ese año
+   y cuántas de ellas tiene marcadas como vistas. Respeta el modo anime (anime solo anime; normal sin anime). Caché 'wr:' */
+const WRN={m:100,s:50},WRA={m:20,s:40};
+const wrNow=()=>{const d=new Date();return d.getMonth()<1?d.getFullYear()-1:d.getFullYear()};
+const wrT=t=>nrmT(t).replace(/[^a-z0-9]/g,'');
+async function wrList(Y,A){const ck='wr:'+(A?'a':'n')+':'+Y,c=S.cache[ck],nowY=new Date().getFullYear();
+  if(c&&c.v&&Date.now()-c.t<(Y>=nowY?2:30)*864e5)return c.v;
+  const N=A?WRA:WRN,out={m:[],s:[]};
+  for(const [t,key] of [['movie','m'],['tv','s']]){
+    const p={sort_by:'vote_count.desc','vote_count.gte':t==='movie'?20:10,include_adult:false};
+    if(t==='movie')p.primary_release_year=Y;else{p.first_air_date_year=Y;p.without_genres='10763,10764,10767'}
+    if(A){p.with_genres=16;p.with_original_language='ja'}
+    for(let pg=1;pg<=8&&out[key].length<N[key];pg++){const d=await tmdb('/discover/'+t,{...p,page:pg});
+      for(const r of d.results||[]){if(out[key].length>=N[key])break;if(!A&&isAniR(r))continue;
+        out[key].push({id:r.id,type:t,name:r.title||r.name||'',o:r.original_title||r.original_name||'',year:String(Y),poster:r.poster_path?IMG+'w342'+r.poster_path:'',g:r.genre_ids||[]})}
+      if(pg>=(d.total_pages||1))break}}
+  S.cache[ck]={t:Date.now(),v:out};save();return out}
+/* clave de lo visto: la de TMDB o, si se sigue desde TVmaze, la del mismo título y año */
+function wrKey(it){const k='tmdb:'+it.type+':'+it.id;if(S.seen[k])return k;
+  const n=[wrT(it.name),wrT(it.o)].filter(Boolean);
+  const f=S.follows.find(f=>f.type===it.type&&String(f.year)===it.year&&S.seen[fkey(f)]&&n.includes(wrT(f.name)));return f?fkey(f):''}
+function wrSeenK(it){const k=wrKey(it),s=k&&S.seen[k];if(!s)return '';return it.type==='movie'?(s.movie?k:''):(Object.keys(s).length?k:'')}
+function wrNote(k){const r=(S.rate||{})[k];if(!r)return 0;if(r.m)return r.m;if(r.all)return r.all;const v=Object.values(r.s||{});return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}
+const wrF=it=>({src:'tmdb',type:it.type,id:it.id,name:it.name,year:it.year,poster:it.poster,ani:!!S.anime});
+function wrStats(L,Y){const m=L.m.map(it=>({it,k:wrSeenK(it)})),s=L.s.map(it=>({it,k:wrSeenK(it)}));
+  const sm=m.filter(x=>x.k),ss=s.filter(x=>x.k),used=new Set([...sm,...ss].map(x=>x.k));
+  /* lo visto de ese año que no entra en la lista (menos conocido): cuenta aparte */
+  const extra=S.follows.filter(f=>String(f.year)===String(Y)&&!used.has(fkey(f))&&!!f.ani===!!S.anime&&(f.type==='movie'?seenOf(f).movie:Object.keys(seenOf(f)).length)).length;
+  const G={};for(const {it} of [...sm,...ss])for(const g of it.g){const n=GEN[g];if(n&&!(S.anime&&g===16))G[n]=(G[n]||0)+1}
+  const gen=Object.entries(G).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const best=[...sm,...ss].map(x=>({...x,n:wrNote(x.k)})).filter(x=>x.n).sort((a,b)=>b.n-a.n)[0]||null;
+  const miss=[...m.filter(x=>!x.k).slice(0,3),...s.filter(x=>!x.k).slice(0,3)].map(x=>x.it);
+  return {m,s,sm,ss,extra,gen,best,miss}}
+function wrSheet(){
+  if(!S.key){toast('Añade tu clave de TMDB en Ajustes para ver tu año');return}
+  if(!SWAPPING)navPush();
+  if(swapGo(wrSheet))return;
+  cur=null;UV=null;PV=null;WR={y:WR?.y||wrNow(),L:null,err:'',i:0};
+  const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');wrLoad()}
+async function wrLoad(){const w=WR;w.L=null;w.err='';w.i=0;drawWrapped();
+  try{w.L=await wrList(w.y,!!S.anime)}catch(e){w.err=e.message}
+  if(WR===w)drawWrapped()}
+function wrRing(p){const r=52,c=2*Math.PI*r;return `<svg class="wring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${r}"/><circle class="on" cx="60" cy="60" r="${r}" style="--c:${c.toFixed(1)};--o:${(c*(1-p/100)).toFixed(1)}"/></svg>`}
+function wrMsg(p,t){if(p>=50)return t==='m'?'Estás al día como muy pocos.':'Te has enganchado a casi todo.';if(p>=25)return t==='m'?'Un año de cine de los buenos.':'Un año de series de los buenos.';
+  if(p>=10)return 'Has elegido con cuidado.';if(p>0)return t==='m'?'Un año tranquilo de cine.':'Un año tranquilo de series.';return t==='m'?'Este año el cine se te ha escapado.':'Este año las series se te han escapado.'}
+function drawWrapped(){if(!WR)return;const w=WR,P=$('#panel'),A=!!S.anime,Y=w.y,nowY=new Date().getFullYear(),N=A?WRA:WRN;
+  P.className='panel tall wrp';
+  const yrs=[];for(let y=nowY;y>=nowY-15;y--)yrs.push(y);
+  let h=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>Tu año en ${A?'anime':'pantalla'}</h2><p class="muted small">Lo que has visto de ${A?`las ${N.m} pelis de anime y los ${N.s} animes nuevos`:`las ${N.m} películas y las ${N.s} series nuevas`} más votad${A?'os':'as'} de cada año en TMDB. Cuenta aunque acabes de empezar a usar la app.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
+  <div class="pbody"><div class="wyears" role="group" aria-label="Año">${yrs.map(y=>`<button data-wy="${y}" class="${y===Y?'on':''}">${y}</button>`).join('')}</div>`;
+  if(w.err){P.innerHTML=h+`<p class="err" style="margin:16px 20px">${esc(w.err)}</p></div>`;return}
+  if(!w.L){P.innerHTML=h+`<div class="wrs"><section class="wsl wload"><div class="sk" style="width:60%;height:34px;border-radius:10px"></div><div class="sk" style="width:180px;height:180px;border-radius:50%;margin:26px auto"></div><div class="sk" style="width:80%;height:16px;border-radius:8px"></div><p class="muted small" style="margin-top:14px">Buscando lo estrenado en ${Y}…</p></section></div></div>`;return}
+  const st=wrStats(w.L,Y),M=st.m.length,Sn=st.s.length,pm=M?Math.round(st.sm.length/M*100):0,ps=Sn?Math.round(st.ss.length/Sn*100):0;
+  const wM=A?'pelis de anime':'películas',wS=A?'animes':'series';
+  const pics=[...st.sm,...st.ss].filter(x=>x.it.poster).slice(0,6);
+  const S1=`<section class="wsl w1"><span class="wk">Tu resumen de ${Y}</span><h3 class="wh">Tu ${Y}<br>en ${A?'anime':'pantalla'}</h3>
+    ${pics.length?`<div class="wcol">${pics.map((x,i)=>`<img src="${esc(x.it.poster)}" alt="" loading="lazy" style="--i:${i}">`).join('')}</div>`:''}
+    <p class="wp">${st.sm.length||st.ss.length?`Has visto <b>${st.sm.length}</b> ${st.sm.length===1?(A?'peli de anime':'película'):wM} y <b>${st.ss.length}</b> ${st.ss.length===1?(A?'anime':'serie'):wS} de lo más visto que se estrenó en ${Y}.`:`Todavía no has marcado nada de lo más visto que se estrenó en ${Y}.`}${st.extra?` Y además <b>${st.extra}</b> ${st.extra===1?'título menos conocido':'títulos menos conocidos'} de ese año.`:''}</p>
+    <span class="whint">Desliza ›</span></section>`;
+  const sec=(t,n,tot,p,list)=>`<section class="wsl w2"><span class="wk">${t==='m'?(A?'Pelis de anime':'Películas'):(A?'Animes':'Series')} de ${Y}</span>
+    <div class="wrw">${wrRing(p)}<span class="wpc" data-to="${p}">${p}%</span></div>
+    <p class="wp">${tot===1?(t==='m'?`${n?'Has visto':'Te falta'} la única ${A?'peli de anime':'película'} del año con votos suficientes.`:`${n?'Has visto o empezado':'Te falta'} ${A?'el único anime nuevo':'la única serie nueva'} del año con votos suficientes.`):t==='m'?`Has visto <b>${n}</b> de las <b>${tot}</b> ${wM} más vistas del año.`:`Has visto o empezado <b>${n}</b> de ${A?'los':'las'} <b>${tot}</b> ${wS} nuev${A?'os':'as'} más vist${A?'os':'as'} del año.`}</p>
+    <p class="wq">${wrMsg(p,t)}</p>
+    ${list.length?`<div class="wmini">${list.slice(0,8).map(x=>`<button data-wo="${esc(reg(wrF(x.it)))}" aria-label="${esc(x.it.name)}">${x.it.poster?`<img src="${esc(x.it.poster)}" alt="" loading="lazy">`:`<span>${esc(x.it.name)}</span>`}</button>`).join('')}${list.length>8?`<span class="wmore">+${list.length-8}</span>`:''}</div>`:''}</section>`;
+  const S2=sec('m',st.sm.length,M,pm,st.sm),S3=sec('s',st.ss.length,Sn,ps,st.ss);
+  const S4=st.gen.length?`<section class="wsl w3"><span class="wk">Tu género de ${Y}</span><h3 class="wh">${esc(st.gen[0][0])}</h3>
+    <div class="wbars">${st.gen.map(([g,n],i)=>`<div class="wbar" style="--w:${Math.round(n/st.gen[0][1]*100)}%;--i:${i}"><span>${esc(g)}</span><b>${n}</b></div>`).join('')}</div>
+    <p class="wq">Por lo que has visto de lo estrenado en ${Y}.</p></section>`:'';
+  const b=st.best,S5=b?`<section class="wsl w4"><span class="wk">Tu nota más alta de ${Y}</span>
+    <button class="wbest" data-wo="${esc(reg(wrF(b.it)))}">${b.it.poster?`<img src="${esc(b.it.poster)}" alt="">`:''}<b>${esc(b.it.name)}</b><span class="wstars">${starsTx(Math.round(b.n))}</span></button></section>`:'';
+  const S6=st.miss.length?`<section class="wsl w5"><span class="wk">Lo más visto de ${Y} que te falta</span>
+    <div class="wmiss">${st.miss.map(it=>`<button data-wo="${esc(reg(wrF(it)))}">${it.poster?`<img src="${esc(it.poster)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<span class="small">${esc(it.name)}</span><span class="muted small">${it.type==='movie'?(A?'Peli de anime':'Película'):(A?'Anime':'Serie')}</span></button>`).join('')}</div></section>`:'';
+  const SL=[S1,S2,S3,S4,S5,S6].filter(Boolean);
+  h+=`<div class="wrs" id="wrs">${SL.join('')}</div><div class="wdots" aria-hidden="true">${SL.map((_,i)=>`<i class="${i===w.i?'on':''}"></i>`).join('')}</div></div>`;
+  P.innerHTML=h;P.scrollTop=0;
+  const R=$('#wrs');if(w.i)R.scrollLeft=w.i*R.clientWidth;
+  R.addEventListener('scroll',()=>{const i=Math.round(R.scrollLeft/Math.max(1,R.clientWidth));if(i===w.i)return;w.i=i;P.querySelectorAll('.wdots i').forEach((d,j)=>d.classList.toggle('on',j===i));wrSee(R)},{passive:true});
+  wrSee(R)}
+/* la cifra del anillo cuenta hacia arriba la primera vez que se ve la diapositiva */
+function wrSee(R){const sl=R.children[WR?.i||0];if(!sl||sl.classList.contains('seen'))return;sl.classList.add('seen');
+  const n=sl.querySelector('.wpc');if(!n)return;const to=+n.dataset.to,t0=performance.now();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const step=t=>{const k=Math.min(1,(t-t0)/1100),e=1-Math.pow(1-k,3);n.textContent=Math.round(to*e)+'%';if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+$('#panel').addEventListener('click',e=>{if(!WR)return;const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.wy){const y=+b.dataset.wy;if(y===WR.y)return;WR.y=y;wrLoad();return}
+  if(b.dataset.wo){const f=ITEMS.get(b.dataset.wo);if(f)openSheet(f)}});
 const RND={type:'any',pool:{},busy:false};
 const rndSeen=f=>Object.keys(seenOf(f)).length>0;
 async function rndPool(t){const k=t+':'+(S.myprovs||[]).join('|')+(S.anime?':a':'');if(RND.pool[k]?.length>4)return RND.pool[k];
@@ -2425,7 +2573,7 @@ async function rndPool(t){const k=t+':'+(S.myprovs||[]).join('|')+(S.anime?':a':
   return RND.pool[k]=L}
 function rndSheet(){
   if(!S.key){toast('Añade tu clave de TMDB en Ajustes para usar la ruleta');return}
-  cur=null;UV=null;PV=null;$('#panel').className='panel tall rndp rpkp';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
+  cur=null;UV=null;PV=null;WR=null;$('#panel').className='panel tall rndp rpkp';const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
   /* primero se pregunta qué le apetece (pedido del usuario): no se gira hasta que elige */
   const A=S.anime;
   $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>¿Qué te apetece?</h2><p class="muted small">Elige y la ruleta te busca algo bien valorado de tus plataformas${A?' (solo anime)':''}.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
@@ -2492,7 +2640,7 @@ async function rndMarkSeen(f){const k=fkey(f),prev=S.seen[k]?{...S.seen[k]}:null
   save();toast('«'+f.name+'» marcada como vista','Deshacer',()=>{if(prev)S.seen[k]=prev;else delete S.seen[k];save()},3500);
   afterSeen(f,null,f.type==='movie'&&prev?.movie?['m']:[],f.type==='tv');
   rndSpin()}
-document.addEventListener('click',e=>{if(e.target.closest('[data-rnd]')){rndSheet();return}
+document.addEventListener('click',e=>{if(e.target.closest('[data-rnd]')){rndSheet();return}if(e.target.closest('[data-wrap]')){wrSheet();return}
   if(!e.target.closest('.rndp'))return;
   const pk=e.target.closest('[data-rpick]');if(pk){rndStart(pk.dataset.rpick);return}
   if(e.target.closest('#ragain')){rndSpin();return}
@@ -2620,7 +2768,7 @@ function closeSheet(force){
   if(!force&&!sh.classList.contains('closing')&&navBack())return;
   NAV=[];
   sh.classList.add('closing');setTimeout(()=>{sh.hidden=true;sh.classList.remove('closing')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:200);
-  cur=null;UV=null;PV=null;refreshView();
+  cur=null;UV=null;PV=null;WR=null;refreshView();
 }
 function refreshView(){const v=curView();if((v==='calendario'||v==='inicio')&&RES.length)renderAll();if(v==='siguiendo')renderFollows();if(v==='buscar'||v==='catalogo')document.querySelectorAll('.card[data-open]').forEach(c=>{const f=ITEMS.get(c.dataset.open);const has=c.querySelector('.fl');if(f&&isF(f)&&!has)c.querySelector('.pic').insertAdjacentHTML('beforeend',`<span class="fl pop">${ico('i-fol',18)}</span>`);if(f&&!isF(f)&&has)has.remove()})}
 $('#panel').addEventListener('click',async e=>{
@@ -2664,7 +2812,7 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#conf').hidden)
   P.addEventListener('touchend',()=>{if(y0==null)return;const v=dy/Math.max(1,Date.now()-t0);y0=null;P.classList.remove('drag');
     if(can&&(dy>120||(dy>40&&v>.5))&&NAV.length){navBack();return}
     if(can&&(dy>120||(dy>40&&v>.5))){P.style.transition='transform .22s ease-in';P.style.transform='translateY(110%)';SC.style.transition='opacity .22s';SC.style.opacity=0;
-      setTimeout(()=>{const sh=$('#sheet');sh.hidden=true;P.style.cssText='';SC.style.cssText='';const wasCur=cur;cur=null;UV=null;PV=null;NAV=[];if(wasCur)refreshView()},220)}
+      setTimeout(()=>{const sh=$('#sheet');sh.hidden=true;P.style.cssText='';SC.style.cssText='';const wasCur=cur;cur=null;UV=null;PV=null;WR=null;NAV=[];if(wasCur)refreshView()},220)}
     else{P.style.transition='transform .25s cubic-bezier(.2,.9,.25,1)';P.style.transform='';SC.style.opacity='';setTimeout(()=>{P.style.transition=''},260)}});
 }
 /* al bajar por la ficha pasa a pantalla completa y aparece el botón flotante de cerrar */
@@ -2686,6 +2834,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.59.0',items:['Nuevo en Inicio: «Tu año en pantalla», tu resumen anual. Elige un año y verás qué parte de lo más visto que se estrenó ese año has visto tú: películas, series, tu género del año, tu nota más alta y lo que te falta.','Se calcula sobre lo estrenado cada año (las 100 películas y 50 series nuevas con más votos en TMDB), no sobre lo que has apuntado en la app, así que vale también para años anteriores.']},
  {v:'1.58.2',items:['Películas que sigues: si ya hay fecha anunciada para su llegada a plataformas en España, la ves en Inicio («Próximamente en casa») y en la ficha, y te avisamos en cuanto se anuncia. Cuando TMDB dice la plataforma, aparece (por ejemplo, «Llega a Netflix el 15 de enero»).','El aviso de llegada incluye desde qué día está disponible.']},
  {v:'1.58.1',items:['Si sigues una película que se estrenó en cines, te avisamos en cuanto llega a una plataforma: «Ya se puede ver en Netflix».']},
  {v:'1.58.0',items:['Nuevo: avisos de cambios de plataforma. Si algo de lo que sigues sale de su plataforma, llega a una nueva o cambia de una a otra, aparece en Inicio («Cambios de plataforma») y, si tienes los avisos activados, te llega una notificación.','En Ajustes → «Avisos de estreno» puedes activar o quitar estos avisos con el botón «Cambios de plataforma».']},
