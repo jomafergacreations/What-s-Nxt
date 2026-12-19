@@ -861,6 +861,102 @@ button:active{transform:scale(.96)}
 @keyframes lift{to{transform:translateY(-100%)}}
 }
 @media(prefers-reduced-motion:reduce){#splash{display:none}}
+/* Gala de premios (pedido del usuario): Óscar y Emmy; Crunchyroll Anime Awards en el modo anime */
+.awbtn[hidden]{display:none}
+.awbtn{--g1:#f3d27a;--g2:#c8922e;--gk:#1a1206;position:relative;display:block;width:100%;height:172px;margin:4px 0 14px;padding:0;overflow:hidden;isolation:isolate;text-align:left;white-space:normal;border:0;border-radius:22px;color:#fff;
+  background:radial-gradient(120% 140% at 100% 0%,#5a3d0e 0%,#1d1407 55%,#0d0a05 100%);box-shadow:0 16px 34px -18px rgb(200 146 46/.75),inset 0 0 0 1px rgb(243 210 122/.28)}
+.awbtn.aw-emmy{background:radial-gradient(120% 140% at 100% 0%,#4b3a12 0%,#161427 55%,#0b0a16 100%)}
+.awbtn.aw-cr{--g1:#ffb27a;--g2:#f47521;background:radial-gradient(120% 140% at 100% 0%,#6b2a0a 0%,#2a0f22 55%,#12070f 100%);box-shadow:0 16px 34px -18px rgb(244 117 33/.8),inset 0 0 0 1px rgb(255 178 122/.3)}
+.awbtn:active{transform:scale(.985)}
+.awbg{position:absolute;right:-6px;top:50%;z-index:-1;width:52%;height:100%;transform:translateY(-50%)}
+.awbg img{position:absolute;top:50%;left:50%;width:74px;aspect-ratio:2/3;object-fit:cover;border-radius:9px;box-shadow:0 12px 24px -8px rgb(0 0 0/.8);
+  transform:translate(calc(-50% + (var(--i) - 2) * 34px),-50%) rotate(calc((var(--i) - 2) * 8deg)) translateY(calc(var(--i) * var(--i) * 1px - 4px * var(--i)));z-index:calc(5 - var(--i));opacity:.92}
+.awbg img:nth-child(1){z-index:6;opacity:1}
+.awbtn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgb(13 10 5/.96) 0%,rgb(13 10 5/.85) 44%,transparent 80%);pointer-events:none}
+.awbtn.aw-cr::after{background:linear-gradient(90deg,rgb(18 7 15/.96) 0%,rgb(18 7 15/.85) 44%,transparent 80%)}
+.awtx{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;height:100%;max-width:66%;padding:14px 18px}
+.awk{display:inline-flex;align-items:center;gap:7px;font:800 11px/1 Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--g1)}
+.awt{display:block;padding-top:.22em;margin-top:-.22em;font:900 32px/.95 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;
+  background:linear-gradient(180deg,#fff6d8 0%,var(--g1) 45%,var(--g2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root.ani .awt{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:22px;line-height:1.05}
+.aws{font-size:12.5px;line-height:1.3;opacity:.9;text-wrap:pretty}
+.awgo{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:7px 14px;border-radius:999px;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gk);font-weight:800;font-size:13px}
+.awgo i{font-style:normal;font-size:17px;line-height:1}
+.awdot{width:8px;height:8px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 0 rgb(255 59 48/.7);animation:awlive 1.6s infinite}
+@keyframes awlive{70%{box-shadow:0 0 0 8px rgb(255 59 48/0)}100%{box-shadow:0 0 0 0 rgb(255 59 48/0)}}
+.bigbtn.awcat .bico{background:linear-gradient(160deg,#f3d27a33,#c8922e22);color:#d9a640}
+.bigbtn.awcat .bico svg{width:24px;height:24px}
+:root.ani .bigbtn.awcat .bico{color:#f47521;background:#f4752122}
+/* pantalla completa de la gala */
+#gala{--g1:#f3d27a;--g2:#c8922e;--gk:#1a1206;--gb:#0c0905;position:fixed;inset:0;z-index:19;height:var(--app-h,100%);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color:#fff;
+  background:radial-gradient(90% 50% at 50% 0%,#4a330c 0%,transparent 70%),var(--gb);transition:transform .3s cubic-bezier(.2,.9,.25,1);animation:wIn .38s cubic-bezier(.2,.9,.25,1)}
+#gala.aw-emmy{--gb:#0a0a15;background:radial-gradient(90% 50% at 50% 0%,#3d3212 0%,#15123000 70%),radial-gradient(80% 60% at 100% 30%,#2a2160 0%,transparent 70%),var(--gb)}
+#gala.aw-cr{--g1:#ffb27a;--g2:#f47521;--gk:#2a0d00;--gb:#100710;background:radial-gradient(90% 50% at 50% 0%,#6b2a0a 0%,transparent 70%),radial-gradient(80% 60% at 0% 40%,#4a1240 0%,transparent 70%),var(--gb)}
+#gala[hidden]{display:none}
+#gala.bye{animation:wOut .26s ease-in forwards}
+:root.galaon body{overflow:hidden}
+#gala button{white-space:normal}
+.gtop{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + var(--edge,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) 8px max(14px,env(safe-area-inset-left,0px));
+  background:var(--gb);box-shadow:0 10px 14px -4px var(--gb)}
+.gtop .wx{flex:none}
+.gsh{flex:1;display:flex;justify-content:center;gap:4px;padding:3px;border-radius:999px;background:rgb(255 255 255/.1);max-width:280px;margin:0 auto}
+.gsh button{flex:1;min-height:32px;border:0;border-radius:999px;background:none;color:#fff;font-weight:800;font-size:14px;opacity:.75}
+.gsh button[aria-selected="true"]{background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gk);opacity:1}
+.gbr{flex:1;text-align:center;font-weight:800;font-size:14px;color:var(--g1)}
+#gala.busy .gref svg{animation:spin 1s linear infinite}
+.geds{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px max(14px,env(safe-area-inset-left,0px)) 6px}
+.geds::-webkit-scrollbar{display:none}
+.geds button{flex:none;min-height:32px;padding:0 13px;border-radius:999px;border:1px solid rgb(255 255 255/.2);background:rgb(0 0 0/.25);color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.geds button.on{background:#fff;color:#111;border-color:#fff}
+.ghero{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 22px 22px;max-width:620px;margin:0 auto}
+.gtro{width:66px;height:66px;color:var(--g1);filter:drop-shadow(0 6px 18px color-mix(in srgb,var(--g2) 70%,transparent));animation:gtro 1s cubic-bezier(.2,.9,.25,1.3) both}
+@keyframes gtro{from{opacity:0;transform:translateY(16px) scale(.7)}}
+.gtro svg{width:100%;height:100%}
+.ged{margin:4px 0 0;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--g1);opacity:.9}
+.gtit{margin:0;display:flex;flex-direction:column;align-items:center;font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:.85;
+  background:linear-gradient(180deg,#fff8e0 0%,var(--g1) 50%,var(--g2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:wrise .7s .1s cubic-bezier(.2,.8,.2,1) both}
+.gt1{padding-top:.16em;margin-top:-.1em;font-size:clamp(64px,22vw,120px)}.gt2{font-size:clamp(40px,13vw,72px);letter-spacing:.08em}
+#gala.aw-cr .gt1{font-size:clamp(40px,13vw,80px)}
+:root.ani #gala .gtit{font-family:"Dela Gothic One",sans-serif;font-weight:400;line-height:1}
+:root.ani #gala .gt1{font-size:clamp(30px,10vw,58px)}:root.ani #gala .gt2{font-size:clamp(28px,9vw,50px)}
+.gst{display:inline-flex;align-items:center;gap:7px;margin-top:6px;padding:6px 13px;border-radius:999px;background:rgb(255 255 255/.1);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.gst.live{background:rgb(255 59 48/.18);color:#ffb3ad}
+.gwhen{margin:4px 0 0;font-size:15px;line-height:1.4;opacity:.85;text-wrap:balance}
+.gbody{padding:0 0 calc(env(safe-area-inset-bottom,0px) + 40px);max-width:980px;margin:0 auto}
+.gmsg{margin:20px 22px;text-align:center;font-size:16px;opacity:.85}
+.gbtn{display:block;margin:0 auto;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gk);font-weight:800}
+#gala .wspin{margin:30px auto 0}
+.gmine{display:flex;align-items:center;gap:14px;margin:0 16px 14px;padding:14px 16px;border-radius:18px;background:rgb(255 255 255/.06);box-shadow:inset 0 0 0 1px rgb(255 255 255/.08)}
+.gmine b{flex:none;display:grid;place-items:center;min-width:52px;height:52px;padding:0 8px;border-radius:14px;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gk);font:900 30px/1 "Big Shoulders Display",Impact,sans-serif}
+.gmine span{font-size:14.5px;line-height:1.35}
+.gidx{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--edge,0px) + 58px);z-index:4;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 16px;background:var(--gb);box-shadow:0 10px 14px -4px var(--gb)}
+.gidx::-webkit-scrollbar{display:none}
+.gidx button{flex:none;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--g1) 35%,transparent);background:none;color:var(--g1);font-size:12.5px;font-weight:700;white-space:nowrap!important}
+.gcat{padding:16px 0 4px;scroll-margin-top:120px}
+.gcat h3{margin:0 16px 10px;font-size:17px;font-weight:800;color:#fff}
+.gcat h3 small{margin-left:6px;padding:2px 8px;border-radius:999px;background:rgb(255 255 255/.1);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75;vertical-align:2px}
+.gcat h3::before{content:"";display:inline-block;width:4px;height:15px;margin-right:9px;border-radius:2px;background:linear-gradient(180deg,var(--g1),var(--g2));vertical-align:-1px}
+.gl{display:flex;gap:12px;margin:0;padding:4px 16px 8px;list-style:none;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+.gl::-webkit-scrollbar{display:none}
+.awc{flex:none;width:112px;scroll-snap-align:start;display:flex;flex-direction:column;gap:3px}
+.awpo{position:relative;display:block;width:100%;aspect-ratio:2/3;padding:0;border:0;border-radius:12px;overflow:hidden;background:rgb(255 255 255/.08);color:#fff}
+.awpo>img:first-child{width:100%;height:100%;object-fit:cover;display:block}
+.awpo .ph{display:grid;place-items:center;height:100%;font:900 40px/1 "Big Shoulders Display",Impact,sans-serif;color:var(--g1);opacity:.6}
+.awpo .mini{position:absolute;right:5px;bottom:5px;width:30px;aspect-ratio:2/3;object-fit:cover;border-radius:5px;box-shadow:0 4px 10px rgb(0 0 0/.6),0 0 0 1.5px rgb(255 255 255/.85)}
+.awn{font-size:13px;line-height:1.2;font-weight:800;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.aws2{font-size:11.5px;line-height:1.25;opacity:.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.awok{position:absolute;left:6px;top:6px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1fbf6a;color:#fff;font-size:13px;font-weight:900;box-shadow:0 2px 8px rgb(0 0 0/.5)}
+.awc.win{width:132px}
+.awc.win .awpo{box-shadow:0 0 0 2.5px var(--g1),0 12px 30px -8px color-mix(in srgb,var(--g2) 80%,transparent)}
+.awc.win .awn{color:var(--g1)}
+.awwin{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;background:linear-gradient(0deg,rgb(0 0 0/.85),transparent);font-size:10.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--g1);text-align:left}
+.awc.win .awwin::before{content:"★ "}
+.awc.lost{opacity:.62}
+.awc.fresh .awpo{animation:awfresh 1.6s ease-out 2}
+@keyframes awfresh{0%{box-shadow:0 0 0 2.5px var(--g1),0 0 0 0 var(--g1)}50%{box-shadow:0 0 0 2.5px var(--g1),0 0 30px 10px color-mix(in srgb,var(--g1) 60%,transparent)}}
+.gsrc{margin:22px 16px 0;font-size:11.5px;line-height:1.4;opacity:.5}
+@media(min-width:900px){.awc{width:128px}.awc.win{width:150px}}
+@media(prefers-reduced-motion:reduce){.awdot,.awc.fresh .awpo,.gtro,.gtit{animation:none}}
 /* Tu año en pantalla (tipo Wrapped) */
 .wrbtn[hidden]{display:none}
 /* Tu año en pantalla en Inicio (pedido del usuario): tarjeta roja destacada con un carrusel de los estrenos más populares del año de fondo */
@@ -1126,6 +1222,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 <main id="main"><div id="ptr" aria-hidden="true"><span><svg width="20" height="20"><use href="#i-ref"/></svg></span></div><div class="wrap">
   <section class="view" id="v-inicio">
     <div class="hello"><h2 id="hi">Hola</h2><p class="muted" id="hisum"></p></div>
+    <button class="awbtn" data-aw type="button" hidden><span class="awbg" aria-hidden="true"></span><span class="awtx"><span class="awk" id="awk"></span><b class="awt" id="awt"></b><span class="aws" id="aws"></span><span class="awgo" id="awgo"></span></span></button>
     <button class="wrbtn" data-wrap type="button" hidden aria-label="Tu año en pantalla: abre tu resumen del año"><span class="wrbg" aria-hidden="true"></span><span class="wrtx"><span class="wrk">Resumen del año</span><b class="wrt">Tu <span id="wryr"></span> en pantalla</b><span class="wrs">Qué has visto de lo más importante del año</span><span class="wrgo">Ver mi resumen <i>›</i></span></span></button>
     <button class="stbtn" data-start type="button"><span>✦</span><span><b>Quiero empezar a ver anime</b><span class="muted small">Los más recomendados para empezar, por género, duración y época</span></span><span class="chev" aria-hidden="true">›</span></button>
     <div id="h-chg"></div>
@@ -1155,6 +1252,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
   <section class="view" id="v-catalogo">
     <div class="cath"><h2>Catálogo</h2><button class="stpill" data-start type="button"><span aria-hidden="true">✦</span> Empezar con anime</button></div>
     <button class="bigbtn" data-big type="button"><span class="bico" aria-hidden="true">10</span><span><b>Los grandes del año</b><span class="muted small">Las 10 películas y las 10 series más importantes de cada año</span></span><span class="chev" aria-hidden="true">›</span></button>
+    <button class="bigbtn awcat" data-aw="" type="button"><span class="bico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 8h24v10c0 9-5 16-12 18-7-2-12-9-12-18z" fill="currentColor"/><path d="M20 12h-8c0 8 4 13 10 14M44 12h8c0 8-4 13-10 14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M28 36h8v8h-8zM22 46h20l2 8H20z" fill="currentColor"/></svg></span><span><b>Premios</b><span class="muted small" id="awcats">Óscar y Emmy: nominados y ganadores de cada gala</span></span><span class="chev" aria-hidden="true">›</span></button>
     <div id="catkey"></div>
     <div id="catui">
       <p class="muted small" id="catinfo">Elige tus plataformas: puedes marcar varias.</p>
@@ -1213,6 +1311,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 </div></main>
 
 <div id="wrap" hidden role="dialog" aria-modal="true" aria-label="Tu año en pantalla"></div>
+<div id="gala" hidden role="dialog" aria-modal="true" aria-label="Gala de premios"></div>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-close></div><div class="panel" role="dialog" aria-modal="true" id="panel"></div><button class="fx" id="fx" data-close aria-label="Cerrar"><svg width="20" height="20"><use href="#i-x"/></svg></button></div>
 <div id="upd" hidden role="status"><img src="icons/icon-192.png?v=3" alt=""><span>Nueva versión disponible</span><button id="updgo">Actualizar</button><button id="updlater" aria-label="Más tarde"><svg width="16" height="16"><use href="#i-x"/></svg></button></div>
 <div class="sheet dialog" id="rate" hidden><div class="scrim"></div><div class="panel rtp" role="dialog" aria-modal="true" aria-labelledby="rtt">
@@ -1230,7 +1329,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.66.3';
+const VERSION='1.67.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2106,7 +2205,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-chgx],[dat
 /* no volver a pintar si nada ha cambiado: evita que la portada de «Lo siguiente» parpadee al cambiar de pestaña */
 let lastRender='';
 function renderAll(force){
-  wrBtn();
+  wrBtn();awBtn();
   const sig=JSON.stringify([!!S.anime,RES.map(r=>[fkey(r.f),r.err||'',r.v?r.v.events:null,r.v?r.v.status:'']),S.seen,S.dmode||'',today,Math.floor(Date.now()/60000),S.follows.map(fkey),(S.dchg||[]).length]);
   if(!force&&sig===lastRender)return;lastRender=sig;
   EV=[];const nod=[],errs=[],pend=[];
@@ -2863,6 +2962,314 @@ function wrGo(i,first){const w=WR;if(!w||!w.L)return;i=Math.max(0,Math.min(w.n-1
  addEventListener('keydown',e=>{if(!WR||sheetOn())return;if(e.key==='Escape')wrClose();else if(e.key==='ArrowRight')wrGo(WR.i+1);else if(e.key==='ArrowLeft')wrGo(WR.i-1)});
  /* al cerrar una ficha abierta desde aquí, el resumen sigue donde estaba */
  new MutationObserver(()=>{if(WR&&$('#sheet').hidden&&!WR.yp)W.classList.remove('paused')}).observe($('#sheet'),{attributes:true,attributeFilter:['hidden']});}
+/* ---------- Gala de premios (pedido del usuario): en cada edición de los Óscar y los Emmy (y de los Crunchyroll Anime Awards
+   en el modo anime) hay un evento especial con los nominados y los ganadores de cada categoría.
+   - Aparece en Inicio desde el día de las nominaciones hasta 10 días después de la gala; en el Catálogo («Premios») se pueden
+     ver todas las ediciones, también las pasadas.
+   - Fuente: la página de cada edición en la Wikipedia en inglés (se actualiza en directo durante la gala: los ganadores van en
+     negrita con ‡). Cada título se enlaza con su ficha de TMDB por Wikidata (identificadores de TMDB) y, si no, buscando en TMDB.
+   - Durante la gala la pantalla se refresca sola cada 90 s. Una edición pasada queda guardada para siempre (caché 'aw1:'). */
+const AWS={
+  oscar:{n:'Óscar',los:'los Óscar',full:'Premios Óscar',y0:1928,page:n=>awOrd(n)+'_Academy_Awards',ty:'movie',
+    /* fechas oficiales (oscars.org): nominaciones a las 5:30 de Los Ángeles; gala a las 19:00 de Nueva York */
+    E:{98:{nom:'2026-01-22T13:30:00Z',gala:'2026-03-15T23:00:00Z'},99:{nom:'2027-01-21T13:30:00Z',gala:'2027-03-14T23:00:00Z'}}},
+  emmy:{n:'Emmy',los:'los Emmy',full:'Premios Emmy',y0:1948,page:n=>awOrd(n)+'_Primetime_Emmy_Awards',ty:'tv',nd:1,
+    /* 79.ª: nominaciones el 14 de julio (Television Academy); la gala será un domingo de septiembre aún sin fecha */
+    E:{78:{nom:'2026-07-08T15:30:00Z',gala:'2026-09-15T00:00:00Z'},79:{nom:'2027-07-14T15:30:00Z',gala:'2027-09-20T00:00:00Z',aprox:'gala'}}},
+  cr:{n:'Crunchyroll Anime Awards',los:'los Crunchyroll Anime Awards',full:'Crunchyroll Anime Awards',y0:2016,page:n=>awOrd(n)+'_Crunchyroll_Anime_Awards',ty:'tv',ani:1,
+    E:{10:{nom:'2026-04-02T12:00:00Z',gala:'2026-05-23T10:00:00Z',nt:1}}}
+};
+const AWSH=()=>S.anime?['cr']:['oscar','emmy'];
+const awOrd=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
+/* datos de una edición: si no está en la tabla se calcula desde la última conocida (mismas fechas, un año después por edición)
+   y se marca como aproximada; al leer la página de esa edición, la fecha de su ficha (infobox) corrige la de la gala */
+function awEd(sh,n){const A=AWS[sh],c=S.cache['aw1:'+sh+':'+n],o={sh,n,y:A.y0+n};
+  let e=A.E[n];
+  if(!e){const ks=Object.keys(A.E).map(Number),k=ks.reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a),b=A.E[k],d=n-k;
+    const mv=s=>{const t=new Date(s);t.setUTCFullYear(t.getUTCFullYear()+d);return t.toISOString()};
+    e={nom:mv(b.nom),gala:mv(b.gala),aprox:'todo',nt:b.nt}}
+  o.nom=new Date(e.nom);o.gala=new Date(e.gala);o.aprox=e.aprox||'';o.nt=!!e.nt;
+  if(c&&c.v&&c.v.date){const g=awDate(c.v.date,o.gala,A.nd);if(g){if(ymd(g)!==ymd(o.gala)||o.aprox){o.gala=g;o.aprox=o.aprox==='todo'?'nom':''}}}
+  return o}
+/* «March 14, 2027» → ese día, a la hora habitual de la gala (nd: en UTC ya es el día siguiente, como en los Emmy) */
+function awDate(s,ref,nd){const m=String(s).match(/([A-Z][a-z]+)\s+(\d{1,2})(?:[–-]\d{1,2})?,\s*(\d{4})/);if(!m)return null;
+  const mo=['January','February','March','April','May','June','July','August','September','October','November','December'].indexOf(m[1]);if(mo<0)return null;
+  const g=new Date(Date.UTC(+m[3],mo,+m[2],ref.getUTCHours(),ref.getUTCMinutes()));
+  if(nd)g.setUTCDate(g.getUTCDate()+1);
+  return g}
+const AWLIVE=6*3600e3,AWAFTER=10*864e5;
+function awPhase(o,now=Date.now()){const g=+o.gala;
+  if(now<+o.nom)return 'pre';if(now<g)return 'nom';if(now<g+AWLIVE)return 'live';if(now<g+AWAFTER)return 'win';return 'past'}
+/* la edición de cada premio que está «en temporada» ahora mismo (para la tarjeta de Inicio) */
+function awActive(){const now=Date.now(),Y=new Date().getFullYear();
+  for(const sh of AWSH()){const A=AWS[sh];
+    for(const y of [Y,Y+1]){const o=awEd(sh,y-A.y0),p=awPhase(o,now);
+      if(p==='pre'||p==='past')continue;
+      /* con fechas estimadas solo se anuncia cuando la página ya tiene nominados */
+      const c=S.cache['aw1:'+sh+':'+o.n];if(o.aprox==='todo'&&!(c&&c.v&&c.v.cats.length))continue;
+      return o}}
+  return null}
+/* ---- lectura de la página de Wikipedia ---- */
+const AWQ='https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*';
+async function awFetch(u){let r;try{r=await fetch(u)}catch(e){throw new Error('Sin conexión con Wikipedia.')}
+  if(!r.ok)throw new Error('Wikipedia respondió '+r.status+'. Prueba en un rato.');return r.json()}
+function awParse(html){const d=new DOMParser().parseFromString(html,'text/html');
+  d.querySelectorAll('sup.reference,sup.noprint,span.noprint,.mw-editsection,style,link,.reference').forEach(x=>x.remove());
+  let date='';const ib=d.querySelector('table.infobox');
+  if(ib)for(const tr of ib.querySelectorAll('tr')){const th=tr.querySelector('th');if(th&&/^date$/i.test(th.textContent.trim())){date=(tr.querySelector('td')||{}).textContent||'';break}}
+  const cats=[],seen=new Set();
+  for(const t of d.querySelectorAll('table.wikitable')){if(!t.querySelector('td li'))continue;let heads=[];
+    for(const tr of t.rows){const cells=[...tr.cells];
+      if(cells.length&&cells.every(c=>c.tagName==='TH'&&!c.querySelector('li'))){heads=[];for(const c of cells)for(let k=0;k<(c.colSpan||1);k++)heads.push(c.textContent);continue}
+      let col=0;
+      for(const c of cells){const i=col;col+=c.colSpan||1;const ul=c.querySelector('ul');if(!ul)continue;
+        /* nombre de la categoría: lo que va antes de la lista dentro de la celda o, si no, la cabecera de esa columna */
+        let name='';for(const x of c.childNodes){if(x===ul||(x.contains&&x.contains(ul)))break;name+=x.textContent||''}
+        name=(name.trim()||heads[i]||'').replace(/\s+/g,' ').trim();if(!name)continue;
+        const items=[...ul.querySelectorAll('li')].map(awItem).filter(x=>x&&(x.p||x.w));
+        if(!items.length||seen.has(name))continue;seen.add(name);cats.push({en:name,items})}}}
+  return {date:date.replace(/\s+/g,' ').trim(),cats}}
+const awTitle=a=>{if(!a)return '';const h=a.getAttribute('href')||'';if(!h.startsWith('/wiki/')||a.classList.contains('new'))return '';
+  try{return decodeURIComponent(h.slice(6).split('#')[0]).replace(/_/g,' ')}catch(e){return ''}};
+function awItem(li){const L=li.cloneNode(true);L.querySelectorAll('ul,ol').forEach(x=>x.remove());
+  const raw=L.textContent.replace(/\s+/g,' ').trim();if(!raw)return null;
+  const win=raw.includes('‡')||!!(L.querySelector('b')&&L.querySelector('b').textContent.trim().length>=raw.replace(/‡/g,'').trim().length*.5);
+  const t=raw.replace(/[‡†*]/g,'').replace(/\s+/g,' ').trim();
+  const I=[...L.querySelectorAll('i')].find(x=>x.textContent.trim().length>1);
+  const o={win,t,p:'',r:'',w:'',wt:'',pt:'',ex:'',sn:0};
+  if(I){o.w=I.textContent.replace(/\s+/g,' ').trim();o.wt=awTitle(I.querySelector('a')||I.closest('a'));
+    /* lo que va antes y después de la cursiva (por posición, no por texto: «Train Dreams» es canción y película) */
+    const rg=document.createRange();rg.setStart(L,0);rg.setEndBefore(I);const r2=document.createRange();r2.setStartAfter(I);r2.setEnd(L,L.childNodes.length);
+    const cl=x=>x.replace(/[‡†*]/g,'').replace(/\s+/g,' ');let lead=cl(rg.toString()).trim(),rest=cl(r2.toString()).replace(/\s+$/,'');
+    lead=lead.replace(/\s*(?:[–—:,-]|\bfrom|\bfor|\bin)\s*$/i,'').trim();
+    /* persona antes del título: primer enlace fuera de la cursiva */
+    if(lead){let m;
+      /* canción: «"Iris Out" by Kenshi Yonezu, storyboard and direction by…» → canción + intérprete */
+      if((m=lead.match(/^("[^"]+")\s+by\s+(.+?)(?:,\s*(?:storyboard|direct|animation).*)?$/i))){o.p=m[1];o.r=m[2].trim()}
+      else if((m=lead.match(/^(.+?)\s+as\s+(.+)$/))){o.p=m[1].trim();o.r=m[2].trim()}else o.p=lead;
+      /* persona: el primer enlace que esté en su nombre (en «X as Personaje» el enlace suele ser del personaje) */
+      const pa=[...L.querySelectorAll('a')].find(a=>!I.contains(a)&&(a.compareDocumentPosition(I)&Node.DOCUMENT_POSITION_FOLLOWING)&&o.p.includes(a.textContent.trim()));
+      o.pt=awTitle(pa)}
+    const sm=(o.w+rest+' '+o.wt).match(/\(season (\d+)\)|season (\d+)/i);if(sm)o.sn=+(sm[1]||sm[2]);
+    const rm=rest.match(/^\s*as\s+([^(,–—]+)/i);if(rm&&!o.r)o.r=rm[1].trim();
+    /* cadena o estudio entre paréntesis al final (Emmy: «(HBO Max)»; Crunchyroll: «(Bones Film)») */
+    const nm=rest.match(/^\s*(?:as\s+[^()]+?)?\s*\(([^()]+)\)\s*$/i);o.ex=nm&&!/^season/i.test(nm[1])?nm[1].trim():'';
+    if(!o.ex&&!o.p){const x=rest.replace(/\(season \d+\)/i,'').replace(/^[\s,–—:-]+/,'').trim();if(x&&!/^as\s/i.test(x))o.ex=x}}
+  else{o.p=t.split(/\s+[–—]\s+/)[0];o.pt=awTitle(L.querySelector('a'))}
+  return o}
+/* identificadores de TMDB desde Wikidata: título de la Wikipedia → elemento (pageprops) → TMDB película/serie/persona */
+async function awIds(titles){const Q={},out={};titles=[...new Set(titles.filter(Boolean))];
+  for(let i=0;i<titles.length;i+=50){const B=titles.slice(i,i+50);
+    const d=await awFetch(AWQ+'&action=query&prop=pageprops&ppprop=wikibase_item&redirects=1&titles='+encodeURIComponent(B.join('|')));
+    const q=d.query||{},map={};for(const x of [...(q.normalized||[]),...(q.redirects||[])])map[x.from]=x.to;
+    const fin=t=>{let k=t,n=0;while(map[k]&&n++<4)k=map[k];return k};
+    const P={};for(const p of q.pages||[])if(p.pageprops&&p.pageprops.wikibase_item)P[p.title]=p.pageprops.wikibase_item;
+    for(const t of B){const id=P[fin(t)];if(id)Q[t]=id}}
+  const ids=[...new Set(Object.values(Q))];const C={};
+  for(let i=0;i<ids.length;i+=150){const B=ids.slice(i,i+150);
+    const sp=`SELECT ?i ?m ?t ?p WHERE{VALUES ?i{${B.map(x=>'wd:'+x).join(' ')}} OPTIONAL{?i wdt:P4947 ?m} OPTIONAL{?i wdt:P4983 ?t} OPTIONAL{?i wdt:P4985 ?p}}`;
+    try{const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(sp),{headers:{Accept:'application/sparql-results+json'}});
+      if(!r.ok)continue;const j=await r.json();
+      for(const b of j.results.bindings){const q=b.i.value.split('/').pop(),c=C[q]||(C[q]={});
+        if(b.m&&!c.m)c.m=+b.m.value;if(b.t&&!c.t)c.t=+b.t.value;if(b.p&&!c.p)c.p=+b.p.value}}catch(e){}}
+  for(const t in Q)if(C[Q[t]])out[t]=C[Q[t]];
+  return out}
+async function awPool(L,fn,k=6){let i=0;await Promise.all(Array.from({length:Math.min(k,L.length)},async()=>{while(i<L.length){const x=L[i++];try{await fn(x)}catch(e){}}}))}
+/* títulos en español, carteles y fotos con TMDB (si hay clave) */
+async function awResolve(v,sh,y){const A=AWS[sh],ids=await awIds(v.cats.flatMap(c=>c.items.flatMap(x=>[x.wt,x.pt]))).catch(()=>({}));
+  const W=v.W||(v.W={}),P=v.P||(v.P={});
+  for(const c of v.cats)for(const x of c.items){const a=ids[x.wt];if(a&&(a.m||a.t)){x.tt=a.m&&!(a.t&&A.ty==='tv')?'movie':'tv';x.id=x.tt==='movie'?a.m:a.t}
+    const b=ids[x.pt];if(b&&b.p)x.pid=b.p}
+  /* la misma obra solo va enlazada la primera vez en la página: se reparte su identificador a las demás */
+  const byW={};for(const c of v.cats)for(const x of c.items)if(x.id&&x.w&&!byW[x.w])byW[x.w]=x;
+  const byP={};for(const c of v.cats)for(const x of c.items)if(x.pid&&x.p&&!byP[x.p])byP[x.p]=x.pid;
+  for(const c of v.cats)for(const x of c.items){if(!x.id&&byW[x.w]){x.tt=byW[x.w].tt;x.id=byW[x.w].id}if(!x.pid&&byP[x.p])x.pid=byP[x.p]}
+  if(!S.key)return v;
+  const need=new Map();for(const c of v.cats)for(const x of c.items)if(x.id){const k=x.tt+':'+x.id;if(!W[k])need.set(k,x)}
+  await awPool([...need.keys()],async k=>{const [t,id]=k.split(':'),r=await tmdb('/'+t+'/'+id);W[k]=awW(r,t)});
+  /* sin Wikidata: se busca el título en TMDB (año de la edición o el anterior para el cine) */
+  const lost=new Map();for(const c of v.cats)for(const x of c.items)if(!x.id&&x.w&&!lost.has(x.w))lost.set(x.w,{x,c});
+  await awPool([...lost.values()],async ({x,c})=>{const mv=A.ty==='movie'||/\bfilm|movie|película/i.test(c.en)||/\bthe movie\b/i.test(x.w);
+    const q=x.w.replace(/\s*\(season \d+\)/i,'').replace(/:?\s*(?:final\s+)?season(?:\s+\d+)?$/i,'').trim();
+    const tryT=async(t,p)=>{const d=await tmdb('/search/'+t,{query:q,...p});const R=(d.results||[]).filter(r=>!A.ani||isAniR(r));
+      const nq=wrT(q);return R.find(r=>wrT(r.title||r.name)===nq||wrT(r.original_title||r.original_name)===nq)||R[0]};
+    let t=mv?'movie':'tv',r=await tryT(t,mv?{primary_release_year:y-(sh==='oscar'?1:0)}:{});
+    /* «Solo Leveling: Arise from the Shadow» → «Solo Leveling» (el subtítulo es el de la temporada) */
+    if(!r&&!mv&&q.includes(':'))r=await (async()=>{const d=await tmdb('/search/tv',{query:q.split(':')[0]});const R=(d.results||[]).filter(r=>!A.ani||isAniR(r));return R[0]})();
+    if(!r&&mv)r=await tryT('movie',{});if(!r){t=mv?'tv':'movie';r=await tryT(t,{})}
+    if(!r)return;const k=t+':'+r.id;if(!W[k])W[k]=awW(r,t);
+    for(const c2 of v.cats)for(const z of c2.items)if(!z.id&&z.w===x.w){z.tt=t;z.id=r.id}});
+  const pn=new Set();for(const c of v.cats)for(const x of c.items)if(x.pid&&P[x.pid]===undefined)pn.add(x.pid);
+  await awPool([...pn],async id=>{const r=await tmdb('/person/'+id);P[id]=r.profile_path?IMG+'w185'+r.profile_path:''});
+  return v}
+const awW=(r,t)=>({n:r.title||r.name||'',o:r.original_title||r.original_name||'',y:(r.release_date||r.first_air_date||'').slice(0,4),p:r.poster_path?IMG+'w342'+r.poster_path:'',
+  a:((r.genre_ids||(r.genres||[]).map(g=>g.id)).includes(16))&&(r.original_language==='ja'||(r.origin_country||[]).includes('JP'))?1:0});
+/* caché: edición cerrada (30 días después de la gala) = para siempre; en directo 90 s; antes de la gala 6 h; después, 1 h */
+function awTTL(o){const g=+o.gala,now=Date.now();if(now>g+30*864e5)return Infinity;if(now>g-3600e3&&now<g+AWLIVE)return 90e3;if(now<g)return 6*3600e3;return 3600e3}
+const AWP={};
+function awLoad(sh,n,force){const k='aw1:'+sh+':'+n;if(AWP[k]&&!force)return AWP[k];
+  const p=(async()=>{const o=awEd(sh,n),c=S.cache[k];
+    if(!force&&c&&c.v&&(c.closed||Date.now()-c.t<awTTL(o)))return c.v;
+    let d;try{d=await awFetch(AWQ+'&action=parse&prop=text&redirects=1&disableeditsection=1&disablelimitreport=1&page='+encodeURIComponent(AWS[sh].page(n)))}
+    catch(e){if(c&&c.v)return c.v;throw e}
+    if(d.error){if(d.error.code==='missingtitle'){const v={date:'',cats:[],none:1};S.cache[k]={t:Date.now(),v};saveLocal();return v}throw new Error(d.error.info||'Wikipedia no respondió.')}
+    const v=awParse(d.parse.text);
+    /* se conservan títulos y fotos ya resueltos para no volver a pedirlos en cada refresco */
+    if(c&&c.v){v.W=c.v.W;v.P=c.v.P;const old={};for(const cc of c.v.cats||[])for(const x of cc.items)if(x.id)old[x.w||x.p]={tt:x.tt,id:x.id,pid:x.pid};
+      for(const cc of v.cats)for(const x of cc.items){const z=old[x.w||x.p];if(z){x.tt=z.tt;x.id=z.id;if(z.pid)x.pid=z.pid}}}
+    try{await awResolve(v,sh,AWS[sh].y0+n)}catch(e){}
+    const o2=awEd(sh,n);S.cache[k]={t:Date.now(),v,closed:Date.now()>+o2.gala+30*864e5&&v.cats.some(c=>c.items.some(x=>x.win))};saveLocal();return v})();
+  AWP[k]=p;p.finally(()=>{if(AWP[k]===p)delete AWP[k]});return p}
+/* ---- textos en español ---- */
+const AWT={
+  'Best Picture':'Mejor película','Best Directing':'Mejor dirección','Best Director':'Mejor dirección',
+  'Best Actor in a Leading Role':'Mejor actor','Best Actress in a Leading Role':'Mejor actriz',
+  'Best Actor in a Supporting Role':'Mejor actor de reparto','Best Actress in a Supporting Role':'Mejor actriz de reparto',
+  'Best Writing (Original Screenplay)':'Mejor guion original','Best Writing (Adapted Screenplay)':'Mejor guion adaptado',
+  'Best Original Screenplay':'Mejor guion original','Best Adapted Screenplay':'Mejor guion adaptado',
+  'Best Animated Feature Film':'Mejor película de animación','Best Animated Feature':'Mejor película de animación',
+  'Best International Feature Film':'Mejor película internacional','Best Documentary Feature Film':'Mejor largometraje documental','Best Documentary Feature':'Mejor largometraje documental',
+  'Best Documentary Short Film':'Mejor cortometraje documental','Best Documentary Short Subject':'Mejor cortometraje documental',
+  'Best Live Action Short Film':'Mejor cortometraje','Best Animated Short Film':'Mejor cortometraje de animación',
+  'Best Music (Original Score)':'Mejor banda sonora','Best Original Score':'Mejor banda sonora','Best Music (Original Song)':'Mejor canción original','Best Original Song':'Mejor canción original',
+  'Best Sound':'Mejor sonido','Best Casting':'Mejor casting','Best Production Design':'Mejor diseño de producción','Best Cinematography':'Mejor fotografía',
+  'Best Makeup and Hairstyling':'Mejor maquillaje y peluquería','Best Costume Design':'Mejor diseño de vestuario','Best Film Editing':'Mejor montaje','Best Visual Effects':'Mejores efectos visuales',
+  /* Crunchyroll Anime Awards */
+  'Anime of the Year':'Anime del año','Film of the Year':'Película del año','Best Continuing Series':'Mejor serie continuada','Best New Series':'Mejor serie nueva',
+  'Best Original Anime':'Mejor anime original','Best Animation':'Mejor animación','Best Character Design':'Mejor diseño de personajes','Best Background Art':'Mejores fondos',
+  'Best Action':'Mejor anime de acción','Best Comedy':'Mejor comedia','Best Drama':'Mejor drama','Best Isekai Anime':'Mejor isekai','Best Romance':'Mejor romance',
+  'Best Slice of Life':'Mejor recuentos de la vida','Best Fantasy':'Mejor fantasía','Best Main Character':'Mejor protagonista','Best Supporting Character':'Mejor personaje secundario',
+  '"Must Protect at All Costs" Character':'Personaje «Hay que protegerlo a toda costa»','Must Protect at All Costs Character':'Personaje «Hay que protegerlo a toda costa»',
+  'Best Anime Song':'Mejor canción de anime','Best Score':'Mejor banda sonora','Best Opening Sequence':'Mejor opening','Best Ending Sequence':'Mejor ending',
+  'Global Impact Award':'Premio al impacto global'};
+const AWLANG={Japanese:'japonés',English:'inglés',Spanish:'español latino',Castilian:'castellano',French:'francés',Arabic:'árabe',German:'alemán',Italian:'italiano',Portuguese:'portugués',Hindi:'hindi'};
+function awCat(en){const e=en.replace(/[“”]/g,'"').trim();if(AWT[e])return AWT[e];
+  let m=e.match(/^Best (?:VA|Voice Artist) Performance \((\w+)\)$/i);if(m)return 'Mejor interpretación de voz ('+(AWLANG[m[1]]||m[1])+')';
+  const gen=s=>s.replace(/^an?\s+/i,'').replace(/^Comedy Series$/i,'en serie de comedia').replace(/^Drama Series$/i,'en serie dramática').replace(/^Limited or Anthology Series or Movie$/i,'en serie limitada o telefilme')
+    .replace(/^Limited or Anthology Series$/i,'en serie limitada o antológica').replace(/^Variety (?:Talk |Sketch )?Series$/i,'en programa de variedades').replace(/^Variety Special.*$/i,'en especial de variedades');
+  if((m=e.match(/^Outstanding (Lead|Supporting) (Actor|Actress) in (.+)$/i)))return `Mejor ${/actress/i.test(m[2])?'actriz':'actor'} ${/lead/i.test(m[1])?'principal':'de reparto'} ${gen(m[3])}`;
+  if((m=e.match(/^Outstanding Directing for (.+)$/i)))return 'Mejor dirección '+gen(m[1]);
+  if((m=e.match(/^Outstanding Writing for (.+)$/i)))return 'Mejor guion '+gen(m[1]);
+  const S2={'Outstanding Comedy Series':'Mejor serie de comedia','Outstanding Drama Series':'Mejor serie dramática','Outstanding Limited or Anthology Series':'Mejor serie limitada o antológica',
+    'Outstanding Reality Competition Program':'Mejor programa de telerrealidad','Outstanding Variety Series':'Mejor programa de variedades','Outstanding Talk Series':'Mejor programa de entrevistas',
+    'Outstanding Scripted Variety Series':'Mejor programa de variedades con guion','Outstanding Variety Talk Series':'Mejor programa de entrevistas','Outstanding Television Movie':'Mejor telefilme'};
+  return S2[e]||e}
+/* en los Crunchyroll, el doblaje en castellano va el primero de los de voz (al usuario le importa el doblaje en castellano) */
+function awOrder(cats){const v=cats.filter(c=>/VA Performance|Voice Artist/i.test(c.en));if(v.length<2)return cats;
+  const i=cats.indexOf(v[0]),cas=v.filter(c=>/Castilian/i.test(c.en)),rest=v.filter(c=>!/Castilian/i.test(c.en));
+  const out=cats.filter(c=>!v.includes(c));out.splice(i,0,...cas,...rest);return out}
+const awFmt=(d,o)=>d.toLocaleString('es-ES',{timeZone:'Europe/Madrid',...o}).replace(/^(\p{L}+),\s/u,'$1 ');
+function awWhen(o,short){const g=o.gala;
+  if(o.aprox==='gala'||o.aprox==='todo')return 'en '+awFmt(g,{month:'long'})+' (fecha por confirmar)';
+  if(o.nt)return awFmt(g,{weekday:'long',day:'numeric',month:'long'});
+  const h=+awFmt(g,{hour:'numeric',hourCycle:'h23'}),hm=awFmt(g,{hour:'numeric',minute:'2-digit'});
+  /* de madrugada en España: «la noche del domingo 15 al lunes 16 de marzo», que es como se vive aquí */
+  if(h<6&&short)return `noche del ${awFmt(new Date(+g-864e5),{day:'numeric'})} al ${awFmt(g,{day:'numeric',month:'long'})}, a las ${hm}`;
+  if(h<6){const pv=new Date(+g-864e5);return `la noche del ${awFmt(pv,{weekday:'long',day:'numeric'})} al ${awFmt(g,{weekday:'long',day:'numeric',month:'long'})}, a las ${hm} (hora de España)`}
+  return awFmt(g,{weekday:'long',day:'numeric',month:'long'})+' a las '+hm+' (hora de España)'}
+const awYmd=d=>d.toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});
+function awLeft(o){const ms=+o.gala-Date.now(),days=Math.round((new Date(awYmd(o.gala))-new Date(awYmd(new Date())))/864e5);
+  if(ms<=0)return '';if(days<=0)return ms<3600e3?'Empieza en '+Math.max(1,Math.round(ms/60e3))+' min':'Es hoy';if(days===1)return 'Es mañana';return 'Faltan '+days+' días'}
+/* ---- tarjeta de Inicio ---- */
+let AWBT=0;
+function awBtn(){const b=$('.awbtn');if(!b)return;const o=awActive();
+  /* con fechas estimadas, se mira de vez en cuando si la página ya tiene nominados */
+  if(!o&&Date.now()-AWBT>6*3600e3){AWBT=Date.now();const Y=new Date().getFullYear();
+    for(const sh of AWSH()){const A=AWS[sh];for(const y of [Y,Y+1]){const e=awEd(sh,y-A.y0);
+      if(e.aprox==='todo'&&Date.now()>+e.nom-21*864e5&&Date.now()<+e.gala+AWAFTER)awLoad(sh,e.n).then(()=>awBtn(),()=>{})}}}
+  b.hidden=!o;if(!o)return;const A=AWS[o.sh],p=awPhase(o);
+  b.className='awbtn aw-'+o.sh+(p==='live'?' live':'');b.dataset.aw=o.sh+':'+o.n;
+  const k=p==='live'?'En directo':p==='win'?'Ya hay ganadores':'Nominados';
+  $('#awk').innerHTML=(p==='live'?'<i class="awdot"></i>':'')+esc(k);
+  $('#awt').textContent=o.sh==='cr'?'Anime Awards '+o.y:A.n+' '+o.y;
+  $('#aws').textContent=p==='live'?'Los ganadores aparecen según se anuncian':p==='win'?'Mira quién ganó en cada categoría':'La gala: '+awWhen(o,1);
+  $('#awgo').innerHTML=(p==='live'?'Seguir la gala':p==='win'?'Ver ganadores':'Ver nominados')+' <i>›</i>';
+  const c=S.cache['aw1:'+o.sh+':'+o.n],bg=$('.awbg');
+  if(c&&c.v&&c.v.cats.length){const W=c.v.W||{},top=c.v.cats[0].items.map(x=>x.id&&W[x.tt+':'+x.id]).filter(w=>w&&w.p).slice(0,5);
+    const sig=top.map(w=>w.p).join();if(bg.dataset.sig!==sig){bg.dataset.sig=sig;bg.innerHTML=top.map((w,i)=>`<img src="${esc(w.p)}" alt="" style="--i:${i}">`).join('')}}
+  else{const k='aw1:'+o.sh+':'+o.n;if(!AWP[k]&&!(c&&Date.now()-c.t<awTTL(o))&&Date.now()-(AWTRY[k]||0)>5*60e3){AWTRY[k]=Date.now();awLoad(o.sh,o.n).then(()=>awBtn(),()=>{})}}}
+const AWTRY={};
+/* ---- pantalla de la gala ---- */
+let GL=null,GLT=0;
+const AWNOW=sh=>{const A=AWS[sh],Y=new Date().getFullYear();let n=Y-A.y0;
+  /* la más reciente que ya tiene nominados (o la del año, si aún no) */
+  const nx=awEd(sh,n+1);if(Date.now()>=+nx.nom)n++;else if(Date.now()<+awEd(sh,n).nom)n--;return n};
+function galaOpen(sh,n){if(!AWSH().includes(sh)){sh=AWSH()[0];n=null}
+  if(n==null)n=AWNOW(sh);GL={sh,n,v:null,err:'',busy:false,prev:null};const G=$('#gala');G.hidden=false;G.classList.remove('bye');G.scrollTop=0;
+  document.documentElement.classList.add('galaon');galaLoad()}
+function galaClose(){const G=$('#gala');if(G.hidden)return;clearInterval(GLT);G.classList.add('bye');document.documentElement.classList.remove('galaon');
+  setTimeout(()=>{G.hidden=true;G.classList.remove('bye');G.innerHTML='';GL=null;awBtn()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:260)}
+async function galaLoad(force){const g=GL;if(!g)return;g.busy=true;g.err='';if(!g.v)drawGala();else $('#gala').classList.add('busy');
+  const prevWin=new Set(g.v?g.v.cats.flatMap(c=>c.items.filter(x=>x.win).map(x=>c.en+'|'+(x.p||x.w))):[]);
+  try{g.v=await awLoad(g.sh,g.n,force)}catch(e){g.err=e.message}
+  if(GL!==g)return;g.busy=false;
+  g.fresh=g.v&&prevWin.size?new Set(g.v.cats.flatMap(c=>c.items.filter(x=>x.win&&!prevWin.has(c.en+'|'+(x.p||x.w))).map(x=>c.en+'|'+(x.p||x.w)))):null;
+  $('#gala').classList.remove('busy');drawGala();
+  clearInterval(GLT);if(awPhase(awEd(g.sh,g.n))==='live')GLT=setInterval(()=>{if(GL===g&&!document.hidden)galaLoad(true)},90e3)}
+function awSeen(x){if(!x.id)return '';const w=(GL&&GL.v&&GL.v.W||{})[x.tt+':'+x.id]||{};
+  return wrSeenK({type:x.tt,id:x.id,name:w.n||x.w,o:w.o||'',year:w.y||'',sn:x.sn||0})}
+const awF=(x,w)=>({src:'tmdb',type:x.tt,id:x.id,name:w.n||x.w,year:w.y||'',poster:w.p||'',ani:!!w.a||!!S.anime});
+/* créditos en español: «producers», «based on…», «Production Design:»… fuera; «and» → «y»; país de la película internacional */
+const AWPAIS={Spain:'España',France:'Francia',Brazil:'Brasil',Norway:'Noruega',Tunisia:'Túnez',Germany:'Alemania',Italy:'Italia',Japan:'Japón',Mexico:'México',Argentina:'Argentina',
+  'South Korea':'Corea del Sur',Denmark:'Dinamarca',Sweden:'Suecia',Iran:'Irán',India:'India',Belgium:'Bélgica','United Kingdom':'Reino Unido',Ireland:'Irlanda',Poland:'Polonia',
+  Austria:'Austria',Switzerland:'Suiza',Netherlands:'Países Bajos',Portugal:'Portugal',Chile:'Chile',Colombia:'Colombia',Ukraine:'Ucrania',Palestine:'Palestina',Senegal:'Senegal',
+  Latvia:'Letonia',Finland:'Finlandia',Greece:'Grecia',Taiwan:'Taiwán',China:'China',Iceland:'Islandia',Morocco:'Marruecos',Egypt:'Egipto',Jordan:'Jordania','Czech Republic':'República Checa',Hungary:'Hungría',Romania:'Rumanía'};
+function awEx(e){if(!e)return '';let m=e.match(/^\((.+?)\)\s+in\s.+?[–—-]\s*directed by\s+(.+)$/i);if(m)e=(AWPAIS[m[1]]||m[1])+' · '+m[2];
+  return e.replace(/\s*\[[a-z]{2,3}(?:;\s*[a-z]{2,3})*\]/g,'').replace(/;\s*(?:based on|in collaboration with|story by|teleplay by).*$/i,'').replace(/,?\s*(?:executive\s+)?producers?$/i,'')
+    .replace(/Production Design:\s*/i,'').replace(/;\s*Set Decoration:\s*/i,' · ').replace(/\s*\(posth\.?\)|\s*\(posthumous(?:ly)?\)/gi,'').replace(/^Music and lyrics by\s+/i,'')
+    .replace(/,?\s+and\s+/g,' y ').trim()}
+const awQ=p=>p.replace(/\s*\[[a-z]{2,3}(?:;\s*[a-z]{2,3})*\]/g,'').replace(/^"(.+)"$/,'«$1»').replace(/\s*\(posthumous(?: award)?\)/i,' (a título póstumo)').replace(/,?\s+and\s+/g,' y ');
+function awCard(c,x,ph){const V=GL.v,w=x.id&&V.W&&V.W[x.tt+':'+x.id]||{},ph2=x.pid&&V.P&&V.P[x.pid];
+  const k=awSeen(x),f=x.id?reg(awF(x,w)):'',wn=w.n||x.w,fr=GL.fresh&&GL.fresh.has(c.en+'|'+(x.p||x.w));
+  const person=!!x.p,img=person&&ph2?ph2:w.p,sub=person?([x.w?wn:'',x.r?awQ(x.r):''].filter(Boolean).join(' · ')):[x.sn?'Temporada '+x.sn:'',awEx(x.ex)].filter(Boolean).join(' · ');
+  return `<li class="awc${x.win?' win':''}${ph!=='nom'&&!x.win&&c.items.some(z=>z.win)?' lost':''}${fr?' fresh':''}">
+    <${f?`button type="button" data-wo="${esc(f)}"`:'div'} class="awpo${person&&ph2?' face':''}" aria-label="${esc((x.p?x.p+', ':'')+wn)}">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:`<span class="ph">${esc((x.p||wn).slice(0,1))}</span>`}
+      ${person&&ph2&&w.p?`<img class="mini" src="${esc(w.p)}" alt="">`:''}${x.win?'<span class="awwin">Ganador</span>':''}${k?'<span class="awok" aria-label="Vista">✓</span>':''}</${f?'button':'div'}>
+    <b class="awn">${esc(x.p?awQ(x.p):wn)}</b>${sub?`<span class="aws2">${esc(sub)}</span>`:''}</li>`}
+function drawGala(){const g=GL;if(!g)return;const G=$('#gala'),A=AWS[g.sh],o=awEd(g.sh,g.n),ph=awPhase(o),V=g.v;
+  G.className='aw-'+g.sh+(ph==='live'?' live':'')+(G.classList.contains('busy')?' busy':'');
+  const shows=AWSH(),top=AWNOW(g.sh),eds=[];for(let n=top;n>=Math.max(1,top-7);n--)eds.push(n);
+  const head=`<div class="gtop"><button class="wx" data-gclose aria-label="Cerrar">${ico('i-x')}</button>
+    ${shows.length>1?`<div class="gsh" role="tablist">${shows.map(s=>`<button role="tab" data-gsh="${s}" aria-selected="${s===g.sh}">${esc(AWS[s].n)}</button>`).join('')}</div>`:'<span class="gbr">'+esc(A.full)+'</span>'}
+    <button class="wx gref" data-gref aria-label="Actualizar">${ico('i-ref',19)}</button></div>
+    <div class="geds">${eds.map(n=>`<button data-ged="${n}" class="${n===g.n?'on':''}">${A.y0+n}</button>`).join('')}</div>`;
+  const tit=g.sh==='cr'?`<span class="gt1">Anime Awards</span><span class="gt2">${o.y}</span>`:`<span class="gt1">${esc(A.n)}</span><span class="gt2">${o.y}</span>`;
+  const st=ph==='live'?'<span class="gst live"><i class="awdot"></i>En directo</span>':ph==='nom'?'<span class="gst">Nominados</span>':ph==='pre'?'<span class="gst">Próximamente</span>':'<span class="gst">Ganadores</span>';
+  const when=ph==='pre'?`Los nominados se anuncian ${o.aprox==='todo'?'en '+awFmt(o.nom,{month:'long'})+' (fecha por confirmar)':'el '+awFmt(o.nom,{weekday:'long',day:'numeric',month:'long'})}. La gala: ${awWhen(o)}.`
+    :ph==='nom'?`La gala: ${awWhen(o)}. ${awLeft(o)}.`:ph==='live'?'Los ganadores aparecen según se anuncian. Se actualiza sola.':`Gala celebrada el ${o.gala.toLocaleDateString('es-ES',{timeZone:o.sh==='cr'?'Asia/Tokyo':'America/Los_Angeles',day:'numeric',month:'long',year:'numeric'})}.`;
+  const hero=`<div class="ghero"><div class="gtro" aria-hidden="true">${AWTRO}</div><p class="ged">${g.n}.ª edición</p><h2 class="gtit">${tit}</h2>${st}<p class="gwhen">${esc(when)}</p></div>`;
+  if(!V){G.innerHTML=head+hero+`<div class="gbody">${g.err?`<p class="gmsg">${esc(g.err)}</p><button class="gbtn" data-gref>Reintentar</button>`:'<div class="wspin" aria-hidden="true"><i></i><i></i><i></i></div><p class="gmsg">Abriendo el sobre…</p>'}</div>`;return}
+  if(!V.cats.length){G.innerHTML=head+hero+`<div class="gbody"><p class="gmsg">${ph==='pre'||(V.none&&ph==='nom')?'Todavía no se han anunciado los nominados de esta edición.':V.none?'Esta edición no está en Wikipedia.':'No se han podido leer los nominados de esta edición.'}</p></div>`;return}
+  const cats=awOrder(V.cats);
+  /* lo que el usuario ya ha visto de lo nominado */
+  const works=new Map();for(const c of cats)for(const x of c.items)if(x.id)works.set(x.tt+':'+x.id,x);
+  const seenN=[...works.values()].filter(x=>awSeen(x)).length,wonN=[...works.values()].filter(x=>awSeen(x)&&cats.some(c=>c.items.some(z=>z.win&&z.tt===x.tt&&z.id===x.id))).length;
+  const wd=g.sh==='oscar'?['película','películas']:g.sh==='emmy'?['título','títulos']:['anime','animes'],nom=g.sh==='oscar'?'nominadas':'nominados';
+  const mine=works.size?`<div class="gmine"><b>${seenN}</b><span>${seenN?`Has visto ${seenN} de ${works.size===1?(g.sh==='oscar'?'la':'el'):g.sh==='oscar'?'las':'los'} ${works.size} ${works.size===1?wd[0]:wd[1]} ${nom}${wonN?`, y ${wonN} ${wonN===1?'ha':'han'} ganado algo`:''}.`:(g.sh==='oscar'?`Aún no has visto ninguna de las ${works.size} películas nominadas.`:`Aún no has visto ninguno de los ${works.size} ${wd[1]} nominados.`)}</span></div>`:'';
+  const idx=`<nav class="gidx" aria-label="Categorías">${cats.map((c,i)=>`<button data-gcat="${i}">${esc(awCat(c.en).replace(/^Mejor(es)? /,'').replace(/^./,m=>m.toUpperCase()))}</button>`).join('')}</nav>`;
+  const body=cats.map((c,i)=>`<section class="gcat" id="gcat${i}"><h3>${esc(awCat(c.en))}${ph==='live'&&!c.items.some(x=>x.win)?' <small>Por anunciar</small>':''}</h3><ol class="gl">${c.items.map(x=>awCard(c,x,ph)).join('')}</ol></section>`).join('');
+  const sY=G.scrollTop;
+  G.innerHTML=head+hero+`<div class="gbody">${mine}${idx}${body}<p class="gsrc">Nominados y ganadores: Wikipedia (${esc(A.page(g.n).replace(/_/g,' '))}). Datos de películas y series: TMDB.${S.key?'':' Añade tu clave de TMDB en Ajustes para ver carteles y títulos en español.'}</p></div>`;
+  G.scrollTop=sY;if(g.fresh&&g.fresh.size)setTimeout(()=>{const n=G.querySelector('.awc.fresh');if(n)n.scrollIntoView({behavior:'smooth',block:'center'})},300)}
+const AWTRO='<svg viewBox="0 0 64 64"><path d="M20 8h24v10c0 9-5 16-12 18-7-2-12-9-12-18z" fill="currentColor"/><path d="M20 12h-8c0 8 4 13 10 14M44 12h8c0 8-4 13-10 14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M28 36h8v8h-8zM22 46h20l2 8H20z" fill="currentColor"/><path d="M32 13l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="rgb(0 0 0/.35)"/></svg>';
+{const G=$('#gala');let y0=null,x0=0;
+ G.addEventListener('click',e=>{if(!GL)return;const b=e.target.closest('button');if(!b)return;
+   if(b.hasAttribute('data-gclose')){galaClose();return}
+   if(b.hasAttribute('data-gref')){galaLoad(true);return}
+   if(b.dataset.gsh&&b.dataset.gsh!==GL.sh){GL={sh:b.dataset.gsh,n:AWNOW(b.dataset.gsh),v:null,err:''};G.scrollTop=0;galaLoad();return}
+   if(b.dataset.ged){const n=+b.dataset.ged;if(n!==GL.n){GL={sh:GL.sh,n,v:null,err:''};galaLoad()}return}
+   if(b.dataset.gcat){const s=G.querySelector('#gcat'+b.dataset.gcat);if(s)G.scrollTo({top:s.offsetTop-70,behavior:'smooth'});return}
+   if(b.dataset.wo){const f=ITEMS.get(b.dataset.wo);if(f)openSheet(f)}});
+ /* deslizar hacia abajo desde arriba del todo = salir */
+ G.addEventListener('touchstart',e=>{y0=G.scrollTop<=0&&e.touches.length===1?e.touches[0].clientY:null;x0=e.touches[0].clientX},{passive:true});
+ G.addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy>0&&dy>Math.abs(e.touches[0].clientX-x0)){G.style.transform=`translateY(${dy*.5}px)`;G.style.transition='none'}},{passive:true});
+ G.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;G.style.transition='';G.style.transform='';if(dy>120)galaClose()});
+ addEventListener('keydown',e=>{if(GL&&e.key==='Escape'&&$('#sheet').hidden)galaClose()});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-aw]');if(!b)return;const [sh,n]=(b.dataset.aw||'').split(':');galaOpen(sh||null,n?+n:null)});
+ /* al volver de una ficha, los ✓ se actualizan */
+ new MutationObserver(()=>{if(GL&&GL.v&&$('#sheet').hidden)drawGala()}).observe($('#sheet'),{attributes:true,attributeFilter:['hidden']});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){awBtn();if(GL&&awPhase(awEd(GL.sh,GL.n))==='live')galaLoad(true)}});}
+awBtn();
 /* ---------- Los grandes del año (pedido del usuario): las 10 películas y las 10 series del año.
    Películas: estrenadas ese año con más votos en TMDB. Series: con temporada (nueva o no) estrenada ese año, de las más populares;
    se dejan fuera las de 10 temporadas o más (Los Simpson, Anatomía de Grey…), noticias, reality, telenovelas e infantiles.
@@ -3275,6 +3682,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.67.0',items:['Evento especial en cada gala de los Óscar y los Emmy: desde el día de las nominaciones aparece en Inicio una tarjeta dorada con los nominados de cada categoría, la fecha y hora de la gala en España y la cuenta atrás.','La noche de la gala, «En directo»: los ganadores aparecen según se anuncian (se actualiza sola) y se quedan destacados en dorado.','En el modo anime, el evento es el de los Crunchyroll Anime Awards, con la categoría de doblaje en castellano la primera de las de voz.','Cada nominado lleva a su ficha y verás un ✓ en lo que ya has visto. En el Catálogo, «Premios» guarda todas las ediciones, también las pasadas.']},
  {v:'1.66.3',items:['Arreglado: al tirar otra vez en la ruleta, a veces no se veía girar y aparecía ya parada.']},
  {v:'1.66.2',items:['Si no se encuentra el enlace exacto de la plataforma, en lugar de su buscador (que en algunas, como HBO Max, se quedaba vacío) se abre la página «Dónde ver» de ese título: un toque en la plataforma y llegas a la película o serie exacta.']},
  {v:'1.66.1',items:['Cambiar de pestaña en la barra inferior es más natural: la pantalla nueva entra desde el lado de la pestaña que pulsas (derecha o izquierda) con un fundido suave, en vez del barrido fijo hacia la derecha.']},
@@ -3685,6 +4093,7 @@ function pruneCache(){try{const C=S.cache||{},now=Date.now(),keep=new Set(S.foll
     if(k.startsWith('season:')){if(e&&e.t&&now-e.t>30*864e5&&!ids.has(k.split(':')[1])){delete C[k];n++}continue}
     if(keep.has(k))continue;
     if(/^big\d:/.test(k)&&+k.split(':')[2]<new Date().getFullYear())continue; /* años cerrados: lista congelada */
+    if(k.startsWith('aw1:')&&e&&e.closed)continue; /* galas ya celebradas: se guardan para siempre */
     if(e&&typeof e==='object'&&!Array.isArray(e)&&e.t&&now-e.t>30*864e5){delete C[k];n++}}
   const col=Object.keys(C).filter(k=>k.startsWith('col:')&&!pos.has(k.slice(4)));if(col.length>300)for(const k of col.slice(0,col.length-300)){delete C[k];n++}
   if(n)saveLocal()}catch(e){}}
