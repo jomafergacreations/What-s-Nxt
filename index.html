@@ -1199,8 +1199,8 @@ button:active{transform:scale(.96)}
 .big .t{display:flex;flex-direction:column;gap:3px;line-height:1.25;min-width:0}
 .big .t b{font-size:16px}
 .pvls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
-.pvl{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:14px;text-decoration:none}
-.pvl:active,.ptag:active{transform:scale(.96)}
+a.pvl{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+a.pvl:active,.ptag:active{transform:scale(.96)}
 a.ptag{text-decoration:none;color:inherit}
 .big .mrt{color:var(--gold,#f5c518);font-weight:700;font-variant-numeric:tabular-nums}
 .big .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.big .tags:empty{display:none}
@@ -3761,7 +3761,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
- {v:'1.68.0',items:['Los grandes estrenos del año tienen tarjeta especial durante unas semanas (desde dos semanas antes del estreno hasta un mes después): marco con sus colores, cinta y cuenta atrás. Solo cambian sus tarjetas; el resto de la app sigue igual.','Cuando dos coinciden, las dos llevan el tema conjunto: este diciembre, «Dunesday» para Vengadores: Doomsday y Dune: Parte tres.','También Harry Potter, la serie de HBO Max, desde su estreno el 25 de diciembre hasta su final.']},
+ {v:'1.68.0',items:['Los grandes estrenos del año tienen tarjeta especial durante unas semanas (desde dos semanas antes del estreno hasta un mes después): marco con sus colores, cinta y cuenta atrás. Solo cambian sus tarjetas; el resto de la app sigue igual.','Cuando dos coinciden, las dos llevan el tema conjunto: este diciembre, «Dunesday» para Vengadores: Doomsday y Dune: Parte tres.','También Harry Potter, la serie de HBO Max, desde su estreno el 25 de diciembre hasta su final.','Arreglado: la ventana «Mis plataformas» del Catálogo salía como una franja roja con las plataformas en una sola fila.']},
  {v:'1.67.0',items:['Evento especial en cada gala de los Óscar y los Emmy: desde el día de las nominaciones aparece en Inicio una tarjeta dorada con los nominados de cada categoría, la fecha y hora de la gala en España y la cuenta atrás.','La noche de la gala, «En directo»: los ganadores aparecen según se anuncian (se actualiza sola) y se quedan destacados en dorado.','En el modo anime, el evento es el de los Crunchyroll Anime Awards, con la categoría de doblaje en castellano la primera de las de voz.','Cada nominado lleva a su ficha y verás un ✓ en lo que ya has visto. En el Catálogo, «Premios» guarda todas las ediciones, también las pasadas.']},
  {v:'1.66.3',items:['Arreglado: al tirar otra vez en la ruleta, a veces no se veía girar y aparecía ya parada.']},
  {v:'1.66.2',items:['Si no se encuentra el enlace exacto de la plataforma, en lugar de su buscador (que en algunas, como HBO Max, se quedaba vacío) se abre la página «Dónde ver» de ese título: un toque en la plataforma y llegas a la película o serie exacta.']},
