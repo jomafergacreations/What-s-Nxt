@@ -1387,7 +1387,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.69.0';
+const VERSION='1.69.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2201,6 +2201,10 @@ function myNoteHTML(f,v){if(!v)return '';const o=rateOf(f);
   if(sv.length)return `<button class="mynote has" data-myrate="all"><span class="ms">${starsTx(Math.round(avg))}</span><span>Media de tus temporadas · ${String(Math.round(avg*10)/10).replace('.',',')} <span class="muted small">(${sv.length} puntuada${sv.length>1?'s':''})${all?' · toca para dar nota global':''}</span></span></button>`;
   return `<button class="mynote" data-myrate="${all?'all':Math.max(...done)}"><span class="ms">${starsTx(0)}</span><span class="muted">${all?'La has terminado: ¿qué te pareció? Puntúala':'Has terminado la temporada '+Math.max(...done)+': puntúala'}</span></button>`}
 
+/* ¿ya se ha estrenado? (pedido del usuario: nunca ofrecer «marcar como vista» algo que aún no ha salido).
+   Fecha del estreno original (v.first) o la de la lista; sin fecha, solo si es de un año anterior */
+function isOut(f,v){if(v&&f.type!=='movie'&&v.eps?.length)return v.eps.some(x=>x[0]>0&&x[2]&&x[2]<=today);
+  const d=v?.first||f?.date||f?.rd||'';if(d)return d.slice(0,10)<=today;const y=+(f?.year||0);return !!y&&y<+today.slice(0,4)}
 function aired(v){
   if(v.eps)return v.eps.filter(x=>x[0]>0&&x[2]&&x[2]<=today).map(x=>[x[0],x[1]]);
   const out=[];if(!v.seasons||!v.last)return out;
@@ -2458,7 +2462,7 @@ function card(f,extra=''){
   const k=reg(f),E=evOf(f);
   return `<div class="card${evCls(E)}" data-open="${esc(k)}"><div class="pic">${esc(f.name)}${f.poster?`<img class="fade" src="${esc(f.poster)}" alt="" loading="lazy">`:''}${evPic(E)}${isF(f)?`<span class="fl" aria-label="Siguiendo">${ico('i-fol',18)}</span>`:''}</div><b>${esc(f.name)}</b>${aniOrig(f)}<span class="muted small">${esc([kindN(f),f.year].filter(Boolean).join(' · '))}${extra}</span></div>`;
 }
-const fromTmdb=(r,type)=>({ani:r.genre_ids?isAniR(r):undefined,orig:(r.original_name||r.original_title||'')!==(r.name||r.title)?(r.original_name||r.original_title||''):'',src:'tmdb',type:type||r.media_type,id:r.id,name:r.name||r.title,year:(r.first_air_date||r.release_date||'').slice(0,4),poster:r.poster_path?IMG+'w342'+r.poster_path:''});
+const fromTmdb=(r,type)=>({rd:r.release_date||r.first_air_date||undefined,ani:r.genre_ids?isAniR(r):undefined,orig:(r.original_name||r.original_title||'')!==(r.name||r.title)?(r.original_name||r.original_title||''):'',src:'tmdb',type:type||r.media_type,id:r.id,name:r.name||r.title,year:(r.first_air_date||r.release_date||'').slice(0,4),poster:r.poster_path?IMG+'w342'+r.poster_path:''});
 let sq=0,stimer;
 async function search(){
   const q=$('#q').value.trim(),my=++sq;
@@ -2861,7 +2865,7 @@ function malHTML(m,f){const sv=f&&S.seen['ova:'+fkey(f)]||{};
   if(m.err)return `<p class="err small">${esc(m.err)}</p>`;
   if(m.none)return '<p class="muted small">No he encontrado este anime en AniList.</p>';
   const L=m.items||[];
-  let h=L.length?`<div class="mal">${L.map(x=>{const on=!!sv[x.id],g=x.ty==='Película'?'a':'o';return `<div class="mi${on?' seen':''}"><${x.u?'a':'div'} class="mil"${x.u?` href="${esc(x.u)}" target="_blank" rel="noopener"`:''}>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<div><b>${esc(x.t)}</b><div><span class="tag ty">${esc(x.ty)}</span><span class="tag ${CANL[x.c][1]}">${CANL[x.c][0]}</span></div><span class="muted small">${esc([x.y?x.y.slice(0,4):'',x.ep>1?x.ep+' cap.':'',x.o,x.sp?'especial del anime':''].filter(Boolean).join(' · '))}</span></div></${x.u?'a':'div'}>${f?`<button type="button" class="mck${on?' on':''}" data-ova="${esc(x.id)}" data-g="${g}" aria-pressed="${on}">${ico('i-check',16)}<span>${on?'Vist'+g:'Marcar como vist'+g}</span></button>`:''}</div>`}).join('')}</div>`
+  let h=L.length?`<div class="mal">${L.map(x=>{const on=!!sv[x.id],g=x.ty==='Película'?'a':'o';return `<div class="mi${on?' seen':''}"><${x.u?'a':'div'} class="mil"${x.u?` href="${esc(x.u)}" target="_blank" rel="noopener"`:''}>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<div><b>${esc(x.t)}</b><div><span class="tag ty">${esc(x.ty)}</span><span class="tag ${CANL[x.c][1]}">${CANL[x.c][0]}</span></div><span class="muted small">${esc([x.y?x.y.slice(0,4):'',x.ep>1?x.ep+' cap.':'',x.o,x.sp?'especial del anime':''].filter(Boolean).join(' · '))}</span></div></${x.u?'a':'div'}>${f&&(on||!x.y||String(x.y).slice(0,10)<=today)?`<button type="button" class="mck${on?' on':''}" data-ova="${esc(x.id)}" data-g="${g}" aria-pressed="${on}">${ico('i-check',16)}<span>${on?'Vist'+g:'Marcar como vist'+g}</span></button>`:''}</div>`}).join('')}</div>`
     :(m.busy?'':'<p class="muted">No tiene OVAs, especiales ni películas.</p>');
   if(m.busy)h+='<p class="muted small">Buscando más…</p>';
   return h+'<p class="muted small" style="margin-top:12px">Datos de AniList'+(m.src?' («'+esc(m.src)+'»)':'')+'. Canónica = continúa o completa la historia del anime; no canónica = historia aparte o versión alternativa; recopilatorio = resume capítulos ya emitidos.</p>';
@@ -3600,7 +3604,7 @@ async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),
     res.style.height=res.scrollHeight+'px';
     $('#rcard').classList.remove('rolling');{const o=$('#ropen');o.classList.remove('hey');void o.offsetWidth;o.classList.add('hey')}
     $('#ramb').style.backgroundImage=f.poster?`url('${f.poster.replace(/'/g,'%27')}')`:'';
-    $('#ropen').disabled=$('#rseen').disabled=false;
+    $('#ropen').disabled=false;$('#rseen').disabled=!isOut(f,{first:r.release_date||r.first_air_date||''});
   }catch(err){res.classList.remove('wait');res.innerHTML='<p class="err">'+esc(err.message)+'</p>'}
   finally{RND.busy=false;$('#rcard')?.classList.remove('rolling')}}
 /* «Ya la he visto»: la marca como vista (se guarda y se sincroniza como cualquier visto) y tira otra vez.
@@ -3652,7 +3656,7 @@ function drawSheet(keepScroll){
   const big=true;
   {const th=v?franchiseOf(f,v):'';P.className='panel tall'+(th?' th-'+th:'')+(big?' big':'');
    if(!th&&f.poster){const ck='col:'+f.poster;if(S.cache[ck]!==undefined)autoTheme(P,S.cache[ck]);else{const c0=cur;posterColor(f.poster).then(c=>{if(cur===c0&&!P.className.includes('th-'))autoTheme(P,c)})}}}
-  const btns=`<div class="row pbtns"><button class="sm ${fol?'on':''}" data-k="${esc(k)}">${fol?ico('i-check',16)+'Siguiendo':'Seguir'}</button>${f.type==='movie'&&v?`<button class="sm ${seenOf(f).movie?'on':''}" data-mseen="${esc(k)}">${seenOf(f).movie?ico('i-check',16)+'Vista':'Marcar como vista'}</button>`:''}</div>`;
+  const btns=`<div class="row pbtns"><button class="sm ${fol?'on':''}" data-k="${esc(k)}">${fol?ico('i-check',16)+'Siguiendo':'Seguir'}</button>${f.type==='movie'&&v&&(seenOf(f).movie||isOut(f,v))?`<button class="sm ${seenOf(f).movie?'on':''}" data-mseen="${esc(k)}">${seenOf(f).movie?ico('i-check',16)+'Vista':'Marcar como vista'}</button>`:''}</div>`;
   let side='';
   if(big){const st=v?.vote?Math.round(v.vote/2*10)/10:0,fd=x=>esc(fmt(x,{day:'numeric',month:'short',year:'numeric'}));
     side=v?`<div class="bigrate">${v.vote?`<span class="stars" style="--p:${Math.round(v.vote*10)}%" aria-label="${st} de 5 estrellas"></span><span><b>${String(st).replace('.',',')}</b> <span class="muted small">${esc(v.vote.toFixed(1).replace('.',','))}/10${v.votes?' · '+v.votes.toLocaleString('es-ES')+' votos':''}</span></span>`:'<span class="muted small">Sin puntuación todavía</span>'}</div>
@@ -3811,6 +3815,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.69.1',items:['Ya no se ofrece «Marcar como vista» en películas, series, OVAs ni especiales que todavía no se han estrenado: ni en la ficha, ni al mantener pulsado, ni en la ruleta.']},
  {v:'1.69.0',items:['El Universo Cinematográfico de Marvel solo muestra las películas y series de la historia principal, ordenadas por fases. Fuera los cortos One-Shot, los especiales, los documentales y las series de otras etapas.','Las demás series y películas de Marvel (Agentes de S.H.I.E.L.D., las de Netflix, especiales, universos alternativos…) están al final, en el apartado «Relacionado». Los cortos One-Shot no salen.','Nueva guía «Cómo ver el UCM»: en qué orden verlo, qué te puedes saltar y una ruta esencial con lo imprescindible para llegar a Vengadores: Doomsday.']},
  {v:'1.68.0',items:['Los grandes estrenos del año tienen tarjeta especial durante unas semanas (desde dos semanas antes del estreno hasta un mes después): marco con sus colores, cinta y cuenta atrás. Solo cambian sus tarjetas; el resto de la app sigue igual.','Cuando dos coinciden, las dos llevan el tema conjunto: este diciembre, «Dunesday» para Vengadores: Doomsday y Dune: Parte tres.','También Harry Potter, la serie de HBO Max, desde su estreno el 25 de diciembre hasta su final.','Arreglado: la ventana «Mis plataformas» del Catálogo salía como una franja roja con las plataformas en una sola fila.']},
  {v:'1.67.0',items:['Evento especial en cada gala de los Óscar y los Emmy: desde el día de las nominaciones aparece en Inicio una tarjeta dorada con los nominados de cada categoría, la fecha y hora de la gala en España y la cuenta atrás.','La noche de la gala, «En directo»: los ganadores aparecen según se anuncian (se actualiza sola) y se quedan destacados en dorado.','En el modo anime, el evento es el de los Crunchyroll Anime Awards, con la categoría de doblaje en castellano la primera de las de voz.','Cada nominado lleva a su ficha y verás un ✓ en lo que ya has visto. En el Catálogo, «Premios» guarda todas las ediciones, también las pasadas.']},
@@ -3934,9 +3939,9 @@ function qaOpen(f,el){if(QA)return;const k=reg(f),r=RES.find(x=>fkey(x.f)===k),v
   const kind=mv?(ani?'Película de anime':'Película'):(ani?'Anime':'Serie'),g=mv?'a':(ani?'o':'a');
   const A=[];
   A.push(['fol',isF(f)?'Dejar de seguir':'Seguir',isF(f)?'i-x':'i-fol',isF(f)?'danger':'']);
-  if(mv)A.push(['seen',seen?'Quitar de vistas':'Marcar como vista','i-check',seen?'on':'']);
+  if(mv){if(seen||isOut(f,v))A.push(['seen',seen?'Quitar de vistas':'Marcar como vista','i-check',seen?'on':''])}
   else{if(p?.next)A.push(['next',`Marcar T${p.next[0]} · E${p.next[1]} como visto`,'i-check','']);
-    if(!p||p.seen<p.aired)A.push(['whole',`Marcar ${ani?'el anime':'la serie'} entera como vist${g}`,'i-check',''])}
+    if(p?p.seen<p.aired:isOut(f,v))A.push(['whole',`Marcar ${ani?'el anime':'la serie'} entera como vist${g}`,'i-check',''])}
   A.push(['open','Ver ficha','i-cat','']);
   A.push(['share','Compartir','i-back','share']);
   const im=el.querySelector('img')?.src||f.poster||'';
