@@ -374,6 +374,17 @@ button.lnk{border:0;min-height:36px;padding:0;color:var(--red);font-weight:700;m
 .uni .uit.me .num{color:var(--red)}
 .uni .uit .t{display:flex;flex-direction:column;gap:2px;line-height:1.25}
 .uni .uit .tag{align-self:flex-start;margin-top:4px}
+.uni .uit .tag.ess{background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red);font-weight:800}
+.uni .uph{margin:18px 0 2px;padding:0 0 6px;border-bottom:2px solid var(--red);font:900 15px/1.1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.uni .uph:first-child{margin-top:4px}
+.ugd{margin:0 0 12px;border:1px solid color-mix(in srgb,var(--red) 45%,var(--line));border-radius:14px;background:var(--panel);overflow:hidden}
+.ugd summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 14px;cursor:pointer}
+.ugd summary::-webkit-details-marker{display:none}
+.ugd summary::after{content:"›";grid-row:1/3;grid-column:2;align-self:center;font-size:22px;color:var(--soft);transition:transform .25s}
+.ugd[open] summary::after{transform:rotate(90deg)}
+.ugd summary b{font-size:16px}.ugd summary .muted{grid-column:1}
+.ugd ol{margin:0;padding:0 14px 12px 32px;display:grid;gap:8px;font-size:14px;line-height:1.4}
+.ugd ol b{color:var(--ink)}
 .ftabs{display:flex;gap:4px;margin:18px -20px 0;padding:0 20px;border-bottom:1px solid var(--line)}
 .ftabs{overflow-x:auto;scrollbar-width:none}.ftabs::-webkit-scrollbar{display:none}
 .ftabs button{flex:1 0 auto;min-height:46px;border:0;border-radius:0;background:none;color:var(--soft);font-weight:700;position:relative;padding:0 4px}
@@ -1374,7 +1385,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.68.0';
+const VERSION='1.69.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1852,10 +1863,23 @@ async function resolveU(U){
 }
 /* grandes franquicias: ficha tematizada y universo sacado de las palabras clave de TMDB */
 /* orden cronológico (historia) de Marvel y DC por título original; lo que no esté aquí va al final por fecha */
-const CHR={mcu:[/^captain america: the first avenger$/,/^captain marvel$/,/^iron man$/,/^iron man 2$/,/^the incredible hulk$/,/^thor$/,/^the avengers$|^marvel'?s the avengers$/,/^thor: the dark world$/,/^iron man 3$/,/^captain america: the winter soldier$/,/^guardians of the galaxy$/,/^guardians of the galaxy vol\. 2$/,/^avengers: age of ultron$/,/^ant-man$/,/^captain america: civil war$/,/^black widow$/,/^black panther$/,/^spider-man: homecoming$/,/^doctor strange$/,/^thor: ragnarok$/,/^ant-man and the wasp$/,/^avengers: infinity war$/,/^avengers: endgame$/,/^loki$/,/^what if\.\.\.\?$/,/^wandavision$/,/^the falcon and the winter soldier$/,/^shang-chi/,/^eternals$/,/^spider-man: far from home$/,/^spider-man: no way home$/,/^hawkeye$/,/^moon knight$/,/^doctor strange in the multiverse of madness$/,/^ms\. marvel$/,/^thor: love and thunder$/,/^werewolf by night$/,/^she-hulk/,/^the guardians of the galaxy holiday special$/,/^black panther: wakanda forever$/,/^ant-man and the wasp: quantumania$/,/^guardians of the galaxy vol\. 3$/,/^secret invasion$/,/^the marvels$/,/^echo$/,/^agatha all along$/,/^deadpool & wolverine$/,/^captain america: brave new world$/,/^daredevil: born again$/,/^thunderbolts/,/^ironheart$/,/^the fantastic four: first steps$/,/^spider-man: brand new day$/,/^avengers: doomsday$/,/^avengers: secret wars$/],
+const CHR={mcu:[/^eyes of wakanda$/,/^captain america: the first avenger$/,/^captain marvel$/,/^iron man$/,/^iron man 2$/,/^the incredible hulk$/,/^thor$/,/^the avengers$|^marvel'?s the avengers$/,/^thor: the dark world$/,/^iron man 3$/,/^captain america: the winter soldier$/,/^guardians of the galaxy$/,/^guardians of the galaxy vol\. 2$/,/^avengers: age of ultron$/,/^ant-man$/,/^captain america: civil war$/,/^black widow$/,/^black panther$/,/^spider-man: homecoming$/,/^doctor strange$/,/^thor: ragnarok$/,/^ant-man and the wasp$/,/^avengers: infinity war$/,/^avengers: endgame$/,/^loki$/,/^what if\.\.\.\?$/,/^wandavision$/,/^the falcon and the winter soldier$/,/^shang-chi/,/^eternals$/,/^spider-man: far from home$/,/^spider-man: no way home$/,/^hawkeye$/,/^moon knight$/,/^doctor strange in the multiverse of madness$/,/^ms\. marvel$/,/^thor: love and thunder$/,/^she-hulk/,/^black panther: wakanda forever$/,/^ant-man and the wasp: quantumania$/,/^guardians of the galaxy vol\. 3$/,/^secret invasion$/,/^the marvels$/,/^echo$/,/^agatha all along$/,/^deadpool & wolverine$/,/^captain america: brave new world$/,/^daredevil: born again$/,/^thunderbolts/,/^ironheart$/,/^wonder man$/,/^vision ?quest$/,/^the fantastic four: first steps$/,/^spider-man: brand new day$/,/^avengers: doomsday$/,/^avengers: secret wars$/],
  dc:[/^wonder woman$/,/^wonder woman 1984$/,/^man of steel$/,/^batman v superman/,/^suicide squad$/,/^justice league$/,/^zack snyder'?s justice league$/,/^aquaman$/,/^shazam!$/,/^birds of prey/,/^the suicide squad$/,/^peacemaker$/,/^black adam$/,/^shazam! fury of the gods$/,/^the flash$/,/^blue beetle$/,/^aquaman and the lost kingdom$/,/^creature commandos$/,/^superman$/,/^supergirl/,/^lanterns$/,/^clayface$/]};
 const KWU={mcu:{id:'mcu',name:'Universo Cinematográfico de Marvel',kwq:'marvel cinematic universe',kwm:/marvel cinematic universe/},
   dc:{id:'dc',name:'Universo DC',kwq:'dc universe',kwq2:'dc extended universe',kwm:/dc extended universe|dc universe|\bdceu\b|\bdcu\b/}};
+/* UCM cerrado (pedido del usuario, 2026-12-20): solo las películas y series de Marvel Studios que cuentan la historia principal.
+   Fuera One-Shots, cortos (Yo soy Groot), especiales (Werewolf by Night, el especial navideño de Guardianes, Punisher), documentales,
+   series de otras etapas (Agentes de SHIELD, Netflix, Inhumans…) y animación de universos alternativos (Marvel Zombies, X-Men '97…).
+   [título original normalizado, fase, imprescindible para llegar a Vengadores: Doomsday] — orden = orden de estreno */
+const MCUG=[
+ [/^iron man$/,1,1],[/^the incredible hulk$/,1,0],[/^iron man 2$/,1,0],[/^thor$/,1,0],[/^captain america: the first avenger$/,1,1],[/^the avengers$|^marvel'?s the avengers$/,1,1],
+ [/^iron man 3$/,2,0],[/^thor: the dark world$/,2,0],[/^captain america: the winter soldier$/,2,1],[/^guardians of the galaxy$/,2,1],[/^avengers: age of ultron$/,2,1],[/^ant-man$/,2,0],
+ [/^captain america: civil war$/,3,1],[/^doctor strange$/,3,0],[/^guardians of the galaxy vol\. 2$/,3,0],[/^spider-man: homecoming$/,3,0],[/^thor: ragnarok$/,3,1],[/^black panther$/,3,1],[/^avengers: infinity war$/,3,1],[/^ant-man and the wasp$/,3,0],[/^captain marvel$/,3,1],[/^avengers: endgame$/,3,1],[/^spider-man: far from home$/,3,0],
+ [/^wandavision$/,4,0],[/^the falcon and the winter soldier$/,4,0],[/^loki$/,4,1],[/^black widow$/,4,0],[/^what if\.\.\.\?$/,4,0],[/^shang-chi/,4,0],[/^eternals$/,4,0],[/^hawkeye$/,4,0],[/^spider-man: no way home$/,4,1],[/^moon knight$/,4,0],[/^doctor strange in the multiverse of madness$/,4,1],[/^ms\. marvel$/,4,0],[/^thor: love and thunder$/,4,0],[/^she-hulk/,4,0],[/^black panther: wakanda forever$/,4,0],
+ [/^ant-man and the wasp: quantumania$/,5,0],[/^guardians of the galaxy vol\. 3$/,5,0],[/^secret invasion$/,5,0],[/^the marvels$/,5,0],[/^echo$/,5,0],[/^agatha all along$/,5,0],[/^deadpool & wolverine$/,5,1],[/^captain america: brave new world$/,5,0],[/^daredevil: born again$/,5,0],[/^thunderbolts/,5,1],[/^ironheart$/,5,0],
+ [/^the fantastic four: first steps$/,6,1],[/^eyes of wakanda$/,6,0],[/^wonder man$/,6,0],[/^spider-man: brand new day$/,6,0],[/^vision ?quest$/,6,0],[/^avengers: doomsday$/,6,1],[/^avengers: secret wars$/,6,1]];
+const MCUPH=['','Saga del Infinito · Fase 1','Saga del Infinito · Fase 2','Saga del Infinito · Fase 3','Saga del Multiverso · Fase 4','Saga del Multiverso · Fase 5','Saga del Multiverso · Fase 6'];
+const mcuOf=f=>{if(!f)return null;const o=nrmT(f.orig||f.name);const i=MCUG.findIndex(x=>x[0].test(o));return i<0?null:{i,ph:MCUG[i][1],es:!!MCUG[i][2]}};
 /* temas por franquicia: universos de la lista + títulos sueltos muy expandidos */
 const THU={sw:'sw',hp:'hp',me:'me',got:'got',twd:'twd',jp:'jp',bb:'bb',dex:'dex',ys:'ys',boys:'boys',anne:'anne'};
 const THX=[{th:'lost',m:/^lost$|^perdidos$/,t:'tv'},{th:'st',m:/^star trek/},{th:'jp',m:/jurassic/}];
@@ -1866,11 +1890,11 @@ function franchiseOf(f,v){if(fAni(f,v))return '';const kw=(v?.kw||[]).join('|');
   if(KWU.dc.kwm.test(kw))return 'dc';
   return ''}
 async function kwParts(U){
-  const ck='u2:'+U.id,c=S.cache[ck];if(c&&Date.now()-c.t<7*24*3600e3)return c.v;
+  const ck='u3:'+U.id,c=S.cache[ck];if(c&&Date.now()-c.t<7*24*3600e3)return c.v;
   const ids=[];for(const q of [U.kwq,U.kwq2].filter(Boolean)){const d=await tmdb('/search/keyword',{query:q});const h=(d.results||[]).find(k=>k.name.toLowerCase()===q)||(d.results||[])[0];if(h)ids.push(h.id)}
   if(!ids.length)return [];
   const out=[];
-  for(const t of ['movie','tv'])for(let page=1;page<=3;page++){
+  for(const t of ['movie','tv'])for(let page=1;page<=(U.id==='mcu'?8:3);page++){
     const d=await tmdb('/discover/'+t,{with_keywords:ids.join('|'),sort_by:t==='movie'?'primary_release_date.asc':'first_air_date.asc',page,include_adult:false});
     for(const r of d.results||[]){const dt=r.release_date||r.first_air_date||'';if(dt&&r.poster_path)out.push({...fromTmdb(r,t),date:dt,orig:r.original_title||r.original_name||''})}
     if(page>=(d.total_pages||1))break}
@@ -1920,7 +1944,7 @@ let UV=null,WR=null,GV=null;/* GV: «Los grandes del año» *//* WR: «Tu año e
 async function universeSheet(U,back){
   if(!SWAPPING)navPush();
   if(swapGo(()=>universeSheet(U,back)))return;
-  UV={U,back,mode:UV&&UV.U===U?UV.mode:'rec',res:null};cur=null;PV=null;GV=null;
+  UV={U,back,mode:UV&&UV.U===U?UV.mode:'rec',ess:UV&&UV.U===U?UV.ess:false,res:null};cur=null;PV=null;GV=null;
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');drawUniverse();
   try{UV.res=U.topic?(S.key?await topicParts(U):[]):U.coll?await collParts(U):U.kwq?await kwParts(U):await resolveU(U);
     /* universos y temas son de series y películas normales: fuera el anime (las sagas de una película anime sí son anime) */
@@ -1929,6 +1953,14 @@ async function universeSheet(U,back){
 }
 async function collParts(U){const d=await tmdb('/collection/'+U.coll);
   return (d.parts||[]).sort((a,b)=>(a.release_date||'9999').localeCompare(b.release_date||'9999')).map(x=>fromTmdb(x,'movie'))}
+/* guía para ver el UCM (pedido del usuario) */
+function mcuGuide(ne){return `<details class="ugd"${UV.gopen?' open':''}><summary><b>Cómo ver el UCM</b><span class="muted small">Por dónde empezar, en qué orden y qué te puedes saltar</span></summary><ol>
+  <li><b>La primera vez, en orden de estreno.</b> Es el orden recomendado: cada película prepara la siguiente y las sorpresas llegan cuando toca.</li>
+  <li><b>Quédate tras los créditos.</b> Casi todas tienen una o dos escenas al final que adelantan lo que viene.</li>
+  <li><b>¿Con prisa? Ruta esencial.</b> ${ne?ne+' títulos':'Los títulos'} imprescindibles para seguir la historia principal hasta Vengadores: Doomsday y Secret Wars. El resto amplía personajes y puedes verlo después.</li>
+  <li><b>Las series de Disney+ también cuentan.</b> Desde 2021 forman parte de la historia: Loki presenta la AVT y el multiverso, que vuelven en Deadpool y Lobezno, y WandaVision lleva a Doctor Strange en el multiverso de la locura.</li>
+  <li><b>Cronológico, para repetir.</b> Ordena según cuándo ocurre la historia. Funciona mejor en un segundo visionado.</li>
+  <li><b>Lo que no está.</b> Los cortos One-Shot, los especiales, los documentales y las series de otras etapas (Agentes de S.H.I.E.L.D., las de Netflix…). Si quieres ampliar, Daredevil (Netflix, 2015) es la serie que continúa Daredevil: Born Again.</li></ol></details>`}
 function drawUniverse(){
   if(!UV)return;const {U,back}=UV,P=$('#panel');
   if(U.topic){P.className='panel';P.innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>${esc(U.name)}</h2><p class="muted small">${UV.res?UV.res.length+' películas y series, de más a menos populares':'Buscando…'}</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pbody">${UV.err?`<p class="err">${esc(UV.err)}</p>`:''}${!S.key?'<p class="muted small">Los temas se buscan en TMDB: añade tu clave en Ajustes.</p>':''}<div class="cards rec tgrid">${UV.res?UV.res.map(f=>card(f)).join(''):skel(6)}</div></div>`;P.scrollTop=0;return}
@@ -1936,22 +1968,32 @@ function drawUniverse(){
   {const th=THU[U.id]||(KWU[U.id]?U.id:'');P.className='panel'+(th?' th-'+th:'')}
   let list=auto?(UV.res||[]).map(f=>({f,it:{t:f.type,y:f.year}})):U.items.map((it,i)=>({it,f:UV.res?UV.res[i]:null}));
   if(auto&&!UV.res)list=Array.from({length:6},()=>({f:null,it:{t:'',q:'',y:''}}));
+  /* UCM: solo la lista cerrada (MCUG), en su orden de estreno, y con la ruta esencial si se pide */
+  const MC=U.id==='mcu'&&UV.res;let mAll=0,mEss=0;
+  if(MC){list=list.filter(x=>x.f&&(x.g=mcuOf(x.f))).sort((a,b)=>a.g.i-b.g.i);
+    {const seen=new Set();list=list.filter(x=>!seen.has(x.g.i)&&seen.add(x.g.i))}
+    mAll=list.length;mEss=list.filter(x=>x.g.es).length;if(UV.ess)list=list.filter(x=>x.g.es)}
   if(UV.mode==='chrono'&&hasC){
     if(auto&&chr&&UV.res){const ix=f=>{const o=nrmT(f.orig);const i=chr.findIndex(m=>m.test(o));return i<0?1000:i};list=[...list].sort((a,b)=>ix(a.f)-ix(b.f)||String(a.f.date).localeCompare(String(b.f.date)))}
     else if(!auto)list=[...list].sort((a,b)=>(a.it.c||99)-(b.it.c||99))}
   const here=back?fkey(back):'';
-  let h=`<div class="grab" aria-hidden="true"></div><div class="dhead">${back?`<button class="lnk" data-uback style="margin:0 0 4px;padding:0">‹ Volver a «${esc(back.name)}»</button>`:''}<h2>${esc(U.name)}</h2><p class="muted small">${U.coll?'Saga de películas · orden de estreno':U.kwq?(UV.res?list.length+' películas y series · orden de estreno':'Cargando el universo…'):list.length+' títulos del mismo universo'}</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pbody">`;
+  let h=`<div class="grab" aria-hidden="true"></div><div class="dhead">${back?`<button class="lnk" data-uback style="margin:0 0 4px;padding:0">‹ Volver a «${esc(back.name)}»</button>`:''}<h2>${esc(U.name)}</h2><p class="muted small">${U.coll?'Saga de películas · orden de estreno':U.kwq?(UV.res?(MC?mAll+' películas y series de la historia principal':list.length+' películas y series · orden de estreno'):'Cargando el universo…'):list.length+' títulos del mismo universo'}</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div><div class="pbody">`;
   h+=`<div class="seg" style="margin:4px 0 10px"><button data-umode="rec" class="${UV.mode!=='chrono'?'on':''}">${U.rec||'Orden de estreno'}</button><button data-umode="chrono" class="${UV.mode==='chrono'?'on':''}">Cronológico</button></div>`;
-  h+=`<p class="muted small" style="margin:0 0 8px">${UV.mode==='chrono'&&!hasC?'En este universo el orden cronológico coincide con el de estreno.':UV.mode==='chrono'&&auto?'Según cuándo ocurre la historia (aproximado). Lo más reciente o sin fecha clara va al final.':UV.mode==='chrono'?'Según cuándo ocurre la historia (aproximado cuando hay saltos en el tiempo).':U.kwq?'En el orden en que se estrenaron, que es el recomendado para verlas. Datos de TMDB.':U.coll?'En las sagas, el orden de estreno es el recomendado.':U.rec?'El orden en que se recomienda verlas.':'El orden en que se estrenaron, que es el recomendado para verlas.'}</p>`;
+  if(U.id==='mcu')h+=mcuGuide(mEss)+(MC?`<div class="seg uess" style="margin:0 0 10px"><button data-uess="0" class="${UV.ess?'':'on'}">Todo (${mAll})</button><button data-uess="1" class="${UV.ess?'on':''}">Ruta esencial (${mEss})</button></div>`:'');
+  h+=`<p class="muted small" style="margin:0 0 8px">${UV.mode==='chrono'&&!hasC?'En este universo el orden cronológico coincide con el de estreno.':UV.mode==='chrono'&&auto?'Según cuándo ocurre la historia (aproximado). Lo más reciente o sin fecha clara va al final.':UV.mode==='chrono'?'Según cuándo ocurre la historia (aproximado cuando hay saltos en el tiempo).':U.id==='mcu'?(UV.ess?'Lo imprescindible para seguir la historia principal hasta Vengadores: Doomsday y Secret Wars, en orden de estreno.':'En el orden en que se estrenaron, que es el recomendado para verlas.'):U.kwq?'En el orden en que se estrenaron, que es el recomendado para verlas. Datos de TMDB.':U.coll?'En las sagas, el orden de estreno es el recomendado.':U.rec?'El orden en que se recomienda verlas.':'El orden en que se estrenaron, que es el recomendado para verlas.'}</p>`;
   if(UV.err)h+=`<p class="err">${esc(UV.err)}</p>`;
-  h+=`<ol class="uni">${list.map(({f,it},i)=>{const name=f?.name||it.q,yr=f?.year||it.y,k=f?reg(f):'',me=f&&fkey(f)===here;
-    return `<li><button class="uit${me?' me':''}" ${f?`data-uo="${esc(k)}"`:'disabled'}><span class="num">${i+1}</span>${f?.poster?`<img class="thumb" src="${esc(f.poster)}" alt="" loading="lazy">`:`<span class="thumb${UV.res?'':' sk'}"></span>`}<span class="t"><b>${esc(name)}</b><span class="muted small">${esc([it.t==='tv'?'Serie':'Película',yr].filter(Boolean).join(' · '))}${it.n?' · '+esc(it.n):''}</span>${me?'<span class="tag">Estás aquí</span>':''}${f&&isF(f)?'<span class="tag">Siguiendo</span>':''}</span></button></li>`}).join('')}</ol>`;
+  let lph=-1;
+  h+=`<ol class="uni">${list.map(({f,it,g},i)=>{const name=f?.name||it.q,yr=f?.year||it.y,k=f?reg(f):'',me=f&&fkey(f)===here;
+    const ph=g&&UV.mode!=='chrono'&&g.ph!==lph?`<li class="uph">${esc(MCUPH[lph=g.ph])}</li>`:'';
+    return `${ph}<li><button class="uit${me?' me':''}" ${f?`data-uo="${esc(k)}"`:'disabled'}><span class="num">${i+1}</span>${f?.poster?`<img class="thumb" src="${esc(f.poster)}" alt="" loading="lazy">`:`<span class="thumb${UV.res?'':' sk'}"></span>`}<span class="t"><b>${esc(name)}</b><span class="muted small">${esc([it.t==='tv'?'Serie':'Película',yr].filter(Boolean).join(' · '))}${it.n?' · '+esc(it.n):''}</span>${me?'<span class="tag">Estás aquí</span>':''}${g&&g.es&&!UV.ess?'<span class="tag ess">Esencial</span>':''}${f&&isF(f)?'<span class="tag">Siguiendo</span>':''}</span></button></li>`}).join('')}</ol>`;
   if(U.kwq&&!S.key)h+=`<p class="muted small">Este universo se carga desde TMDB: añade tu clave en Ajustes.</p>`;
   if(!S.key&&!U.coll&&!U.kwq)h+=`<p class="muted small">Añade tu clave de TMDB en Ajustes para ver las carátulas y abrir también las películas.</p>`;
   h+='</div>';P.innerHTML=h;P.scrollTop=0;
 }
+$('#panel').addEventListener('toggle',e=>{if(UV&&e.target.classList&&e.target.classList.contains('ugd'))UV.gopen=e.target.open},true);
 $('#panel').addEventListener('click',e=>{if(!UV||cur)return;const b=e.target.closest('button');if(!b)return;
   if(b.dataset.umode){UV.mode=b.dataset.umode;drawUniverse();return}
+  if(b.dataset.uess){UV.ess=b.dataset.uess==='1';drawUniverse();return}
   if(b.hasAttribute('data-uback')){if(!navBack())openSheet(UV.back);return}
   if(b.dataset.uo){const f=ITEMS.get(b.dataset.uo);if(f)openSheet(f)}});
 /* ---------- fichas de personas (pedido del usuario: datos y obras más importantes, buscables, diseño distinto) ----------
@@ -3761,6 +3803,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.69.0',items:['El Universo Cinematográfico de Marvel solo muestra las películas y series de la historia principal, ordenadas por fases. Fuera los cortos One-Shot, los especiales, los documentales y las series de otras etapas.','Nueva guía «Cómo ver el UCM»: en qué orden verlo, qué te puedes saltar y una ruta esencial con lo imprescindible para llegar a Vengadores: Doomsday.']},
  {v:'1.68.0',items:['Los grandes estrenos del año tienen tarjeta especial durante unas semanas (desde dos semanas antes del estreno hasta un mes después): marco con sus colores, cinta y cuenta atrás. Solo cambian sus tarjetas; el resto de la app sigue igual.','Cuando dos coinciden, las dos llevan el tema conjunto: este diciembre, «Dunesday» para Vengadores: Doomsday y Dune: Parte tres.','También Harry Potter, la serie de HBO Max, desde su estreno el 25 de diciembre hasta su final.','Arreglado: la ventana «Mis plataformas» del Catálogo salía como una franja roja con las plataformas en una sola fila.']},
  {v:'1.67.0',items:['Evento especial en cada gala de los Óscar y los Emmy: desde el día de las nominaciones aparece en Inicio una tarjeta dorada con los nominados de cada categoría, la fecha y hora de la gala en España y la cuenta atrás.','La noche de la gala, «En directo»: los ganadores aparecen según se anuncian (se actualiza sola) y se quedan destacados en dorado.','En el modo anime, el evento es el de los Crunchyroll Anime Awards, con la categoría de doblaje en castellano la primera de las de voz.','Cada nominado lleva a su ficha y verás un ✓ en lo que ya has visto. En el Catálogo, «Premios» guarda todas las ediciones, también las pasadas.']},
  {v:'1.66.3',items:['Arreglado: al tirar otra vez en la ruleta, a veces no se veía girar y aparecía ya parada.']},
