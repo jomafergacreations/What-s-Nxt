@@ -715,8 +715,10 @@ img.fade.ld{opacity:1;filter:none}
 .rndp .rstage{height:100%;max-height:345px;transition:max-height .6s cubic-bezier(.2,.8,.2,1);min-height:150px;width:auto;aspect-ratio:2/3;margin:0 auto;border-radius:16px}
 .rndp .rstage::after{border-radius:16px}
 /* cada fotograma mide lo que el visor, aunque el visor cambie de tamaño mientras gira (el desplazamiento va en %) */
-.rndp .rstrip{height:100%}
-.rndp .rstrip>div{flex:0 0 100%;height:100%}
+/* fotogramas con posición absoluta dentro del marco: en Safari, la altura en % de la tira dentro de una rejilla que cambia de tamaño
+   (al tirar otra vez) podía quedarse en 0 y los carteles desaparecían durante el giro (fallo reportado dos veces) */
+.rndp .rstrip{position:absolute;inset:0;display:block;will-change:transform}
+.rndp .rstrip>div{position:absolute;left:0;right:0;top:calc(var(--k,0) * 100%);height:100%}
 .rndp .rcard{grid-template-columns:minmax(0,1fr);gap:12px;text-align:center}
 .rndp .rres{transition:height .6s cubic-bezier(.2,.8,.2,1),opacity .4s .15s;height:auto;min-height:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
 .rndp .rres h3{max-width:100%;overflow-wrap:anywhere}
@@ -1387,7 +1389,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.69.1';
+const VERSION='1.69.2';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -3581,7 +3583,10 @@ async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),
     for(let i=0;i<24;i++){const x=all[Math.floor(Math.random()*all.length)]||pick;filler.push(x.f.poster)}
     const frames=filler.concat(pick.f.poster);
     strip.style.transition='none';strip.style.transform='translateY(0)';
-    strip.innerHTML=frames.map(u=>`<div style="background-image:url('${esc(u)}')"></div>`).join('');
+    /* carteles cargados antes de girar (como mucho 0,8 s): si no, se ve girar una tira vacía */
+    await Promise.race([Promise.all(frames.filter(Boolean).map(u=>new Promise(ok=>{const im=new Image();im.onload=im.onerror=ok;im.src=u}))),new Promise(r=>setTimeout(r,800))]);
+    if(!$('#rstage'))return;
+    strip.innerHTML=frames.map((u,i)=>`<div style="--k:${i};background-image:url('${esc(u)}')"></div>`).join('');
     void strip.offsetWidth;
     const red=matchMedia('(prefers-reduced-motion: reduce)').matches,end=-(frames.length-1)*100;
     /* el giro se hace con la API de animaciones (no con transition): en el iPhone, al volver a tirar, Safari a veces se saltaba la
@@ -3599,7 +3604,7 @@ async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),
     const g=(r.genre_ids||[]).map(id=>GEN[id]).filter(Boolean).slice(0,3).join(' · ');
     res.classList.remove('wait');
     res.innerHTML=`<span class="rk">${esc(kindN(f))}${f.year?' · '+esc(f.year):''}</span><h3${f.name.length>26?' class="long"':''}>${esc(f.name)}</h3><div class="rmid">${r.vote_average?`<span class="rscore">★ ${r.vote_average.toFixed(1).replace('.',',')}</span>`:''}${g?`<div class="rgen">${g.split(' · ').slice(0,2).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div><div class="rprov" id="rprov">${rndProvs(await wpP)}</div>`;
-    {const last=strip.lastElementChild;strip.style.transition='none';strip.style.transform='none';if(last)strip.replaceChildren(last)}
+    {const last=strip.lastElementChild;strip.style.transition='none';strip.style.transform='none';if(last){last.style.setProperty('--k',0);strip.replaceChildren(last)}}
     /* la zona de datos mide lo que su contenido (títulos largos en dos o tres líneas): se calcula y se anima hasta esa altura */
     res.style.height=res.scrollHeight+'px';
     $('#rcard').classList.remove('rolling');{const o=$('#ropen');o.classList.remove('hey');void o.offsetWidth;o.classList.add('hey')}
@@ -3815,6 +3820,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.69.2',items:['Arreglado: en la ruleta, al pulsar «Otra vez», los carteles desaparecían mientras giraba. Ahora se cargan antes de girar y se ven en todas las tiradas.']},
  {v:'1.69.1',items:['Ya no se ofrece «Marcar como vista» en películas, series, OVAs ni especiales que todavía no se han estrenado: ni en la ficha, ni al mantener pulsado, ni en la ruleta.']},
  {v:'1.69.0',items:['El Universo Cinematográfico de Marvel solo muestra las películas y series de la historia principal, ordenadas por fases. Fuera los cortos One-Shot, los especiales, los documentales y las series de otras etapas.','Las demás series y películas de Marvel (Agentes de S.H.I.E.L.D., las de Netflix, especiales, universos alternativos…) están al final, en el apartado «Relacionado». Los cortos One-Shot no salen.','Nueva guía «Cómo ver el UCM»: en qué orden verlo, qué te puedes saltar y una ruta esencial con lo imprescindible para llegar a Vengadores: Doomsday.']},
  {v:'1.68.0',items:['Los grandes estrenos del año tienen tarjeta especial durante unas semanas (desde dos semanas antes del estreno hasta un mes después): marco con sus colores, cinta y cuenta atrás. Solo cambian sus tarjetas; el resto de la app sigue igual.','Cuando dos coinciden, las dos llevan el tema conjunto: este diciembre, «Dunesday» para Vengadores: Doomsday y Dune: Parte tres.','También Harry Potter, la serie de HBO Max, desde su estreno el 25 de diciembre hasta su final.','Arreglado: la ventana «Mis plataformas» del Catálogo salía como una franja roja con las plataformas en una sola fila.']},
