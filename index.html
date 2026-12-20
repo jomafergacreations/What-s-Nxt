@@ -861,6 +861,51 @@ button:active{transform:scale(.96)}
 @keyframes lift{to{transform:translateY(-100%)}}
 }
 @media(prefers-reduced-motion:reduce){#splash{display:none}}
+/* Grandes estrenos del año (pedido del usuario): solo SUS tarjetas, durante unas semanas; estrenos simultáneos con tema conjunto */
+.ev-doom{--e1:#4cc36a;--e2:#7d8a90;--ed:#07150c;--ek:#b9f7c8}
+.ev-dune3{--e1:#f2b65c;--e2:#9c4a17;--ed:#1d0d03;--ek:#ffd99c}
+.ev-dunesday{--e1:#4cc36a;--e2:#f2b65c;--ed:#0f0d06;--ek:#ffd99c}
+.ev-hp{--e1:#e9c46a;--e2:#6b34a0;--ed:#140821;--ek:#f3d98b}
+.ev-sws{--e1:#ffe81f;--e2:#8a8a8a;--ed:#000;--ek:#ffe81f}
+.ev-spv{--e1:#ff2d95;--e2:#00e5ff;--ed:#12051a;--ek:#fff}
+.ev-mot{--e1:#2f6fe0;--e2:#d7261e;--ed:#06122b;--ek:#ffd23f}
+.ev-bat2{--e1:#d0101f;--e2:#3a0006;--ed:#080203;--ek:#ff5a64}
+.ev-sw6{--e1:#8b5cf6;--e2:#ec1d24;--ed:#10061f;--ek:#d9c7ff}
+.ev-gol{--e1:#c9a227;--e2:#3d5a2a;--ed:#0f1408;--ek:#e8cf7a}
+.ev-secretrings{--e1:#ec1d24;--e2:#c9a227;--ed:#120707;--ek:#f3d98b}
+/* cartel: marco degradado, cinta arriba y franja abajo con la cuenta atrás */
+.card.ev .pic{box-shadow:0 14px 28px -14px var(--e1)}
+.card.ev .pic::before{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;padding:2.5px;background:linear-gradient(135deg,var(--e1),var(--e2) 55%,var(--e1));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.evr{position:absolute;top:0;left:0;z-index:4;max-width:calc(100% - 8px);padding:5px 9px 4px 8px;border-radius:10px 0 10px 0;background:var(--ed);color:var(--ek);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--e1) 70%,transparent);
+  font:900 12px/1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.evb{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:26px 9px 8px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--ed) 92%,transparent) 55%);color:#fff;font:700 11.5px/1.2 Figtree,sans-serif;text-align:left;text-wrap:balance}
+.evb::before{content:"";display:block;width:22px;height:3px;border-radius:2px;margin-bottom:5px;background:linear-gradient(90deg,var(--e1),var(--e2))}
+/* conjuntos: el nombre con los colores de las dos películas */
+.ev-dunesday .evr,.ev-secretrings .evr{color:transparent;background:linear-gradient(90deg,var(--e1),var(--e2)) text,var(--ed);-webkit-background-clip:text,padding-box;background-clip:text,padding-box}
+/* detalles propios de cada estreno */
+.evi-dune3 .evb{background:radial-gradient(120% 60% at 20% 118%,color-mix(in srgb,var(--e2) 70%,transparent) 0 50%,transparent 51%),radial-gradient(110% 55% at 85% 120%,color-mix(in srgb,var(--e1) 45%,transparent) 0 50%,transparent 51%),linear-gradient(180deg,transparent,color-mix(in srgb,var(--ed) 92%,transparent) 55%)}
+.evi-doom .evb{background:linear-gradient(100deg,transparent 30%,rgb(185 247 200/.10) 45%,transparent 60%),linear-gradient(180deg,transparent,color-mix(in srgb,var(--ed) 94%,transparent) 55%)}
+.hero.ev-hp .evr{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:.04em;text-transform:none;font-size:12.5px}
+.evi-hp .evb{background:radial-gradient(1.5px 1.5px at 18% 40%,#fff6,transparent),radial-gradient(1px 1px at 62% 30%,#fff8,transparent),radial-gradient(1.5px 1.5px at 84% 55%,#ffe9a8aa,transparent),linear-gradient(180deg,transparent,color-mix(in srgb,var(--ed) 92%,transparent) 55%)}
+.ev-spv .evr{text-shadow:-1.5px 0 #00e5ff,1.5px 0 #ff2d95}
+@media(prefers-reduced-motion:no-preference){.card.ev .evr::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgb(255 255 255/.28) 50%,transparent 70%);transform:translateX(-120%);animation:evsh 4.5s 1s ease-in-out infinite}}
+@keyframes evsh{40%,100%{transform:translateX(120%)}}
+/* «Lo siguiente» en Inicio */
+.hero.ev{--h1:var(--ed);--hacc:var(--e1);background:radial-gradient(120% 140% at 100% 0,color-mix(in srgb,var(--e2) 45%,#000),var(--ed) 65%)}
+.hero.ev::before,.hero.ev::after{display:none}
+.hero.ev{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--e1) 80%,transparent),0 16px 34px -18px var(--e1)}
+.hero.ev .evr{left:auto;right:0;border-radius:0 16px 0 12px;font-size:13px;padding:7px 12px 6px}
+.hero.ev .seg4>div{background:rgb(0 0 0/.45);border-color:color-mix(in srgb,var(--e1) 55%,transparent)}
+.hero.ev .seg4 b{background:linear-gradient(180deg,#fff,var(--e1) 60%,var(--e2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero.evi-doom h3,.hero.evi-sw6 h3,.hero.evi-sws h3{text-transform:uppercase;letter-spacing:.02em}
+.hero.evi-dune3 h3{text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+.hero.evi-hp h3,.hero.evi-gol h3{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:0}
+/* listas (Siguiendo, Los grandes del año) */
+.evtag{display:inline-block;max-width:100%;margin:5px 0 2px;padding:3px 8px 2px;border-radius:6px;background:var(--ed);color:var(--ek);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--e1) 60%,transparent);
+  font:900 11.5px/1.15 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.1em;text-transform:uppercase;white-space:normal}
+.evtag.ev-dunesday,.evtag.ev-secretrings{color:transparent;background:linear-gradient(90deg,var(--e1),var(--e2)) text,var(--ed);-webkit-background-clip:text,padding-box;background-clip:text,padding-box}
+.list .it.ev img,.list .it.ev .ph,.big .uit.ev .thumb{box-shadow:0 0 0 2px var(--e1),0 8px 18px -8px var(--e1)}
 /* Gala de premios (pedido del usuario): Óscar y Emmy; Crunchyroll Anime Awards en el modo anime */
 .awbtn[hidden]{display:none}
 .awbtn{--g1:#f3d27a;--g2:#c8922e;--gk:#1a1206;position:relative;display:block;width:100%;height:172px;margin:4px 0 14px;padding:0;overflow:hidden;isolation:isolate;text-align:left;white-space:normal;border:0;border-radius:22px;color:#fff;
@@ -1329,7 +1374,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.67.0';
+const VERSION='1.68.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -1502,6 +1547,40 @@ const kindN=(f,v)=>f.type==='movie'?(kAni(f,v)?'Película de anime':'Película')
 const kindDe=(f,v)=>f.type==='movie'?'de la película':kAni(f,v)?'del anime':'de la serie';
 const myF=()=>S.follows.filter(inMode);
 const isBig=(v,th,e)=>th==='heroes'||(v.pop||0)>=60||(e.first&&(v.pop||0)>=25);
+/* ---------- grandes estrenos del año (pedido del usuario, 2026-12-20) ----------
+   La app NO se tematiza: solo las tarjetas de esos títulos se visten de forma especial, y solo unas semanas
+   (desde 14 días antes del estreno hasta 4 semanas después; en series, hasta una semana después del final).
+   Si dos coinciden (Vengadores: Doomsday + Dune: Parte tres), las dos llevan el tema conjunto (Dunesday).
+   d = estreno en España (si aún no hay fecha española, la de EE. UU.); m = título normalizado (español u original). */
+const EVS={
+  doom:{n:'Vengadores: Doomsday',t:'movie',y:2026,d:'2026-12-17',m:/^(vengadores|avengers)\W+doomsday\b/},
+  dune3:{n:'Dune: Parte tres',t:'movie',y:2026,d:'2026-12-18',m:/^dune\W+(parte?|part)\s+(tres|three|3|iii)\b/},
+  hp:{n:'Harry Potter',t:'tv',y:2026,d:'2026-12-25',fin:'2027-02-14',p:'HBO Max',m:/^harry potter$/},
+  sws:{n:'Star Wars: Starfighter',t:'movie',y:2027,d:'2027-05-28',m:/^star wars\W+starfighter\b/},
+  spv:{n:'Spider-Man: Beyond the Spider-Verse',t:'movie',y:2027,d:'2027-06-18',m:/^spider\W?man\W+.*\bspider\W?ver/},
+  mot:{n:'Man of Tomorrow',t:'movie',y:2027,d:'2027-07-09',m:/^(superman\W+)?man of tomorrow\b/},
+  bat2:{n:'The Batman: Parte II',t:'movie',y:2027,d:'2027-10-01',m:/^the batman\W+(parte?|part)\s+(ii|2|dos|two)\b/},
+  sw6:{n:'Vengadores: Secret Wars',t:'movie',y:2027,d:'2027-12-17',m:/^(vengadores|avengers)\W+secret wars\b/},
+  gol:{n:'La caza de Gollum',t:'movie',y:2027,d:'2027-12-17',m:/(hunt for gollum|caza de gollum)\b/}};
+/* estrenos simultáneos: nombre conjunto (Dunesday, como Barbenheimer) */
+const EVC={dunesday:{n:'Dunesday',a:['doom','dune3']},secretrings:{n:'Secret Rings',a:['sw6','gol']}};
+const evFrom=e=>addDays(e.d,-14),evTo=e=>e.fin||addDays(e.d,28);
+const evLive=e=>today>=evFrom(e)&&today<=evTo(e);
+function evOf(f){if(!f||!f.name)return null;
+  const T=[f.name,f.orig].filter(Boolean).map(t=>nrmT(t).replace(/^(el|la|los|las|the)\s+(?!batman)/,''));
+  for(const id in EVS){const e=EVS[id];if(e.t!==f.type||!evLive(e))continue;if(f.year&&Math.abs(+f.year-e.y)>1)continue;
+    if(!T.some(t=>e.m.test(t)))continue;
+    const c=Object.keys(EVC).find(c=>EVC[c].a.includes(id)&&EVC[c].a.every(x=>evLive(EVS[x])));
+    return {id,c:c||id,e,cn:c?EVC[c].n:''}}
+  return null}
+/* lo que dice la tarjeta: cuenta atrás, «hoy» o «ya en cines / ya en la plataforma» */
+function evTxt(E,sh){const e=E.e,n=Math.round((parse(e.d)-parse(today))/864e5),dd=fmt(e.d,{day:'numeric',month:'short'});
+  if(n>1)return 'Faltan '+n+' días';if(n===1)return 'Mañana';if(n===0)return 'Hoy se estrena';
+  return e.t==='tv'?(today>=e.fin?'Ya completa':'Ya en '+(e.p||'plataformas')):sh?'Ya en cines':'En cines desde el '+dd}
+const evRib=E=>E.cn||'Gran estreno';
+const evCls=E=>E?' ev ev-'+E.c+' evi-'+E.id:'';
+const evPic=E=>E?`<span class="evr">${esc(evRib(E))}</span><span class="evb">${esc(evTxt(E))}</span>`:'';
+const evTag=E=>E?`<span class="evtag ev-${E.c}">${esc(evRib(E))} · ${esc(evTxt(E,1))}</span>`:'';
 /* series que continúan con otro nombre: las bases de datos las tratan como serie nueva.
    a = serie original, b = continuación, q = búsqueda. Para añadir otra, una línea más. */
 const CONT=[
@@ -2113,11 +2192,11 @@ function countdown(e){
   return dd?`en ${dd} d ${hh} h`:hh?`en ${hh} h ${mm} min`:`en ${mm} min`;
 }
 function heroHTML(n,v){
-  const th=themeOf(v,n.f),big=isBig(v,th,n),k=fkey(n.f);
+  const th=themeOf(v,n.f),E=evOf(n.f),big=!!E||isBig(v,th,n),k=fkey(n.f);
   const kind=n.tv?(n.first?'Estreno de temporada':'Nuevo capítulo'):(/Cines/.test(n.label)?'Estreno en cines':/Digital/.test(n.label)?'Llega a plataformas':'Estreno');
   const key=n.date+'|'+(n.time||'');
-  return `<div class="hero th-${th}${big?' big':''}${v.backdrop?' hasbg':''}" data-open="${esc(k)}">${v.backdrop?`<div class="bg"><img class="fade${LOADED.has(v.backdrop)?' ld':''}" src="${esc(v.backdrop)}" alt=""></div>`:''}<div class="fx" aria-hidden="true"></div>
-    ${img(n.f.poster,'ph')}<div class="hc"><div class="k">${big?'Gran estreno · ':''}Lo siguiente · ${esc(kind)}</div><h3>${esc(n.f.name)}</h3><div class="sub">${n.tv?esc(n.label)+' · ':''}${esc(when(n))}</div>
+  return `<div class="hero th-${th}${big?' big':''}${v.backdrop?' hasbg':''}${evCls(E)}" data-open="${esc(k)}">${E?`<span class="evr">${esc(evRib(E))}</span>`:''}${v.backdrop?`<div class="bg"><img class="fade${LOADED.has(v.backdrop)?' ld':''}" src="${esc(v.backdrop)}" alt=""></div>`:''}<div class="fx" aria-hidden="true"></div>
+    ${img(n.f.poster,'ph')}<div class="hc"><div class="k">${big&&!E?'Gran estreno · ':''}Lo siguiente · ${esc(kind)}</div><h3>${esc(n.f.name)}</h3><div class="sub">${n.tv?esc(n.label)+' · ':''}${esc(when(n))}</div>
     ${big?`<div class="seg4" data-cdx="${esc(key)}">${segHTML(key)}</div>`:`<div class="cd" data-cd="${esc(key)}">${esc(countdown(n))}</div>`}</div></div>`;
 }
 function remain(key){const [d,t]=key.split('|');const x=parse(d);if(t){const[h,m]=t.split(':').map(Number);x.setHours(h,m)}return Math.max(0,x-new Date())}
@@ -2326,8 +2405,8 @@ $('#ics').onclick=()=>{
 function aniOrig(f){if(!S.anime||!aniOf(f))return '';const v=S.cache[fkey(f)]?.v,ro=f.ro||'',jp=f.orig||v?.orig||'';
   const L=[ro,jp].filter((x,i,a)=>x&&x!==f.name&&a.indexOf(x)===i);return L.length?`<span class="orig">${esc(L.join(' · '))}</span>`:''}
 function card(f,extra=''){
-  const k=reg(f);
-  return `<div class="card" data-open="${esc(k)}"><div class="pic">${esc(f.name)}${f.poster?`<img class="fade" src="${esc(f.poster)}" alt="" loading="lazy">`:''}${isF(f)?`<span class="fl" aria-label="Siguiendo">${ico('i-fol',18)}</span>`:''}</div><b>${esc(f.name)}</b>${aniOrig(f)}<span class="muted small">${esc([kindN(f),f.year].filter(Boolean).join(' · '))}${extra}</span></div>`;
+  const k=reg(f),E=evOf(f);
+  return `<div class="card${evCls(E)}" data-open="${esc(k)}"><div class="pic">${esc(f.name)}${f.poster?`<img class="fade" src="${esc(f.poster)}" alt="" loading="lazy">`:''}${evPic(E)}${isF(f)?`<span class="fl" aria-label="Siguiendo">${ico('i-fol',18)}</span>`:''}</div><b>${esc(f.name)}</b>${aniOrig(f)}<span class="muted small">${esc([kindN(f),f.year].filter(Boolean).join(' · '))}${extra}</span></div>`;
 }
 const fromTmdb=(r,type)=>({ani:r.genre_ids?isAniR(r):undefined,orig:(r.original_name||r.original_title||'')!==(r.name||r.title)?(r.original_name||r.original_title||''):'',src:'tmdb',type:type||r.media_type,id:r.id,name:r.name||r.title,year:(r.first_air_date||r.release_date||'').slice(0,4),poster:r.poster_path?IMG+'w342'+r.poster_path:''});
 let sq=0,stimer;
@@ -2563,7 +2642,7 @@ for(const t of ['tv','movie'])$('#t-'+t).onclick=()=>{cat.type=t;loadGens();$('#
 /* ---------- siguiendo ---------- */
 function renderFollows(){
   $('#finfo').textContent=myF().length?myF().length+(S.anime?' animes':' títulos'):'';
-  $('#follows').innerHTML=myF().length?myF().map(f=>{const k=reg(f);return `<div class="it cc" style="--c:${colOf(f)}" data-open="${esc(k)}" data-fk="${esc(k)}">${img(f.poster,'ph')}<div><b>${esc(f.name)}</b>${aniOrig(f)}<div class="muted small st">${kindN(f)}${f.year?' · '+esc(f.year):''}</div><div class="prog" hidden><i style="width:0"></i></div></div><span class="muted" aria-hidden="true">›</span></div>`}).join(''):S.anime?ANIEMPTY:'<div class="box"><h3>Tu lista está vacía</h3><p>Pulsa la lupa para buscar o abre el catálogo y sigue lo que te interese.</p></div>';
+  $('#follows').innerHTML=myF().length?myF().map(f=>{const k=reg(f),E=evOf(f);return `<div class="it cc${evCls(E)}" style="--c:${colOf(f)}" data-open="${esc(k)}" data-fk="${esc(k)}">${img(f.poster,'ph')}<div><b>${esc(f.name)}</b>${aniOrig(f)}${evTag(E)}<div class="muted small st">${kindN(f)}${f.year?' · '+esc(f.year):''}</div><div class="prog" hidden><i style="width:0"></i></div></div><span class="muted" aria-hidden="true">›</span></div>`}).join(''):S.anime?ANIEMPTY:'<div class="box"><h3>Tu lista está vacía</h3><p>Pulsa la lupa para buscar o abre el catálogo y sigue lo que te interese.</p></div>';
   stag($('#follows'));
   for(const f of myF())info(f).then(v=>{
     const el=[...document.querySelectorAll('#follows .it')].find(x=>x.dataset.fk===fkey(f));if(!el)return;
@@ -3393,8 +3472,8 @@ function drawBig(){if(!GV)return;const g=GV,P=$('#panel'),A=!!S.anime,nowY=new D
   else if(!L.length)h+=`<p class="muted">No hay datos suficientes de ${g.y} todavía.</p>`;
   else h+=`<ol class="big">${L.map((f,i)=>{const k=reg(f),sv=seenOf(f),seen=f.type==='movie'?!!sv.movie:!!Object.keys(sv).length;
     const meta=f.type==='movie'?[A?'Peli de anime':'Película',f.date?'estreno '+fd(f.date):'']:[f.nw?(A?'Anime nuevo':'Serie nueva'):f.fin?'Temporada final ('+f.sn+')':'Temporada '+f.sn,f.date?'desde el '+fd(f.date):''];
-    const mt=mdbTxt(f.mr);
-    return `<li style="--i:${i}"><button class="uit" data-go="${esc(k)}"><span class="num">${i+1}</span>${f.poster?`<img class="thumb" src="${esc(f.poster)}" alt="" loading="lazy">`:'<span class="thumb"></span>'}<span class="t"><b>${esc(f.name)}</b><span class="muted small">${esc(meta.filter(Boolean).join(' · '))}</span>${mt?`<span class="mrt small">${esc(mt)}</span>`:''}<span class="tags">${seen?`<span class="tag on">${f.type==='movie'?'Vista':'Vista o empezada'}</span>`:''}${isF(f)?'<span class="tag">Siguiendo</span>':''}</span></span></button></li>`}).join('')}</ol>`;
+    const mt=mdbTxt(f.mr),E=evOf(f);
+    return `<li style="--i:${i}"><button class="uit${evCls(E)}" data-go="${esc(k)}"><span class="num">${i+1}</span>${f.poster?`<img class="thumb" src="${esc(f.poster)}" alt="" loading="lazy">`:'<span class="thumb"></span>'}<span class="t"><b>${esc(f.name)}</b><span class="muted small">${esc(meta.filter(Boolean).join(' · '))}</span>${mt?`<span class="mrt small">${esc(mt)}</span>`:''}${evTag(E)}<span class="tags">${seen?`<span class="tag on">${f.type==='movie'?'Vista':'Vista o empezada'}</span>`:''}${isF(f)?'<span class="tag">Siguiendo</span>':''}</span></span></button></li>`}).join('')}</ol>`;
   P.innerHTML=h+'</div>'}
 $('#panel').addEventListener('click',e=>{if(!GV)return;const b=e.target.closest('button');if(!b)return;
   if(b.dataset.gy){const y=+b.dataset.gy;if(y===GV.y)return;GV.y=y;bigLoad();return}
@@ -3682,6 +3761,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.68.0',items:['Los grandes estrenos del año tienen tarjeta especial durante unas semanas (desde dos semanas antes del estreno hasta un mes después): marco con sus colores, cinta y cuenta atrás. Solo cambian sus tarjetas; el resto de la app sigue igual.','Cuando dos coinciden, las dos llevan el tema conjunto: este diciembre, «Dunesday» para Vengadores: Doomsday y Dune: Parte tres.','También Harry Potter, la serie de HBO Max, desde su estreno el 25 de diciembre hasta su final.']},
  {v:'1.67.0',items:['Evento especial en cada gala de los Óscar y los Emmy: desde el día de las nominaciones aparece en Inicio una tarjeta dorada con los nominados de cada categoría, la fecha y hora de la gala en España y la cuenta atrás.','La noche de la gala, «En directo»: los ganadores aparecen según se anuncian (se actualiza sola) y se quedan destacados en dorado.','En el modo anime, el evento es el de los Crunchyroll Anime Awards, con la categoría de doblaje en castellano la primera de las de voz.','Cada nominado lleva a su ficha y verás un ✓ en lo que ya has visto. En el Catálogo, «Premios» guarda todas las ediciones, también las pasadas.']},
  {v:'1.66.3',items:['Arreglado: al tirar otra vez en la ruleta, a veces no se veía girar y aparecía ya parada.']},
  {v:'1.66.2',items:['Si no se encuentra el enlace exacto de la plataforma, en lugar de su buscador (que en algunas, como HBO Max, se quedaba vacío) se abre la página «Dónde ver» de ese título: un toque en la plataforma y llegas a la película o serie exacta.']},
