@@ -717,7 +717,7 @@ img.fade.ld{opacity:1;filter:none}
 /* cada fotograma mide lo que el visor, aunque el visor cambie de tamaño mientras gira (el desplazamiento va en %) */
 /* fotogramas con posición absoluta dentro del marco: en Safari, la altura en % de la tira dentro de una rejilla que cambia de tamaño
    (al tirar otra vez) podía quedarse en 0 y los carteles desaparecían durante el giro (fallo reportado dos veces) */
-.rndp .rstrip{position:absolute;inset:0;display:block;will-change:transform}
+.rndp .rstrip{position:absolute;inset:0;display:block}
 .rndp .rstrip>div{position:absolute;left:0;right:0;top:calc(var(--k,0) * 100%);height:100%}
 .rndp .rcard{grid-template-columns:minmax(0,1fr);gap:12px;text-align:center}
 .rndp .rres{transition:height .6s cubic-bezier(.2,.8,.2,1),opacity .4s .15s;height:auto;min-height:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
@@ -1389,7 +1389,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.69.2';
+const VERSION='1.69.3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -3580,7 +3580,8 @@ async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),
     if(!L.length){delete RND.pool[Object.keys(RND.pool).find(k=>RND.pool[k]===L)];L=await rndPool(t);while(L.length&&rndSeen(L[L.length-1].f))L.pop()}
     if(!L.length){res.classList.remove('wait');res.innerHTML='<p class="muted">Ya has visto todo lo que tenía a mano. Tira otra vez para buscar más.</p>';return}
     const pick=L.pop(),filler=[];const wpP=tmdb('/'+t+'/'+pick.r.id+'/watch/providers').catch(()=>null);const all=Object.values(RND.pool).flat();
-    for(let i=0;i<24;i++){const x=all[Math.floor(Math.random()*all.length)]||pick;filler.push(x.f.poster)}
+    /* 14 carteles de relleno (antes 24): una tira de 25 carteles a toda altura superaba en el iPhone el tamaño máximo de capa y a veces se veía negra */
+    for(let i=0;i<14;i++){let x=all[Math.floor(Math.random()*all.length)]||pick;if(x.f.poster===filler[filler.length-1])x=all[Math.floor(Math.random()*all.length)]||pick;filler.push(x.f.poster)}
     const frames=filler.concat(pick.f.poster);
     strip.style.transition='none';strip.style.transform='translateY(0)';
     /* carteles cargados antes de girar (como mucho 0,8 s): si no, se ve girar una tira vacía */
@@ -3820,6 +3821,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.69.3',items:['Arreglado: la ruleta a veces se quedaba en negro mientras giraba.']},
  {v:'1.69.2',items:['Arreglado: en la ruleta, al pulsar «Otra vez», los carteles desaparecían mientras giraba. Ahora se cargan antes de girar y se ven en todas las tiradas.']},
  {v:'1.69.1',items:['Ya no se ofrece «Marcar como vista» en películas, series, OVAs ni especiales que todavía no se han estrenado: ni en la ficha, ni al mantener pulsado, ni en la ruleta.']},
  {v:'1.69.0',items:['El Universo Cinematográfico de Marvel solo muestra las películas y series de la historia principal, ordenadas por fases. Fuera los cortos One-Shot, los especiales, los documentales y las series de otras etapas.','Las demás series y películas de Marvel (Agentes de S.H.I.E.L.D., las de Netflix, especiales, universos alternativos…) están al final, en el apartado «Relacionado». Los cortos One-Shot no salen.','Nueva guía «Cómo ver el UCM»: en qué orden verlo, qué te puedes saltar y una ruta esencial con lo imprescindible para llegar a Vengadores: Doomsday.']},
