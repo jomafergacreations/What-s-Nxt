@@ -1221,6 +1221,10 @@ button:active{transform:scale(.96)}
 .tpbar button{min-height:34px;font-size:14px}
 .tpsug{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}.tpsug button{min-height:32px;font-size:13px;padding:0 10px;border-radius:999px}
 .big.tpe .uit{grid-template-columns:34px 48px minmax(0,1fr) auto;gap:10px;padding:8px 0;cursor:default}
+.big.tpe li{position:relative;transition:transform .18s ease;background:var(--bg)}
+.big.tpe li.tpdrag{transition:none;z-index:2;box-shadow:0 10px 28px #0009;border-radius:12px}
+.tpg{display:grid;place-items:center;align-content:center;gap:4px;width:44px;height:44px;touch-action:none;cursor:grab;color:var(--soft)}
+.tpg i{display:block;width:20px;height:2px;border-radius:2px;background:currentColor}
 .big.tpe .num{font-size:30px}.big.tpe .thumb{width:48px}
 .tpe .tpb{display:flex;gap:4px}.tpe .tpb button{min-height:36px;min-width:36px;padding:0;border-radius:10px;font-size:16px}
 .tpe .tpb button:disabled{opacity:.3}
@@ -1409,7 +1413,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.70.0';
+const VERSION='1.70.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2751,8 +2755,8 @@ const topRecView=R=>R.filter(({g})=>!isF(g)&&!Object.keys(seenOf(g)).length).sli
 function drawTop(){const el=$('#mytop');if(!el)return;const A=!!S.anime,t=TOPT,L=topL(t,A),nm=topWord(t,A);
   let h=`<div class="row between tph"><h3>Mi top 10</h3><div class="seg" role="group" aria-label="Tipo de top"><button data-tt="movie" class="${t==='movie'?'on':''}">Películas</button><button data-tt="tv" class="${t==='tv'?'on':''}">${A?'Animes':'Series'}</button></div></div>`;
   if(!L.length)TOPED=false;
-  if(TOPED){h+=`<ol class="big tpe">${L.map((f,i)=>`<li><div class="uit"><span class="num">${i+1}</span>${f.poster?`<img class="thumb" src="${esc(f.poster)}" alt="" loading="lazy">`:'<span class="thumb"></span>'}<span class="t"><b>${esc(f.name)}</b><span class="muted small">${esc(f.year||'')}</span></span><span class="tpb"><button data-tu="${i}" aria-label="Subir" ${i?'':'disabled'}>↑</button><button data-td="${i}" aria-label="Bajar" ${i<L.length-1?'':'disabled'}>↓</button><button data-tx="${i}" aria-label="Quitar">${ico('i-x',16)}</button></span></div></li>`).join('')}</ol><div class="tpbar"><button class="sm on" data-ted>Hecho</button></div>`}
-  else if(L.length){h+=`<div class="hs tops">${L.map((f,i)=>`<div class="tpi" data-open="${esc(reg(f))}"><span class="tpn">${i+1}</span>${f.poster?`<img src="${esc(f.poster)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<b>${esc(f.name)}</b></div>`).join('')}</div><div class="tpbar"><button class="sm" data-ted>Editar</button>${L.length<TOPN?`<span class="muted small" style="align-self:center">${L.length} de ${TOPN}</span>`:''}</div>`}
+  if(TOPED){h+=`<ol class="big tpe">${L.map((f,i)=>`<li><div class="uit"><span class="num">${i+1}</span>${f.poster?`<img class="thumb" src="${esc(f.poster)}" alt="" loading="lazy">`:'<span class="thumb"></span>'}<span class="t"><b>${esc(f.name)}</b><span class="muted small">${esc(f.year||'')}</span></span><span class="tpb"><button data-tx="${i}" aria-label="Quitar">${ico('i-x',16)}</button><span class="tpg" data-tg="${i}" aria-label="Arrastrar para ordenar" role="button"><i></i><i></i><i></i></span></span></div></li>`).join('')}</ol><div class="tpbar"><button class="sm on" data-ted>Hecho</button><span class="muted small" style="align-self:center">Arrastra ☰ para cambiar el orden</span></div>`}
+  else if(L.length){h+=`<div class="hs tops">${L.map((f,i)=>`<div class="tpi" data-open="${esc(reg(f))}"><span class="tpn">${i+1}</span>${f.poster?`<img src="${esc(f.poster)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<b>${esc(f.name)}</b></div>`).join('')}</div><div class="tpbar"><button class="sm" data-ted>Ordenar</button>${L.length<TOPN?`<span class="muted small" style="align-self:center">${L.length} de ${TOPN}</span>`:''}</div>`}
   else h+=`<p class="muted small">Aún no tienes top de ${nm}. Añade tus favoritas desde su ficha («Añadir a mi top») o manteniéndolas pulsadas.</p>`;
   if(!TOPED&&L.length<TOPN){const sg=topSug(t,A);if(sg.length)h+=`<p class="muted small" style="margin:8px 0 0">Les diste 4 o 5 estrellas:</p><div class="tpsug">${sg.map(f=>`<button data-tadd="${esc(reg(f))}">+ ${esc(f.name)}</button>`).join('')}</div>`}
   if(!TOPED&&L.length){h+=`<h3 class="sec">Te puede gustar</h3><div class="hs tprec" id="tprec">${skel(4)}</div>`}
@@ -2762,10 +2766,18 @@ function drawTop(){const el=$('#mytop');if(!el)return;const A=!!S.anime,t=TOPT,L
 $('#mytop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const A=!!S.anime,L=topL(TOPT,A);
   if(b.dataset.tt){if(b.dataset.tt!==TOPT){TOPT=b.dataset.tt;TOPED=false;drawTop()}return}
   if(b.dataset.ted!==undefined){TOPED=!TOPED;drawTop();return}
-  if(b.dataset.tu){const i=+b.dataset.tu;if(i>0){[L[i-1],L[i]]=[L[i],L[i-1]];topSave()}return}
-  if(b.dataset.td){const i=+b.dataset.td;if(i<L.length-1){[L[i+1],L[i]]=[L[i],L[i+1]];topSave()}return}
   if(b.dataset.tx){const i=+b.dataset.tx,o=L.splice(i,1)[0];topSave();toast('«'+o.name+'» ya no está en tu top','Deshacer',()=>{L.splice(Math.min(i,L.length),0,o);topSave()});return}
   if(b.dataset.tadd){const f=ITEMS.get(b.dataset.tadd);if(f)toggleTop(f);return}});
+/* ordenar el top arrastrando el asa ☰ (pedido del usuario, 2026-12-22) */
+$('#mytop').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-tg]');if(!g)return;e.preventDefault();
+  const li=g.closest('li'),ol=li.parentElement,rows=[...ol.children],from=rows.indexOf(li),H=li.getBoundingClientRect().height,y0=e.clientY;let to=from;
+  li.classList.add('tpdrag');try{g.setPointerCapture(e.pointerId)}catch(x){}
+  const mv=ev=>{const dy=Math.max(-from*H,Math.min((rows.length-1-from)*H,ev.clientY-y0));li.style.transform=`translateY(${dy}px)`;
+    to=Math.round(from+dy/H);rows.forEach((r,i)=>{if(r===li)return;r.style.transform=from<i&&i<=to?`translateY(${-H}px)`:to<=i&&i<from?`translateY(${H}px)`:'';const n=r.querySelector('.num');if(n)n.textContent=1+(from<i&&i<=to?i-1:to<=i&&i<from?i+1:i)});const n0=li.querySelector('.num');if(n0)n0.textContent=to+1};
+  const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);
+    rows.forEach(r=>{r.style.transform=''});li.classList.remove('tpdrag');
+    if(to!==from){const L=topL(TOPT,!!S.anime),o=L.splice(from,1)[0];L.splice(to,0,o);topSave();if(navigator.vibrate)navigator.vibrate(8)}};
+  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)});
 function renderFollows(){
   drawTop();
   $('#finfo').textContent=myF().length?'Sigues '+myF().length+(S.anime?(myF().length>1?' animes':' anime'):(myF().length>1?' títulos':' título')):'';
@@ -3893,6 +3905,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.70.1',items:['Mi top 10: pulsa «Ordenar» y arrastra cada título por su asa ☰ para cambiar el orden.']},
  {v:'1.70.0',items:['Arreglado: en las acciones rápidas de un anime ponía «el anime entera»; ahora dice «el anime entero».','Nuevo: «Mi top 10» en Siguiendo, con tus 10 películas y tus 10 series favoritas (en modo anime, tus películas de anime y tus animes, aparte). Añade títulos desde su ficha o manteniéndolos pulsados, y ordénalos con «Editar».','Nuevo: «Te puede gustar», recomendaciones de títulos parecidos a los de tu top que aún no has visto ni sigues.','Tu top se guarda en tu cuenta y se sincroniza entre tus dispositivos.']},
  {v:'1.69.3',items:['Arreglado: la ruleta a veces se quedaba en negro mientras giraba.']},
  {v:'1.69.2',items:['Arreglado: en la ruleta, al pulsar «Otra vez», los carteles desaparecían mientras giraba. Ahora se cargan antes de girar y se ven en todas las tiradas.']},
