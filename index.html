@@ -79,7 +79,9 @@ header .tools{display:flex;gap:2px}
 #tabs a .pill{display:grid;place-items:center;width:56px;height:34px;border-radius:10px;padding:0;min-height:0;background:transparent;font-size:inherit}
 #tabs a.on .pill{background:var(--red);color:#fff;box-shadow:0 4px 12px -4px rgb(232 52 28/.6)}
 #tabs a.on .lb{color:var(--red)}
-main{grid-area:main;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+/* las pantallas y las hojas solo se desplazan en vertical; de lado, solo los carruseles. Una palabra larguísima se parte en vez de ensanchar la pantalla */
+body{overflow-wrap:break-word}
+main{grid-area:main;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 #ptr{position:sticky;top:0;height:0;z-index:6;display:flex;justify-content:center;pointer-events:none}
 #ptr span{margin-top:-44px;width:38px;height:38px;border-radius:50%;background:var(--panel);color:var(--red);display:grid;place-items:center;box-shadow:0 4px 14px rgb(0 0 0/.25);opacity:var(--o,0);transform:translateY(var(--p,0px)) rotate(var(--r,0deg))}
 #ptr.back span{transition:transform .25s,opacity .25s}#ptr.go svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
@@ -260,7 +262,7 @@ body.sch .hsearch{display:flex}
 .sheet{position:fixed;inset:0;z-index:20;display:grid;align-items:end;justify-items:center}
 .sheet[hidden]{display:none}
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
-.panel{position:relative;width:min(720px,100%);max-height:calc(100% - env(safe-area-inset-top,0px) - 24px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:18px 18px 0 0;padding:0 0 calc(24px + env(safe-area-inset-bottom,0px))}
+.panel{position:relative;width:min(720px,100%);max-height:calc(100% - env(safe-area-inset-top,0px) - 24px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:18px 18px 0 0;padding:0 0 calc(24px + env(safe-area-inset-bottom,0px))}
 .ph-top{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:12px 20px 8px;position:relative;background:var(--bg)}
 .ph-top img,.ph-top .ph{width:110px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:var(--panel2)}
 .ph-top h2{font-size:32px;padding-right:44px}
@@ -486,6 +488,8 @@ button.cast .ph{transition:box-shadow .2s}button.cast:active .ph{box-shadow:0 0 
 .tabp .cards.rec{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 12px;margin-top:4px}
 .tabp .cards.rec .card b{font-size:14px}
 .hs{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:2px 20px 10px;scrollbar-width:none;overscroll-behavior-x:contain}.hs::-webkit-scrollbar{display:none}
+/* en las pantallas principales el margen lateral es de 16px (en las fichas, 20px): sin esto la pantalla entera se movía de lado */
+main .hs{margin-inline:-16px;padding-inline:16px}
 .vid{flex:none;width:220px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink)}
 .vid .th{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--panel2);margin-bottom:4px}
 .vid .th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -586,7 +590,7 @@ img.fade.ld{opacity:1;filter:none}
 .fpanel{display:flex;flex-direction:column;padding:0!important;overflow:hidden!important}
 .fhead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
 .fhead b{display:flex;align-items:center;gap:8px;font-size:16px}.fhead .x{position:static}
-.fbody{flex:1;overflow-y:auto;padding:0 16px}
+.fbody{flex:1;overflow-x:hidden;overflow-y:auto;padding:0 16px}
 .fsec{border-bottom:1px solid var(--line)}
 .fhd{width:100%;min-height:56px;border:0;border-radius:0;padding:0;justify-content:flex-start;gap:10px;background:none;text-align:left;white-space:nowrap}
 .fhd .muted{overflow:hidden;text-overflow:ellipsis;font-weight:500;flex:1}.fhd i{font-style:normal;font-size:22px;font-weight:400;margin-left:auto}
@@ -948,7 +952,7 @@ button:active{transform:scale(.96)}
 .bigbtn.awcat .bico svg{width:24px;height:24px}
 :root.ani .bigbtn.awcat .bico{color:#f47521;background:#f4752122}
 /* pantalla completa de la gala */
-#gala{--g1:#f3d27a;--g2:#c8922e;--gk:#1a1206;--gb:#0c0905;position:fixed;inset:0;z-index:19;height:var(--app-h,100%);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color:#fff;
+#gala{--g1:#f3d27a;--g2:#c8922e;--gk:#1a1206;--gb:#0c0905;position:fixed;inset:0;z-index:19;height:var(--app-h,100%);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color:#fff;
   background:radial-gradient(90% 50% at 50% 0%,#4a330c 0%,transparent 70%),var(--gb);transition:transform .3s cubic-bezier(.2,.9,.25,1);animation:wIn .38s cubic-bezier(.2,.9,.25,1)}
 #gala.aw-emmy{--gb:#0a0a15;background:radial-gradient(90% 50% at 50% 0%,#3d3212 0%,#15123000 70%),radial-gradient(80% 60% at 100% 30%,#2a2160 0%,transparent 70%),var(--gb)}
 #gala.aw-cr{--g1:#ffb27a;--g2:#f47521;--gk:#2a0d00;--gb:#100710;background:radial-gradient(90% 50% at 50% 0%,#6b2a0a 0%,transparent 70%),radial-gradient(80% 60% at 0% 40%,#4a1240 0%,transparent 70%),var(--gb)}
@@ -1204,6 +1208,9 @@ button:active{transform:scale(.96)}
 .bigbtn .chev{font-size:24px;color:var(--soft)}
 .gyears{display:flex;gap:6px;overflow-x:auto;margin:0 -20px;padding:2px 20px 10px;scrollbar-width:none}
 .gyears::-webkit-scrollbar{display:none}
+.bigp .dhead .lnk{white-space:normal;text-align:left;justify-content:flex-start;line-height:1.3}
+@media(max-width:360px){.bigp .seg button{padding:0 10px}}
+@media(max-width:400px){.panel.person .seg button{padding:0 10px}}@media(max-width:350px){.panel.person .seg button{padding:0 5px;font-size:13px}}
 .gyears button{flex:none;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 .gyears button.on{background:var(--red);border-color:var(--red);color:#fff}
 .big{list-style:none;margin:0;padding:0}
@@ -1260,7 +1267,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 .qhead .tag{display:inline-block;margin:6px 6px 0 0;color:var(--ink)}.qhead .tag.on{background:var(--red);color:#fff}
 .qlist{display:grid;border-radius:16px;overflow:hidden;background:color-mix(in srgb,var(--bg) 88%,transparent);box-shadow:0 20px 50px -20px rgb(0 0 0/.7)}
 .qlist button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:0 16px;border:0;border-radius:0;background:none;color:var(--ink);font-weight:600;text-align:left;white-space:normal}
-.qlist button+button{border-top:1px solid var(--line)}
+.qlist button+button{border-top:1px solid var(--line)}.qlist button[hidden]{display:none}.qlist button[hidden]+button{border-top:0}
 .qlist button:active{background:var(--panel)}
 .qlist button.danger{color:#ff453a}.qlist button.on svg{color:var(--red)}
 .qlist button.share svg{transform:rotate(90deg)}
@@ -1413,7 +1420,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.70.1';
+const VERSION='1.70.2';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2231,6 +2238,9 @@ function myNoteHTML(f,v){if(!v)return '';const o=rateOf(f);
    Fecha del estreno original (v.first) o la de la lista; sin fecha, solo si es de un año anterior */
 function isOut(f,v){if(v&&f.type!=='movie'&&v.eps?.length)return v.eps.some(x=>x[0]>0&&x[2]&&x[2]<=today);
   const d=v?.first||f?.date||f?.rd||'';if(d)return d.slice(0,10)<=today;const y=+(f?.year||0);return !!y&&y<+today.slice(0,4)}
+/* «Seguir» no se ofrece en películas ya estrenadas (pedido del usuario, 2026-12-22); si ya la sigues, sí se puede dejar de seguir */
+const dateKnown=(f,v)=>!!(v||f.date||f.rd||(f.year&&+f.year<+today.slice(0,4)));
+const canFol=(f,v)=>f.type!=='movie'||isF(f)||!isOut(f,v);
 function aired(v){
   if(v.eps)return v.eps.filter(x=>x[0]>0&&x[2]&&x[2]<=today).map(x=>[x[0],x[1]]);
   const out=[];if(!v.seasons||!v.last)return out;
@@ -2246,7 +2256,7 @@ function progress(f,v){
 /* ---------- calendario ---------- */
 let EV=[],RES=[],month=new Date();month.setDate(1);
 const ANIEMPTY=`<div class="box"><h3>Aún no sigues ningún anime</h3><p>Busca con la lupa o abre el catálogo: con el modo anime activo solo verás animación japonesa.</p></div>`;
-const EMPTY=`<div class="box"><svg class="reel" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor"/><g fill="var(--panel)"><circle cx="32" cy="15" r="7"/><circle cx="32" cy="49" r="7"/><circle cx="15" cy="32" r="7"/><circle cx="49" cy="32" r="7"/><circle cx="32" cy="32" r="4"/></g></svg><h3>Aún no sigues nada</h3><p>Busca una serie o película con la lupa, o abre el catálogo de tu plataforma, y pulsa «Seguir». Aquí verás lo que tienes pendiente y lo que se estrena.</p><div class="row"><a href="#buscar"><button class="pri">Buscar</button></a><a href="#catalogo"><button class="ghost">Ver catálogo</button></a></div></div>`;
+const EMPTY=`<div class="box"><svg class="reel" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor"/><g fill="var(--panel)"><circle cx="32" cy="15" r="7"/><circle cx="32" cy="49" r="7"/><circle cx="15" cy="32" r="7"/><circle cx="49" cy="32" r="7"/><circle cx="32" cy="32" r="4"/></g></svg><h3>Aún no sigues nada</h3><p>Busca una serie o una película por estrenar con la lupa, o abre el catálogo de tu plataforma, y pulsa «Seguir». Aquí verás lo que tienes pendiente y lo que se estrena.</p><div class="row"><a href="#buscar"><button class="pri">Buscar</button></a><a href="#catalogo"><button class="ghost">Ver catálogo</button></a></div></div>`;
 let loading=null;
 async function loadCal(force){
   today=ymd(new Date());
@@ -3745,7 +3755,7 @@ function drawSheet(keepScroll){
   const big=true;
   {const th=v?franchiseOf(f,v):'';P.className='panel tall'+(th?' th-'+th:'')+(big?' big':'');
    if(!th&&f.poster){const ck='col:'+f.poster;if(S.cache[ck]!==undefined)autoTheme(P,S.cache[ck]);else{const c0=cur;posterColor(f.poster).then(c=>{if(cur===c0&&!P.className.includes('th-'))autoTheme(P,c)})}}}
-  const btns=`<div class="row pbtns"><button class="sm ${fol?'on':''}" data-k="${esc(k)}">${fol?ico('i-check',16)+'Siguiendo':'Seguir'}</button>${f.type==='movie'&&v&&(seenOf(f).movie||isOut(f,v))?`<button class="sm ${seenOf(f).movie?'on':''}" data-mseen="${esc(k)}">${seenOf(f).movie?ico('i-check',16)+'Vista':'Marcar como vista'}</button>`:''}<button class="sm ${inTop(f,v)?'on':''}" data-top="${esc(k)}">${inTop(f,v)?ico('i-star',16)+'En mi top':'Añadir a mi top'}</button></div>`;
+  const btns=`<div class="row pbtns">${canFol(f,v)&&(fol||f.type!=='movie'||cur.err||dateKnown(f,v))?`<button class="sm ${fol?'on':''}" data-k="${esc(k)}">${fol?ico('i-check',16)+'Siguiendo':'Seguir'}</button>`:''}${f.type==='movie'&&v&&(seenOf(f).movie||isOut(f,v))?`<button class="sm ${seenOf(f).movie?'on':''}" data-mseen="${esc(k)}">${seenOf(f).movie?ico('i-check',16)+'Vista':'Marcar como vista'}</button>`:''}<button class="sm ${inTop(f,v)?'on':''}" data-top="${esc(k)}">${inTop(f,v)?ico('i-star',16)+'En mi top':'Añadir a mi top'}</button></div>`;
   let side='';
   if(big){const st=v?.vote?Math.round(v.vote/2*10)/10:0,fd=x=>esc(fmt(x,{day:'numeric',month:'short',year:'numeric'}));
     side=v?`<div class="bigrate">${v.vote?`<span class="stars" style="--p:${Math.round(v.vote*10)}%" aria-label="${st} de 5 estrellas"></span><span><b>${String(st).replace('.',',')}</b> <span class="muted small">${esc(v.vote.toFixed(1).replace('.',','))}/10${v.votes?' · '+v.votes.toLocaleString('es-ES')+' votos':''}</span></span>`:'<span class="muted small">Sin puntuación todavía</span>'}</div>
@@ -3905,6 +3915,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.70.2',items:['Arreglado: Siguiendo y otras pantallas se movían hacia los lados al desplazarlas. Ahora solo se deslizan de lado los carruseles.','Las películas ya estrenadas no muestran el botón «Seguir». Sigue estando en las series y en las películas por estrenar, y las que ya sigues se pueden dejar de seguir.']},
  {v:'1.70.1',items:['Mi top 10: pulsa «Ordenar» y arrastra cada título por su asa ☰ para cambiar el orden.']},
  {v:'1.70.0',items:['Arreglado: en las acciones rápidas de un anime ponía «el anime entera»; ahora dice «el anime entero».','Nuevo: «Mi top 10» en Siguiendo, con tus 10 películas y tus 10 series favoritas (en modo anime, tus películas de anime y tus animes, aparte). Añade títulos desde su ficha o manteniéndolos pulsados, y ordénalos con «Editar».','Nuevo: «Te puede gustar», recomendaciones de títulos parecidos a los de tu top que aún no has visto ni sigues.','Tu top se guarda en tu cuenta y se sincroniza entre tus dispositivos.']},
  {v:'1.69.3',items:['Arreglado: la ruleta a veces se quedaba en negro mientras giraba.']},
@@ -4032,7 +4043,9 @@ function qaOpen(f,el){if(QA)return;const k=reg(f),r=RES.find(x=>fkey(x.f)===k),v
   const mv=f.type==='movie',seen=mv?!!seenOf(f).movie:false,p=!mv&&v?progress(f,v):null;
   const kind=mv?(ani?'Película de anime':'Película'):(ani?'Anime':'Serie'),g=mv?'a':(ani?'o':'a');
   const A=[];
-  A.push(['fol',isF(f)?'Dejar de seguir':'Seguir',isF(f)?'i-x':'i-fol',isF(f)?'danger':'']);
+  /* película sin fecha a mano (p. ej. de «Mi top 10»): «Seguir» sale oculto hasta comprobar que no se ha estrenado */
+  const folQ=mv&&!isF(f)&&!dateKnown(f,v);
+  if(canFol(f,v))A.push(['fol',isF(f)?'Dejar de seguir':'Seguir',isF(f)?'i-x':'i-fol',isF(f)?'danger':'',folQ]);
   if(mv){if(seen||isOut(f,v))A.push(['seen',seen?'Quitar de vistas':'Marcar como vista','i-check',seen?'on':''])}
   else{if(p?.next)A.push(['next',`Marcar T${p.next[0]} · E${p.next[1]} como visto`,'i-check','']);
     if(p?p.seen<p.aired:isOut(f,v))A.push(['whole',`Marcar ${ani?'el anime':'la serie'} enter${g} como vist${g}`,'i-check',''])}
@@ -4042,8 +4055,9 @@ function qaOpen(f,el){if(QA)return;const k=reg(f),r=RES.find(x=>fkey(x.f)===k),v
   const im=el.querySelector('img')?.src||f.poster||'';
   const Q=document.createElement('div');Q.id='qa';Q.innerHTML=`<div class="qscr" data-qx></div><div class="qbox" role="menu" aria-label="Acciones rápidas para ${esc(f.name)}">
     <div class="qhead">${im?`<img src="${esc(im)}" alt="">`:'<span class="ph"></span>'}<div><b>${esc(f.name)}</b><span>${esc([kind,f.year].filter(Boolean).join(' · '))}</span>${isF(f)?'<span class="tag">Siguiendo</span>':''}${seen?'<span class="tag on">Vista</span>':''}</div></div>
-    <div class="qlist">${A.map(([a,l,ic,c])=>`<button role="menuitem" class="${c}" data-qa="${a}"><span>${esc(l)}</span>${ico(ic,20)}</button>`).join('')}</div></div>`;
-  document.body.appendChild(Q);QA={f,v,Q};document.documentElement.classList.add('qaon');
+    <div class="qlist">${A.map(([a,l,ic,c,hid])=>`<button role="menuitem" class="${c}" data-qa="${a}"${hid?' hidden':''}><span>${esc(l)}</span>${ico(ic,20)}</button>`).join('')}</div></div>`;
+  document.body.appendChild(Q);QA={f,v,Q};
+  if(folQ){const b=Q.querySelector('[data-qa=fol]');if(b)info(f).then(x=>{b.hidden=!canFol(f,x)},()=>{b.hidden=false})}document.documentElement.classList.add('qaon');
   try{navigator.vibrate?.(12)}catch(e){}
   Q.addEventListener('click',async e=>{const b=e.target.closest('[data-qa]');if(e.target.closest('[data-qx]')){qaClose();return}if(!b)return;const a=b.dataset.qa;qaClose();
     if(a==='fol')qaFollow(f);
