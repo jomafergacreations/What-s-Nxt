@@ -41,3 +41,20 @@ Después, abre la app, ve a *Ajustes* y pega tu clave de TMDB.
 - `index.html`: toda la app (HTML, CSS y JS sin dependencias).
 - `manifest.webmanifest`, `icons/`: instalación como app.
 - `sw.js`: service worker para abrirla sin conexión.
+- `fonts/`: tipografías servidas por la propia app (licencia OFL).
+- `tests/`: pruebas en un navegador real con TMDB y TVmaze simulados. No forman parte de la app.
+
+## Probar
+
+```
+npm install
+npx playwright install chromium
+npm test
+```
+
+GitHub las ejecuta en cada cambio. En cada versión hay que subir a la vez `VERSION` y `CHANGES` (`index.html`) y `CACHE` (`sw.js`): una prueba lo comprueba.
+
+## Dónde se guardan los datos en el móvil
+
+- `whatsnxt.v1`: lo del usuario (lista, vistos, notas, top, ajustes). No renombrar ni borrar nunca.
+- `whatsnxt.cache`: datos descargados. Se puede perder sin consecuencias, salvo las listas de años cerrados.
