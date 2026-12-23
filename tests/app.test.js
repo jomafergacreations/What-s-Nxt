@@ -1,0 +1,152 @@
+// Pruebas de la app completa en un navegador real, con los servicios simulados (tests/simulador.cjs).
+// npm install && npx playwright install chromium && npm test
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs'), path = require('path');
+const T = require('./simulador.cjs');
+let srv, nav;
+before(async () => { srv = await T.servidor(); nav = await T.chromium.launch(); });
+after(async () => { await nav.close(); srv.cerrar(); });
+
+const prueba = (nombre, op, fn) => test(nombre, async () => {
+  const x = await T.abrir(nav, srv.url, { estado: T.estadoBase(), ...op });
+  try { await fn(x); assert.deepEqual(x.errores, [], 'errores de JavaScript'); } finally { await x.c.close(); }
+});
+const ir = (p, v) => p.evaluate(h => { location.hash = h; }, v);
+const listo = p => p.waitForFunction(() => document.querySelectorAll('#h-pending .ev').length > 0);
+const datos = p => p.evaluate(() => JSON.parse(localStorage.getItem('whatsnxt.v1')));
+const cache = p => p.evaluate(() => { dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem('whatsnxt.cache') || 'null'); });
+const texto = (p, s) => p.locator(s).innerText();
+const refrescar = async p => { await ir(p, 'ajustes'); await p.click('#refresh'); await p.waitForFunction(() => !document.querySelector('#refresh').disabled); };
+
+test('la versión coincide en index.html, sw.js y las novedades, y existen los archivos que guarda sw.js', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'), sw = fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8');
+  assert.equal(sw.match(/whatsnxt-([\d.]+)/)[1], T.version);
+  assert.equal(html.match(/const CHANGES=\[\s*\{v:'([^']+)'/)[1], T.version);
+  const shell = new Function(sw.match(/const SHELL = [\s\S]*?\];/)[0] + 'return SHELL')();
+  for (const f of shell) assert.ok(fs.existsSync(path.join(__dirname, '..', f.split('?')[0])), f);
+});
+
+for (const anime of [false, true]) prueba(`todas las pantallas se abren sin errores ni movimiento lateral (${anime ? 'anime' : 'normal'})`, { estado: T.estadoBase({ anime }) }, async ({ p }) => {
+  await listo(p);
+  for (const v of ['inicio', 'calendario', 'catalogo', 'siguiendo', 'ajustes', 'buscar']) {
+    await ir(p, v); await p.waitForTimeout(400);
+    assert.ok(await p.locator('#v-' + v).isVisible(), v);
+    assert.equal(await p.evaluate(() => { const m = document.querySelector('#main'); m.scrollLeft = 50; return m.scrollLeft; }), 0, v);
+  }
+});
+
+prueba('actualizar desde la 1.70 conserva todo lo del usuario y saca la caché aparte', { estado: T.estadoBase({ rate: { 'tmdb:tv:1': { all: 5, t: 1 } }, cache: { 'big6:n:2024': { t: 1, v: { m: [], s: [] } } } }) }, async ({ p }) => {
+  await listo(p); const d = await datos(p), c = await cache(p);
+  assert.equal(d.follows.length, 6); assert.equal(d.seen['tmdb:tv:1']['1-2'], 1); assert.equal(d.rate['tmdb:tv:1'].all, 5); assert.equal(d.key, 'clave-de-prueba');
+  assert.equal(d.cache, undefined); assert.ok(c['big6:n:2024']); assert.ok(c['tmdb:tv:1'].v);
+});
+
+prueba('si lo guardado está dañado, se aparta una copia y la app arranca', { estado: '{"follows":[{"src":"tm' }, async ({ p }) => {
+  await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => localStorage.getItem('whatsnxt.v1.dañado')), '{"follows":[{"src":"tm');
+});
+
+prueba('sin conexión se ve lo último guardado, y actualizar no lo borra', {}, async ({ p, red }) => {
+  await listo(p); await cache(p); red.caida = true;
+  await refrescar(p); await ir(p, 'inicio');
+  assert.ok(await p.locator('#h-pending .ev').count() > 0);
+  assert.match(await texto(p, '#stale'), /Sin conexión.*lo último guardado \(hoy/s);
+  await p.reload(); await listo(p);
+  assert.equal(await p.locator('#v-inicio .err').count(), 0);
+  await p.locator('#h-pending [data-open]').first().click(); await p.waitForSelector('#epbox');
+  await p.click('[data-season="2"]'); await p.waitForSelector('#panel .ep');
+  red.caida = false; await p.keyboard.press('Escape'); await refrescar(p); await ir(p, 'inicio'); await p.waitForTimeout(200);
+  assert.ok(await p.locator('#stale').isHidden());
+});
+
+prueba('al abrir se ve lo guardado al momento, aunque la red vaya lenta', {}, async ({ p, red }) => {
+  await listo(p); await p.evaluate(() => { for (const k of ['whatsnxt.cache']) { dispatchEvent(new Event('pagehide')); const c = JSON.parse(localStorage[k]); for (const x in c) if (c[x].t) c[x].t = 1; window.__c = JSON.stringify(c); } addEventListener('pagehide', () => localStorage.setItem('whatsnxt.cache', window.__c)); });
+  red.lento = () => 5000; await p.reload(); await p.waitForSelector('#h-pending .ev', { timeout: 2500 });
+});
+
+prueba('las listas de años cerrados no se borran nunca (caché, actualizar, país)', { estado: T.estadoBase({ cache: { 'big6:n:2020': { t: 1, v: { m: [], s: [], sello: 1 } }, 'aw1:oscar:90': { t: 1, closed: 1, v: {} } } }) }, async ({ p }) => {
+  await listo(p); await refrescar(p); await p.selectOption('#region', 'MX'); await p.click('#clear');
+  const c = await cache(p); assert.equal(c['big6:n:2020'].v.sello, 1); assert.ok(c['aw1:oscar:90']);
+});
+
+prueba('si TVmaze falla no se inventa un cambio de fecha y se conserva la hora', {}, async ({ p, red }) => {
+  await listo(p); const e0 = (await cache(p))['tmdb:tv:1'].v.events.find(e => e.s === 2 && e.e === 6); assert.ok(e0.time);
+  red.mazeKo = true; await p.evaluate(() => { for (const k in localStorage) if (k === 'whatsnxt.cache') { const c = JSON.parse(localStorage[k]); for (const x in c) if (x.startsWith('mz:')) delete c[x]; else if (c[x].t) c[x].t = 1; window.__c = JSON.stringify(c); } });
+  await p.evaluate(() => { addEventListener('pagehide', () => localStorage.setItem('whatsnxt.cache', window.__c)); }); await p.reload(); await listo(p); await p.waitForTimeout(9000);
+  const e1 = (await cache(p))['tmdb:tv:1'].v.events.find(e => e.s === 2 && e.e === 6);
+  assert.equal(e1.date, e0.date); assert.equal(e1.time, e0.time); assert.deepEqual((await datos(p)).dchg || [], []);
+});
+
+prueba('cambiar de país recarga el catálogo y no avisa de cambios de plataforma falsos', {}, async ({ p }) => {
+  await listo(p); await ir(p, 'catalogo'); await p.waitForSelector('#catalog .card:not(.skc)');
+  await ir(p, 'ajustes'); await p.selectOption('#region', 'MX'); await ir(p, 'catalogo');
+  await p.waitForSelector('#catalog .card:not(.skc)'); assert.match(await texto(p, '#catinfo'), /México/);
+  await ir(p, 'inicio'); await listo(p); assert.deepEqual((await datos(p)).pchg || [], []); assert.deepEqual((await datos(p)).dchg || [], []);
+});
+
+prueba('pasar rápido de Series a Películas no mezcla resultados', { red: { lento: u => u.pathname.includes('/discover/tv') ? 700 : 20 } }, async ({ p }) => {
+  await ir(p, 'catalogo'); await p.waitForSelector('#t-movie'); await p.waitForTimeout(200); await p.click('#t-movie'); await p.waitForTimeout(1500);
+  const k = await p.locator('#catalog .card').evaluateAll(L => L.map(x => x.dataset.open));
+  assert.ok(k.length > 0 && k.length <= 20 && k.every(x => x && x.includes(':movie:')), k.length + ': ' + k.join());
+});
+
+prueba('la copia de seguridad va completa, sin claves, y se restaura en un móvil nuevo', { estado: T.estadoBase({ mdbkey: 'secreta', rate: { 'tmdb:tv:1': { all: 4, t: 5 } }, top: { t: 5, L: { tv: [T.seguir('tv', 1)] } } }) }, async ({ p }) => {
+  await ir(p, 'ajustes'); await p.click('#bcopy'); const t = await p.inputValue('#backup');
+  assert.ok(!t.includes('clave-de-prueba') && !t.includes('secreta'));
+  const n = await T.abrir(nav, srv.url, { hash: '#ajustes' });
+  await n.p.fill('#backup', t); await n.p.click('#bload'); const d = await datos(n.p); await n.c.close();
+  assert.equal(d.follows.length, 6); assert.equal(d.follows[5].ani, true); assert.equal(d.rate['tmdb:tv:1'].all, 4); assert.equal(d.top.L.tv.length, 1); assert.deepEqual(d.myprovs, ['8', '119']);
+});
+
+prueba('se admiten las copias antiguas y se descarta lo que no es válido', { hash: '#ajustes' }, async ({ p }) => {
+  await p.fill('#backup', JSON.stringify({ follows: [{ src: 'tmdb', type: 'tv', id: 55, name: 'X' }, { src: 'mal', type: 'tv', id: 1 }, null], seen: { 'tmdb:tv:55': { '1-1': 1 } } })); await p.click('#bload');
+  const d = await datos(p); assert.equal(d.follows.length, 7); assert.equal(d.seen['tmdb:tv:55']['1-1'], 1);
+  await p.fill('#backup', 'hola'); await p.click('#bload'); assert.match(await texto(p, '#toast'), /no es una copia válida/);
+});
+
+prueba('si TMDB pide calma (429) se reintenta sin mostrar error', { red: { tmdbKo: 3 } }, async ({ p }) => {
+  await listo(p); assert.equal(await p.locator('#v-inicio .err').count(), 0);
+});
+
+prueba('con teclado: Intro abre la ficha, Escape la cierra y el foco vuelve', {}, async ({ p }) => {
+  await listo(p); const f = p.locator('#h-pending [data-open]').first(); await f.focus(); const k = await f.getAttribute('data-open');
+  await p.keyboard.press('Enter'); await p.waitForSelector('#epbox'); assert.ok(await p.evaluate(() => document.querySelector('#main').inert));
+  assert.ok((await p.getAttribute('#panel', 'aria-label')).length > 0);
+  await p.keyboard.press('Escape'); await p.waitForSelector('#sheet', { state: 'hidden' }); await p.waitForTimeout(100);
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.open), k); assert.ok(!await p.evaluate(() => document.querySelector('#main').inert));
+});
+
+prueba('al cerrar una ficha abierta desde un día del calendario se vuelve a ese día', { hash: '#calendario' }, async ({ p }) => {
+  await p.waitForSelector('#grid .e'); await p.locator('#grid .e').first().click(); await p.waitForSelector('#panel .dl'); const t = await texto(p, '#panel h2');
+  assert.ok(await p.locator('#panel .tm').first().evaluate(e => e.getBoundingClientRect().height < 50), 'la hora cabe en una línea');
+  await p.locator('#panel .dl [data-open]').first().click(); await p.waitForSelector('#epbox,#panel .ph-top'); await p.waitForTimeout(700);
+  await p.keyboard.press('Escape'); await p.waitForSelector('#panel .dl'); assert.equal(await texto(p, '#panel h2'), t);
+  await p.waitForTimeout(500); await p.keyboard.press('Escape'); await p.waitForSelector('#sheet', { state: 'hidden' });
+});
+
+prueba('ruleta: al cerrar la ficha se vuelve al resultado', {}, async ({ p }) => {
+  await listo(p); await p.click('[data-rnd]'); await p.click('[data-rpick=tv]'); await p.waitForSelector('#ropen:not([disabled])', { timeout: 15000 });
+  const t = await texto(p, '#rres h3'); await p.click('#ropen'); await p.waitForSelector('#epbox'); await p.waitForTimeout(700);
+  await p.keyboard.press('Escape'); await p.waitForSelector('#rres h3'); assert.equal(await texto(p, '#rres h3'), t); assert.ok(await p.isEnabled('#ragain'));
+});
+
+prueba('concordancia: el anime «entero», y en emisión si hay próximo capítulo', { estado: T.estadoBase({ anime: true }) }, async ({ p }) => {
+  await listo(p); await p.locator('#h-pending [data-open]').first().click(); await p.waitForSelector('[data-wholeseen]');
+  assert.match(await texto(p, '[data-wholeseen]'), /el anime entero como visto/); assert.match(await texto(p, '#panel .ph-top'), /En emisión/);
+});
+
+prueba('calendario exportado: horas, identificador estable y líneas cortas', { hash: '#calendario' }, async ({ p }) => {
+  await p.waitForSelector('#upcoming .grp'); const [d] = await Promise.all([p.waitForEvent('download'), p.click('#ics')]);
+  const t = fs.readFileSync(await d.path(), 'utf8'); assert.match(t, /DTSTART:\d{8}T\d{6}Z/); assert.match(t, /UID:tmdb-tv-1-2-\d+@whatsnxt/);
+  assert.ok(t.split('\r\n').every(l => Buffer.byteLength(l) <= 75));
+});
+
+test('service worker: la app abre sin conexión, con sus letras', async () => {
+  const c = await nav.newContext(), p = await c.newPage(); await p.goto(srv.url);
+  await p.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; }); await p.reload(); await p.waitForTimeout(300);
+  await c.setOffline(true); await p.reload(); await p.evaluate(() => document.fonts.ready);
+  assert.equal(await texto(p, '#v-inicio h2').then(t => t.length > 0), true);
+  assert.ok(await p.evaluate(() => document.fonts.check('900 20px "Big Shoulders Display"') && [...document.fonts].some(f => f.family.includes('Figtree') && f.status === 'loaded')));
+  await c.close();
+});
