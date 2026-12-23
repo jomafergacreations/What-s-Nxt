@@ -72,7 +72,7 @@ prueba('las listas de años cerrados no se borran nunca (caché, actualizar, pa�
 
 prueba('si TVmaze falla no se inventa un cambio de fecha y se conserva la hora', {}, async ({ p, red }) => {
   await listo(p); const e0 = (await cache(p))['tmdb:tv:1'].v.events.find(e => e.s === 2 && e.e === 6); assert.ok(e0.time);
-  red.mazeKo = true; await p.evaluate(() => { for (const k in localStorage) if (k === 'whatsnxt.cache') { const c = JSON.parse(localStorage[k]); for (const x in c) if (x.startsWith('mz:')) delete c[x]; else if (c[x].t) c[x].t = 1; window.__c = JSON.stringify(c); } });
+  red.mazeKo = true; await p.evaluate(() => { for (const k in localStorage) if (k === 'whatsnxt.cache') { const c = JSON.parse(localStorage[k]); for (const x in c) if (x.startsWith('mt:')) delete c[x]; else if (c[x].t) c[x].t = 1; window.__c = JSON.stringify(c); } });
   await p.evaluate(() => { addEventListener('pagehide', () => localStorage.setItem('whatsnxt.cache', window.__c)); }); await p.reload(); await listo(p); await p.waitForTimeout(9000);
   const e1 = (await cache(p))['tmdb:tv:1'].v.events.find(e => e.s === 2 && e.e === 6);
   assert.equal(e1.date, e0.date); assert.equal(e1.time, e0.time); assert.deepEqual((await datos(p)).dchg || [], []);
@@ -140,6 +140,34 @@ prueba('calendario exportado: horas, identificador estable y líneas cortas', { 
   await p.waitForSelector('#upcoming .grp'); const [d] = await Promise.all([p.waitForEvent('download'), p.click('#ics')]);
   const t = fs.readFileSync(await d.path(), 'utf8'); assert.match(t, /DTSTART:\d{8}T\d{6}Z/); assert.match(t, /UID:tmdb-tv-1-2-\d+@whatsnxt/);
   assert.ok(t.split('\r\n').every(l => Buffer.byteLength(l) <= 75));
+});
+
+/* dos capítulos el mismo día (caso «Harry Potter»): el 1 no puede faltar ni salir detrás del 2 */
+const DOBLE = {
+  'TMDB no tiene fecha para el 1': [{ air_date: null }, {}, '', ''],
+  'TMDB los da desordenados': [{}, {}, '', '', true],
+  'solo se sabe la hora del 2': [{}, {}, '', '21:00'],
+};
+for (const [caso, [e1, e2, h1, h2, reves]] of Object.entries(DOBLE)) prueba('dos capítulos el mismo día: ' + caso, { hash: '#calendario', estado: T.estadoBase({ follows: [T.seguir('tv', 1)] }), red: {
+  tmdb: r => { const eps = [{ episode_number: 1, name: '', air_date: T.dia(2), ...e1 }, { episode_number: 2, name: '', air_date: T.dia(2), ...e2 }, { episode_number: 3, name: '', air_date: T.dia(11) }]; return r === '/tv/1/season/2' && { episodes: reves ? eps.reverse() : eps }; },
+  maze: r => /episodes/.test(r) && [[1, h1, 2], [2, h2, 2], [3, '', 11]].map(([number, airtime, d]) => ({ season: 2, number, airdate: T.dia(d), airtime, airstamp: airtime ? new Date(T.dia(d) + 'T' + airtime + ':00').toISOString() : T.dia(d) + 'T12:00:00+00:00' })) } }, async ({ p }) => {
+  await p.waitForSelector('#upcoming .grp');
+  const filas = await p.locator('#upcoming .er').allTextContents(); assert.equal(filas.length, 3); filas.forEach((x, i) => assert.ok(x.includes('T2 · E' + (i + 1)), x));
+  assert.ok(!filas.join().includes('13:00') && !filas.join().includes('14:00'), 'sin horas inventadas');
+  await ir(p, 'inicio'); await p.waitForSelector('#h-hero .hero'); assert.match(await texto(p, '#h-hero .hero .sub'), /T2 · E1/);
+  await p.locator('#h-hero .hero').first().click(); await p.waitForSelector('#epbox'); assert.match(await texto(p, '#panel'), /T2 · E1 el/);
+  await p.click('[data-season="2"]'); await p.waitForSelector('#panel .ep'); const c = await p.locator('#panel .ep').allTextContents(); assert.equal(c.length, 3); assert.ok(!/sin fecha/i.test(c[0]), c[0]);
+});
+
+prueba('cerrar la ficha, o abrir otra, mientras cargan los capítulos no da error ni los mezcla', { red: { lento: u => /\/season\/1$/.test(u.pathname) ? 900 : 0 } }, async ({ p }) => {
+  await listo(p); const F = p.locator('#h-pending [data-open*=":tv:"]');
+  await F.first().click(); await p.waitForSelector('[data-season="1"]'); await p.click('[data-season="1"]'); await p.waitForTimeout(100);
+  await p.keyboard.press('Escape'); await p.waitForSelector('#sheet', { state: 'hidden' });
+  await F.nth(1).click(); await p.waitForSelector('#epbox'); const t = await texto(p, '#panel h2'); await p.waitForTimeout(2500);
+  assert.equal(await texto(p, '#panel h2'), t); assert.ok(await p.locator('#panel .ep').count() > 0);
+  /* y cerrada del todo, sin abrir otra: el resultado llega con la hoja ya cerrada */
+  await p.keyboard.press('Escape'); await p.waitForSelector('#sheet', { state: 'hidden' });
+  await F.nth(2).click(); await p.waitForSelector('[data-season="1"]'); await p.keyboard.press('Escape'); await p.waitForTimeout(1800);
 });
 
 test('service worker: la app abre sin conexión, con sus letras', async () => {
