@@ -159,6 +159,17 @@ for (const [caso, [e1, e2, h1, h2, reves]] of Object.entries(DOBLE)) prueba('dos
   await p.click('[data-season="2"]'); await p.waitForSelector('#panel .ep'); const c = await p.locator('#panel .ep').allTextContents(); assert.equal(c.length, 3); assert.ok(!/sin fecha/i.test(c[0]), c[0]);
 });
 
+prueba('cerrar la ficha, o abrir otra, mientras cargan los capítulos no da error ni los mezcla', { red: { lento: u => /\/season\/1$/.test(u.pathname) ? 900 : 0 } }, async ({ p }) => {
+  await listo(p); const F = p.locator('#h-pending [data-open*=":tv:"]');
+  await F.first().click(); await p.waitForSelector('[data-season="1"]'); await p.click('[data-season="1"]'); await p.waitForTimeout(100);
+  await p.keyboard.press('Escape'); await p.waitForSelector('#sheet', { state: 'hidden' });
+  await F.nth(1).click(); await p.waitForSelector('#epbox'); const t = await texto(p, '#panel h2'); await p.waitForTimeout(2500);
+  assert.equal(await texto(p, '#panel h2'), t); assert.ok(await p.locator('#panel .ep').count() > 0);
+  /* y cerrada del todo, sin abrir otra: el resultado llega con la hoja ya cerrada */
+  await p.keyboard.press('Escape'); await p.waitForSelector('#sheet', { state: 'hidden' });
+  await F.nth(2).click(); await p.waitForSelector('[data-season="1"]'); await p.keyboard.press('Escape'); await p.waitForTimeout(1800);
+});
+
 test('service worker: la app abre sin conexión, con sus letras', async () => {
   const c = await nav.newContext(), p = await c.newPage(); await p.goto(srv.url);
   await p.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; }); await p.reload(); await p.waitForTimeout(300);

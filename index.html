@@ -2917,16 +2917,16 @@ async function openSheet(f){
   if(swapGo(()=>openSheet(f)))return;
   /* volver a la ficha de la que se salió (actor, universo): se recupera tal cual estaba, con su pestaña y su scroll, sin recargar */
   if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
-  UV=null;PV=null;GV=null;cur={f,v:null,season:null,eps:null};
+  UV=null;PV=null;GV=null;const F=cur={f,v:null,season:null,eps:null};
   const sh=$('#sheet');sh.hidden=false;sh.classList.remove('closing');
   drawSheet();
-  try{cur.v=await info(f)}catch(e){cur.err=e.message}
+  try{F.v=await info(f)}catch(e){F.err=e.message}
   if(cur&&cur.f===f&&cur.v&&(cur.v.provs||[]).length)jwOffers(f,cur.v).then(m=>{if(m&&cur&&cur.f===f){cur.jw=m;
     document.querySelectorAll('#panel a.pvl,#panel a.ptag').forEach(a=>{const n=a.dataset.pvn;if(n)a.href=provUrl(n,f,cur.v)})}}).catch(()=>{});
   if(cur&&cur.f===f&&cur.v)extras(f,cur.v).then(x=>{if(cur&&cur.f===f){cur.x=x;const P=$('#panel'),sx=P.querySelector('.seasons')?.scrollLeft||0;drawSheet(true);const se=P.querySelector('.seasons');if(se)se.scrollLeft=sx}},()=>{if(cur&&cur.f===f){cur.x={vids:[],cast:[],sp:{},fail:1};drawSheet(true)}});
   if(cur&&cur.f===f){
     if(f.type==='tv'&&cur.v){const ss=seasonList(cur.v);const p=progress(f,cur.v);cur.season=(p.next?p.next[0]:null)??(cur.v.last?.[0])??ss[ss.length-1];await loadSeason()}
-    drawSheet();
+    if(cur===F)drawSheet();
   }
 }
 /* extras de la ficha: tráilers, reparto y portada de cada temporada (se cargan al abrirla) */
@@ -2965,14 +2965,15 @@ async function extrasNew(f,v){
 }
 const seasonList=v=>v.eps?[...new Set(v.eps.filter(x=>x[0]>0).map(x=>x[0]))]:(v.seasons||[]).map(s=>s.n);
 async function loadSeason(){
-  const {f,v}=cur,n=cur.season;if(n==null)return;
-  if(v.eps){cur.eps=v.eps.filter(x=>x[0]===n);return}
+  /* la ficha puede cerrarse o cambiar mientras llega la respuesta: se escribe en la suya, no en la que esté abierta entonces */
+  const F=cur,{f,v}=F,n=F.season;if(n==null)return;
+  if(v.eps){F.eps=v.eps.filter(x=>x[0]===n);return}
   const C=v.cont&&n>v.cont.off?v.cont:null,sid=C?C.id:f.id,sn=C?n-C.off:n;
   const ck='season:'+sid+':'+sn,c=S.cache[ck];
-  if(c&&Date.now()-c.t<TTL){cur.eps=epRows(v,n,c.v);return}
-  cur.eps=null;drawSheet(true);
-  try{const s=await tmdb('/tv/'+sid+'/season/'+sn);const rows=(s.episodes||[]).map(e=>[sn,e.episode_number,e.air_date||'',e.name||'']);S.cache[ck]={t:Date.now(),v:rows};save();cur.eps=epRows(v,n,rows)}
-  catch(e){if(c&&c.v)cur.eps=epRows(v,n,c.v);else{cur.eps=[];cur.err=e.message}}
+  if(c&&Date.now()-c.t<TTL){F.eps=epRows(v,n,c.v);return}
+  F.eps=null;drawSheet(true);
+  try{const s=await tmdb('/tv/'+sid+'/season/'+sn);const rows=(s.episodes||[]).map(e=>[sn,e.episode_number,e.air_date||'',e.name||'']);S.cache[ck]={t:Date.now(),v:rows};save();if(F.season===n)F.eps=epRows(v,n,rows)}
+  catch(e){if(F.season!==n)return;if(c&&c.v)F.eps=epRows(v,n,c.v);else{F.eps=[];F.err=e.message}}
 }
 /* capítulos de la temporada en orden, con el día que se sabe por TVmaze si TMDB no lo tiene */
 const epRows=(v,n,L)=>L.map(x=>[n,x[1],x[2]||(v.events||[]).find(e=>e.s===n&&e.e===x[1])?.date||'',x[3]]).sort((a,b)=>a[1]-b[1]);
@@ -3949,11 +3950,11 @@ $('#panel').addEventListener('click',async e=>{
     if(on)m[id]=1;else delete m[id];if(!Object.keys(m).length)delete S.seen[k];save();
     b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Vist'+g:'Marcar como vist'+g;b.closest('.mi')?.classList.toggle('seen',on);
     b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');return}
-  if(b.hasAttribute('data-again')){const n=NAV;if(cur.v){cur.err='';await loadSeason();drawSheet(true)}else{cur=null;await openSheet(f)}NAV=n;return}
+  if(b.hasAttribute('data-again')){const n=NAV;if(cur.v){const F=cur;F.err='';await loadSeason();if(cur===F)drawSheet(true);else return}else{cur=null;await openSheet(f)}NAV=n;return}
   if(b.hasAttribute('data-syn')){cur.syn=!cur.syn;const sy=$('#panel .syn');sy.classList.toggle('open',cur.syn);b.textContent=cur.syn?'Ver menos':'Leer sinopsis completa';return}
   if(b.hasAttribute('data-univ')&&cur.univ){universeSheet(cur.univ,f);return}
   if(b.dataset.tab){if(cur.tab===b.dataset.tab)return;cur.tab=b.dataset.tab;drawSheet(true);tabFx();return}
-  if(b.dataset.season){cur.season=+b.dataset.season;const sx=$('#panel .seasons')?.scrollLeft||0;await loadSeason();drawSheet(true);tabFx('#epbox .eplist');const se=$('#panel .seasons');if(se)se.scrollLeft=sx;return}
+  if(b.dataset.season){const F=cur;F.season=+b.dataset.season;const sx=$('#panel .seasons')?.scrollLeft||0;await loadSeason();if(cur!==F)return;drawSheet(true);tabFx('#epbox .eplist');const se=$('#panel .seasons');if(se)se.scrollLeft=sx;return}
   if(b.dataset.ep){
     const [s,ep]=b.dataset.ep.split('-').map(Number),val=!isSeen(f,s,ep),sb=rSnap(f,cur.v);
     setSeen(f,[[s,ep]],val);drawSheet(true);
@@ -4027,7 +4028,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
- {v:'1.71.1',items:['Arreglado: en algunas series, como «Harry Potter», podía aparecer el capítulo 2 y faltar el 1 cuando se estrenan juntos. Ahora salen los dos y siempre en orden.','Si aún no se conoce la hora de un capítulo, la app ya no pone una inventada: verás solo el día.']},
+ {v:'1.71.1',items:['Arreglado: en algunas series, como «Harry Potter», podía aparecer el capítulo 2 y faltar el 1 cuando se estrenan juntos. Ahora salen los dos y siempre en orden.','Si aún no se conoce la hora de un capítulo, la app ya no pone una inventada: verás solo el día.','Arreglado: al cerrar una ficha mientras cargaban sus capítulos podía producirse un error.']},
  {v:'1.71.0',items:['Sin conexión, o si un servicio falla, sigues viendo tus series con lo último guardado, y la app te dice de cuándo es. Antes salía un error.','Arreglado: a veces avisaba de un «cambio de fecha» de un día que no existía.','Arreglado: al cambiar el país del catálogo salían cambios de plataforma falsos y el catálogo dejaba de cargar.','Arreglado: al pasar rápido de Series a Películas en el Catálogo se podían mezclar las dos.','La copia de seguridad guarda también tus notas, tu top 10 y tus plataformas. Haz una nueva: las anteriores solo tenían la lista y lo visto.','La app se abre al momento con lo guardado y se pone al día sola. Las letras se ven bien también sin conexión.','Arreglado: en el detalle de un día del calendario, la hora salía partida en dos líneas.','Si abres una ficha desde la ruleta o desde un día del calendario, al cerrarla vuelves ahí.','Al exportar el calendario, los capítulos salen a su hora y ya no se duplican si cambia la fecha.','La ficha de una serie en emisión ya no dice «sin fecha aún».','Se puede usar entera con teclado y se lee mejor con VoiceOver.']},
  {v:'1.70.2',items:['Arreglado: Siguiendo y otras pantallas se movían hacia los lados al desplazarlas. Ahora solo se deslizan de lado los carruseles.','Las películas ya estrenadas no muestran el botón «Seguir». Sigue estando en las series y en las películas por estrenar, y las que ya sigues se pueden dejar de seguir.']},
  {v:'1.70.1',items:['Mi top 10: pulsa «Ordenar» y arrastra cada título por su asa ☰ para cambiar el orden.']},
