@@ -1429,7 +1429,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.71.0';
+const VERSION='1.71.1';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2167,16 +2167,19 @@ const STALE=new Map();
 async function info(f,force){const ck=fkey(f),c=S.cache[ck];
   try{const v=await infoNew(f,force||STALE.has(ck));STALE.delete(ck);return v}
   catch(e){if(!c||!c.v||c.v.ver!==14)throw e;STALE.set(ck,{t:c.t,m:e.message});return c.v}}
-/* hora exacta de emisión según TVmaze (TMDB solo da el día): {temporada-capítulo: instante}. Se guarda 12 h; null si no se sabe */
-async function mazeTimes(id,ex){const ck='mz:'+id,c=S.cache[ck];if(c&&Date.now()-c.t<12*3600e3)return c.v;
+/* hora exacta de emisión según TVmaze (TMDB solo da el día): {temporada-capítulo: instante}. Se guarda 12 h; null si no se sabe.
+   Si TVmaze no conoce la hora (airtime vacío), su instante es un relleno (12:00 UTC): se guarda solo el día, para no enseñar una hora falsa */
+async function mazeTimes(id,ex){const ck='mt:'+id,c=S.cache[ck];if(c&&Date.now()-c.t<12*3600e3)return c.v;
   let sid=c?.sid;if(!sid)sid=(await maze('/lookup/shows?'+(ex.tvdb_id?'thetvdb='+ex.tvdb_id:'imdb='+ex.imdb_id))).id;
-  const v={},lim=addDays(today,-30);for(const e of await maze('/shows/'+sid+'/episodes'))if(e.airstamp&&e.number!=null&&e.airstamp.slice(0,10)>=lim)v[e.season+'-'+e.number]=e.airstamp;
+  const v={},lim=addDays(today,-30);for(const e of await maze('/shows/'+sid+'/episodes')){const a=e.airtime?e.airstamp:e.airdate;if(a&&e.number!=null&&a.slice(0,10)>=lim)v[e.season+'-'+e.number]=a}
   S.cache[ck]={t:Date.now(),sid,v};cacheSoon();return v}
 let mazeLate=0;
+/* orden de capítulos: temporada y número */
+const epCmp=(a,b)=>(a.s||0)-(b.s||0)||(a.e||0)-(b.e||0);
 async function infoNew(f,force){
   const ck=fkey(f),c=S.cache[ck];
-  if(!force&&c&&c.v&&c.v.ver===14&&Date.now()-c.t<(c.v.events?.some(e=>e.date>=today&&e.date<=addDays(today,90))?2*3600e3:TTL))return c.v;
-  const v={ver:14,events:[],status:'',provs:[],overview:'',origin:'',country:''};
+  if(!force&&c&&c.v&&c.v.ver===14&&c.v.hv===2&&Date.now()-c.t<(c.v.events?.some(e=>e.date>=today&&e.date<=addDays(today,90))?2*3600e3:TTL))return c.v;
+  const v={ver:14,hv:2,events:[],status:'',provs:[],overview:'',origin:'',country:''};
   if(f.src==='tmdb'&&f.type==='tv'){
     const d=await tmdb('/tv/'+f.id,{append_to_response:'watch/providers,external_ids,keywords'});
     tmdbMeta(v,d,d.keywords?.results);
@@ -2184,27 +2187,30 @@ async function infoNew(f,force){
     v.origin=(d.networks||[]).map(n=>n.name).slice(0,2).join(', ');v.country=(d.origin_country||[])[0]||'';
     v.seasons=(d.seasons||[]).filter(s=>s.season_number>0&&s.episode_count>0).map(s=>({n:s.season_number,c:s.episode_count,date:s.air_date||''}));
     v.last=d.last_episode_to_air?[d.last_episode_to_air.season_number,d.last_episode_to_air.episode_number]:null;
-    const seasons=new Set();
+    const seasons=new Set(),nod=[];
     if(d.next_episode_to_air)seasons.add(d.next_episode_to_air.season_number);
     if(d.last_episode_to_air)seasons.add(d.last_episode_to_air.season_number);
     for(const n of seasons){
       const s=await tmdb('/tv/'+f.id+'/season/'+n);
       S.cache['season:'+f.id+':'+n]={t:Date.now(),v:(s.episodes||[]).map(e=>[n,e.episode_number,e.air_date||'',e.name||''])};
-      for(const e of s.episodes||[])if(e.air_date)v.events.push({date:e.air_date,s:n,e:e.episode_number,label:'T'+n+' · E'+e.episode_number,title:e.name||'',first:e.episode_number===1});
+      for(const e of s.episodes||[])(e.air_date?v.events:nod).push({date:e.air_date||'',s:n,e:e.episode_number,label:'T'+n+' · E'+e.episode_number,title:e.name||'',first:e.episode_number===1});
     }
     /* hora exacta: TMDB solo da el día; TVmaze da el momento de emisión */
     const ex=d.external_ids||{};
     for(const e of v.events)e.d0=e.date;
     if(v.events.some(e=>e.date>=addDays(today,-2))&&(ex.tvdb_id||ex.imdb_id)){
-      let at=null,late=false;const pr=mazeTimes(f.id,ex),hay=(c?.v?.events||[]).some(e=>e.time);
+      let at=null,late=false;const pr=mazeTimes(f.id,ex),old=c?.v?.hv===2?c.v.events||[]:[],hay=old.some(e=>e.time||e.nt);
       /* no se espera mucho a TVmaze (menos si ya se saben las horas): si llega tarde, la hora se pone en cuanto se sepa */
       try{at=await Promise.race([pr,zz(hay?1500:4000).then(()=>{late=true;return null})])}catch(e){}
       if(late&&!at)pr.then(()=>{const x=S.cache[ck];if(x)x.t=0;clearTimeout(mazeLate);mazeLate=setTimeout(()=>loadCal(),1500)},()=>{});
-      const was=new Map((c?.v?.events||[]).map(e=>[e.s+'-'+e.e,e])),dd=(a,b)=>Math.abs(parse(a)-parse(b))/864e5;
+      const was=new Map(old.map(e=>[e.s+'-'+e.e,e])),dd=(a,b)=>Math.abs(parse(a)-parse(b))/864e5;
+      /* capítulos que TMDB tiene sin fecha (pasa con el primero de algunos estrenos): vale el día de TVmaze, o el que ya se sabía */
+      for(const e of nod){const k=e.s+'-'+e.e,b=at?at[k]:was.get(k)?.d0;if(b){e.date=e.d0=b.slice(0,10);v.events.push(e)}}
       for(const e of v.events){const k=e.s+'-'+e.e,a=at&&at[k],o=was.get(k);
-        if(a){const x=new Date(a);e.date=ymd(x);e.time=hm(x)}
+        if(a&&a.length===10){e.date=a;e.nt=1}
+        else if(a){const x=new Date(a);e.date=ymd(x);e.time=hm(x)}
         /* TVmaze no contesta: vale la hora que ya se sabía, si el día de TMDB no ha cambiado */
-        else if(o?.time&&(o.d0?o.d0===e.d0:dd(o.date,e.d0)<=1)){e.date=o.date;e.time=o.time}}
+        else if((o?.time||o?.nt)&&(o.d0?o.d0===e.d0:dd(o.date,e.d0)<=1)){e.date=o.date;if(o.time)e.time=o.time;else e.nt=1}}
     }
   }else if(f.src==='tmdb'){
     const d=await tmdb('/movie/'+f.id,{append_to_response:'release_dates,watch/providers,keywords'});
@@ -2235,12 +2241,13 @@ async function infoNew(f,force){
     v.eps=[];
     for(const e of d._embedded?.episodes||[]){
       if(e.number==null)continue;
-      const date=e.airstamp?ymd(new Date(e.airstamp)):(e.airdate||'');
+      const hr=e.airtime&&e.airstamp?new Date(e.airstamp):null,date=hr?ymd(hr):(e.airdate||'');
       v.eps.push([e.season,e.number,date,e.name||'']);
-      if(date)v.events.push({date,time:e.airstamp?hm(new Date(e.airstamp)):'',s:e.season,e:e.number,label:'T'+e.season+' · E'+e.number,title:e.name||'',first:e.number===1});
+      if(date)v.events.push({date,time:hr?hm(hr):'',s:e.season,e:e.number,label:'T'+e.season+' · E'+e.number,title:e.name||'',first:e.number===1});
     }
   }
   try{await linkCont(f,v,force)}catch(e){}
+  if(f.type==='tv')v.events.sort((a,b)=>a.date.localeCompare(b.date)||epCmp(a,b));
   watchDates(f,v);watchProvs(f,v);
   S.cache[ck]={t:Date.now(),v};{const F=S.follows.find(x=>fkey(x)===ck);if(F)F.ani=isAni(v)}save();
   return v;
@@ -2328,7 +2335,7 @@ async function loadCal(force){
   if(!RES.length){const sk='<div class="sk skl" style="height:72px;margin-top:12px"></div>'.repeat(3);$('#upcoming').innerHTML=sk;$('#h-soon').innerHTML=sk;$('#calinfo').textContent='Consultando '+S.follows.length+' títulos…'}
   if(!loading)loading=Promise.all(S.follows.map(f=>info(f,force).then(v=>({f,v}),e=>({f,err:e.message})))).then(r=>{RES=unir(r);loading=null;lastLoad=Date.now();
     /* datos frescos: lo demás (repartos, similares, listas…) se volverá a pedir cuando haga falta */
-    if(force&&!STALE.size&&!r.some(x=>x.err)){const F=new Set(S.follows.map(fkey));dropCache(k=>F.has(k)||/^(season|mz|col|st|kwid):/.test(k));cacheSoon()}});
+    if(force&&!STALE.size&&!r.some(x=>x.err)){const F=new Set(S.follows.map(fkey));dropCache(k=>F.has(k)||/^(season|mt|col|st|kwid):/.test(k));cacheSoon()}});
   await loading;
   renderAll();
   checkNotify();
@@ -2394,7 +2401,7 @@ function watchDates(f,v){
   if(old){for(const ek in now){const a=old[ek];let b=now[ek];
     /* un día de diferencia porque se acaba de saber (o se ha dejado de saber) la hora en España no es un cambio de fecha */
     if(a&&a!==b&&f.src==='tmdb'&&f.type==='tv'&&Math.abs(parse(a)-parse(b))<=1.1*864e5){const e=v.events.find(x=>evKey(x)===ek);
-      if(!e.time){now[ek]=a;continue}if(a===e.d0)continue}
+      if(!e.time&&!e.nt){now[ek]=a;continue}if(a===e.d0)continue}
     if(a&&b&&a!==b&&(a>=today||b>=today)&&!(S.dchgOff||[]).includes(k+'|'+ek+'|'+a+'|'+b)){
       const e=v.events.find(x=>evKey(x)===ek);
       (S.dchg||(S.dchg=[])).unshift({id:k+'|'+ek+'|'+a+'|'+b,f:{src:f.src,type:f.type,id:f.id,name:f.name,year:f.year,poster:f.poster},label:f.type==='movie'?(e?.label||'Estreno'):'T'+e.s+' · E'+e.e,from:a,to:b,at:Date.now()});
@@ -2454,7 +2461,9 @@ function renderAll(force){
     if(!v.events.some(e=>e.date>=today))nod.push({f,v});
     const p=progress(f,v);if(p.pending)pend.push({f,v,p});
   }
-  EV.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99').localeCompare(b.time||'99')||a.f.name.localeCompare(b.f.name));
+  /* por día y hora; los capítulos de una misma serie que salen el mismo día van juntos y siempre en orden (1, 2, 3…), aunque solo se sepa la hora de alguno */
+  {const H=new Map(),hk=e=>e.date+fkey(e.f);for(const e of EV){const k=hk(e),t=e.time||'99';if(!H.has(k)||t<H.get(k))H.set(k,t)}
+   EV.sort((a,b)=>a.date.localeCompare(b.date)||H.get(hk(a)).localeCompare(H.get(hk(b)))||a.f.name.localeCompare(b.f.name)||fkey(a.f).localeCompare(fkey(b.f))||epCmp(a,b))}
   const up=EV.filter(e=>e.date>=today),G=groups(up),todayN=up.filter(e=>e.date===today).length,week=up.filter(e=>e.date<=addDays(today,7));
   const pendN=pend.reduce((a,x)=>a+x.p.pending,0);
   const errHTML=errs.length?`<p class="err small">${esc(errs.length===1?errs[0]:'No se han podido cargar '+errs.length+' títulos. '+RM.find(r=>r.err).err)}</p><button class="ghost sm" data-reload>Reintentar</button>`:'';
@@ -2960,11 +2969,13 @@ async function loadSeason(){
   if(v.eps){cur.eps=v.eps.filter(x=>x[0]===n);return}
   const C=v.cont&&n>v.cont.off?v.cont:null,sid=C?C.id:f.id,sn=C?n-C.off:n;
   const ck='season:'+sid+':'+sn,c=S.cache[ck];
-  if(c&&Date.now()-c.t<TTL){cur.eps=c.v.map(x=>[n,x[1],x[2],x[3]]);return}
+  if(c&&Date.now()-c.t<TTL){cur.eps=epRows(v,n,c.v);return}
   cur.eps=null;drawSheet(true);
-  try{const s=await tmdb('/tv/'+sid+'/season/'+sn);const rows=(s.episodes||[]).map(e=>[sn,e.episode_number,e.air_date||'',e.name||'']);S.cache[ck]={t:Date.now(),v:rows};save();cur.eps=rows.map(x=>[n,x[1],x[2],x[3]])}
-  catch(e){if(c&&c.v)cur.eps=c.v.map(x=>[n,x[1],x[2],x[3]]);else{cur.eps=[];cur.err=e.message}}
+  try{const s=await tmdb('/tv/'+sid+'/season/'+sn);const rows=(s.episodes||[]).map(e=>[sn,e.episode_number,e.air_date||'',e.name||'']);S.cache[ck]={t:Date.now(),v:rows};save();cur.eps=epRows(v,n,rows)}
+  catch(e){if(c&&c.v)cur.eps=epRows(v,n,c.v);else{cur.eps=[];cur.err=e.message}}
 }
+/* capítulos de la temporada en orden, con el día que se sabe por TVmaze si TMDB no lo tiene */
+const epRows=(v,n,L)=>L.map(x=>[n,x[1],x[2]||(v.events||[]).find(e=>e.s===n&&e.e===x[1])?.date||'',x[3]]).sort((a,b)=>a[1]-b[1]);
 /* ---------- anime: OVAs, especiales y películas (AniList, sin clave) ----------
    Una sola consulta trae la serie, sus relaciones y las relaciones de sus secuelas.
    Canon según cómo AniList relaciona cada título con la serie:
@@ -4016,6 +4027,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.71.1',items:['Arreglado: en algunas series, como «Harry Potter», podía aparecer el capítulo 2 y faltar el 1 cuando se estrenan juntos. Ahora salen los dos y siempre en orden.','Si aún no se conoce la hora de un capítulo, la app ya no pone una inventada: verás solo el día.']},
  {v:'1.71.0',items:['Sin conexión, o si un servicio falla, sigues viendo tus series con lo último guardado, y la app te dice de cuándo es. Antes salía un error.','Arreglado: a veces avisaba de un «cambio de fecha» de un día que no existía.','Arreglado: al cambiar el país del catálogo salían cambios de plataforma falsos y el catálogo dejaba de cargar.','Arreglado: al pasar rápido de Series a Películas en el Catálogo se podían mezclar las dos.','La copia de seguridad guarda también tus notas, tu top 10 y tus plataformas. Haz una nueva: las anteriores solo tenían la lista y lo visto.','La app se abre al momento con lo guardado y se pone al día sola. Las letras se ven bien también sin conexión.','Arreglado: en el detalle de un día del calendario, la hora salía partida en dos líneas.','Si abres una ficha desde la ruleta o desde un día del calendario, al cerrarla vuelves ahí.','Al exportar el calendario, los capítulos salen a su hora y ya no se duplican si cambia la fecha.','La ficha de una serie en emisión ya no dice «sin fecha aún».','Se puede usar entera con teclado y se lee mejor con VoiceOver.']},
  {v:'1.70.2',items:['Arreglado: Siguiendo y otras pantallas se movían hacia los lados al desplazarlas. Ahora solo se deslizan de lado los carruseles.','Las películas ya estrenadas no muestran el botón «Seguir». Sigue estando en las series y en las películas por estrenar, y las que ya sigues se pueden dejar de seguir.']},
  {v:'1.70.1',items:['Mi top 10: pulsa «Ordenar» y arrastra cada título por su asa ☰ para cambiar el orden.']},
@@ -4238,7 +4250,7 @@ let mkt;async function checkMdb(){const k=$('#mdbkey').value.trim();if(k===(S.md
 $('#mdbkey').addEventListener('input',()=>{delete $('#mdbmsg').dataset.ok;clearTimeout(mkt);mkt=setTimeout(checkMdb,600)});
 $('#mdbkey').addEventListener('change',checkMdb);
 /* cambiar de país: otras plataformas y otras fechas de cine. Se empieza de cero la comparación para no avisar de cambios que no lo son */
-function regionReset(){dropCache(k=>/^(season|mz|col|st|kwid|p):/.test(k));S.kprov={};S.kdig={};S.pchg=[];newPchg=[];for(const k in S.known||{}){delete S.known[k]['m:cine'];delete S.known[k]['m:dig']}
+function regionReset(){dropCache(k=>/^(season|mt|col|st|kwid|p):/.test(k));S.kprov={};S.kdig={};S.pchg=[];newPchg=[];for(const k in S.known||{}){delete S.known[k]['m:cine'];delete S.known[k]['m:dig']}
   RES=[];lastRender='';RND.pool={};cat.key=null;cat.provs=[];cat.page=1;$('#catalog').innerHTML=''}
 $('#region').onchange=()=>{S.region=$('#region').value;regionReset();save();toast('País cambiado')};
 $('#clear').onclick=()=>{dropCache();save();RES=[];EV=[];lastRender='';toast('Caché vaciada. Tu lista y lo que has visto siguen igual')};
@@ -4395,7 +4407,7 @@ $('#ntfon').onclick=async()=>{const N=NTF();
 $('#ntftest').onclick=()=>{const r=RES.find(x=>x.v&&x.f.type==='tv')||RES[0];ntfShow(r?'Nuevo capítulo de «'+r.f.name+'»':'What\'s Nxt',r?'Así te llegará el aviso cuando se estrene.':'Así te llegarán los avisos.',r?fkey(r.f):'')};
 $('#ntfk').addEventListener('click',e=>{const b=e.target.closest('[data-ntf]');if(!b)return;const N=NTF(),k=b.dataset.ntf;N[k]=N[k]?0:1;save();drawNtf();pushSub()});
 const maxSeason=v=>Math.max(0,...seasonList(v).filter(n=>n>0));
-const evAt=e=>{const d=parse(e.date);if(e.time){const[h,m]=e.time.split(':').map(Number);d.setHours(h,m)}return d};
+const evAt=e=>{const d=parse(e.date);if(e.time){const[h,m]=e.time.split(':').map(Number);d.setHours(h,m)}else if(e.s!=null)d.setHours(13);return d};
 /* al abrir la app: lo que salió entre el último repaso y ahora */
 function checkNotify(){const N=NTF();if(!N.on||!ntfOK()||Notification.permission!=='granted'||!RES.length)return;
   const now=new Date(),last=N.last?new Date(N.last):now,out=[];N.ns=N.ns||{};

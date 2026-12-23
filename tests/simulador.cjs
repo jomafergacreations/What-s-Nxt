@@ -65,13 +65,13 @@ function tmdb(p, q) {
 function maze(p) {
   let m;
   if (p.startsWith('/lookup')) return { id: 5000 + +(new URL('http://x' + p).searchParams.get('thetvdb') || 1) };
-  if ((m = p.match(/^\/shows\/(\d+)\/episodes/))) return capT(+m[1] - 5000, 2).map(e => ({ season: 2, number: e.episode_number, airstamp: new Date(e.air_date + 'T22:30:00').toISOString() }));
+  if ((m = p.match(/^\/shows\/(\d+)\/episodes/))) return capT(+m[1] - 5000, 2).map(e => ({ season: 2, number: e.episode_number, airdate: e.air_date, airtime: '22:30', airstamp: new Date(e.air_date + 'T22:30:00').toISOString() }));
   if (p.startsWith('/search/shows')) return [{ show: { id: 1, name: 'Norte', premiered: '2020-01-01', genres: ['Drama'], image: null } }];
   return {};
 }
 const svg = t => `<svg xmlns="http://www.w3.org/2000/svg" width="342" height="513"><rect width="342" height="513" fill="hsl(${[...t].reduce((a, c) => a + c.charCodeAt(0) * 7, 0) % 360} 45% 38%)"/></svg>`;
 
-/* red: {caida:true} = sin conexión; {mazeKo:true} = TVmaze falla; {tmdbKo:n} = las n siguientes de TMDB dan 429; red.n cuenta peticiones */
+/* red: {caida:true} = sin conexión; {mazeKo:true} = TVmaze falla; {tmdbKo:n} = las n siguientes de TMDB dan 429; tmdb/maze(ruta) = respuesta a medida; red.n cuenta peticiones */
 async function abrir(nav, base, { estado, hash = '', red = {}, reloj, ...ctx } = {}) {
   const c = await nav.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', colorScheme: 'dark', serviceWorkers: 'block', ...ctx });
   red.n = red.n || {};
@@ -81,10 +81,11 @@ async function abrir(nav, base, { estado, hash = '', red = {}, reloj, ...ctx } =
     const j = (v, status = 200) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(v) });
     if (h === 'api.themoviedb.org') {
       if (red.tmdbKo > 0) { red.tmdbKo--; return j({}, 429); }
+      const z = red.tmdb && red.tmdb(u.pathname.slice(2)); if (z) return j(z);
       if (red.lento) await new Promise(ok => setTimeout(ok, red.lento(u) || 0));
       return j(tmdb(u.pathname.slice(2), u.searchParams)).catch(() => {});
     }
-    if (h === 'api.tvmaze.com') return red.mazeKo ? j({}, 429) : j(maze(u.pathname + u.search));
+    if (h === 'api.tvmaze.com') return red.mazeKo ? j({}, 429) : j((red.maze && red.maze(u.pathname)) || maze(u.pathname + u.search));
     if (h === 'image.tmdb.org') return r.fulfill({ contentType: 'image/svg+xml', headers: { 'access-control-allow-origin': '*' }, body: svg(u.pathname) });
     return j({}, 404);
   });
