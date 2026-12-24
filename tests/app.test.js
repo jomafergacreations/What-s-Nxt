@@ -159,6 +159,22 @@ for (const [caso, [e1, e2, h1, h2, reves]] of Object.entries(DOBLE)) prueba('dos
   await p.click('[data-season="2"]'); await p.waitForSelector('#panel .ep'); const c = await p.locator('#panel .ep').allTextContents(); assert.equal(c.length, 3); assert.ok(!/sin fecha/i.test(c[0]), c[0]);
 });
 
+/* el capítulo 1 mal cargado en TMDB (caso «Harry Potter»), con y sin ayuda de TVmaze */
+const UNO = { 'sin fecha': { air_date: null }, 'ausente': null, 'con una fecha anterior al estreno': { air_date: T.dia(-20) } };
+for (const [caso, e1] of Object.entries(UNO)) for (const hay of [true, false]) prueba(`el capítulo 1 sale aunque en TMDB esté ${caso} (${hay ? 'con' : 'sin'} TVmaze)`, { hash: '#calendario', estado: T.estadoBase({ follows: [T.seguir('tv', 1)] }), red: {
+  tmdb: r => r === '/tv/1/season/2' && { air_date: T.dia(2), episodes: [...(e1 ? [{ episode_number: 1, name: '', air_date: T.dia(2), ...e1 }] : []), ...[2, 9].map((d, i) => ({ episode_number: i + 2, name: '', air_date: T.dia(d) }))] },
+  /* TheTVDB no coincide: hay que encontrarla por IMDb */
+  maze: r => hay && /episodes/.test(r) && [2, 2, 9].map((d, i) => ({ season: 2, number: i + 1, airdate: T.dia(d), airtime: '', airstamp: T.dia(d) + 'T12:00:00+00:00' })),
+  maze404: q => !hay || q.includes('thetvdb') } }, async ({ p }) => {
+  await p.waitForSelector('#upcoming .grp');
+  const filas = await p.locator('#upcoming .er').allTextContents(); assert.equal(filas.length, 3); filas.forEach((x, i) => assert.ok(x.includes('T2 · E' + (i + 1)), x));
+  const dia2 = p.locator(`#grid [data-day="${T.dia(2)}"] .e`); if (await dia2.count()) assert.deepEqual((await dia2.allTextContents()).map(x => x.trim().split(' ').pop()), ['2x01', '2x02']);
+  await ir(p, 'inicio'); await p.waitForSelector('#h-hero .hero'); assert.match(await texto(p, '#h-hero .hero .sub'), /T2 · E1/);
+  await p.locator('#h-hero .hero').first().click(); await p.waitForSelector('#epbox'); await p.click('[data-season="2"]'); await p.waitForSelector('#panel .ep');
+  const c = await p.locator('#panel .ep').allTextContents(); assert.equal(c.length, 3); assert.ok(!/sin fecha/i.test(c[0]) && c[0].includes('Se emite'), c[0]);
+  assert.deepEqual((await datos(p)).dchg || [], []);
+});
+
 prueba('cerrar la ficha, o abrir otra, mientras cargan los capítulos no da error ni los mezcla', { red: { lento: u => /\/season\/1$/.test(u.pathname) ? 900 : 0 } }, async ({ p }) => {
   await listo(p); const F = p.locator('#h-pending [data-open*=":tv:"]');
   await F.first().click(); await p.waitForSelector('[data-season="1"]'); await p.click('[data-season="1"]'); await p.waitForTimeout(100);
