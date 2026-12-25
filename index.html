@@ -68,7 +68,7 @@ input,select,textarea{min-height:48px;padding:10px 14px;border:2px solid var(--l
 input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
 /* barra superior */
 header{grid-area:head;background:var(--red);color:#fff;display:flex;align-items:center;gap:8px;padding:calc(8px + var(--edge,0px) + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));position:relative;z-index:5}
-header h1{font-size:min(32px,12vw - 14px);font-weight:900;margin-right:auto;white-space:nowrap}
+header h1{font-size:min(32px,14vw - 23px);font-weight:900;margin-right:auto;white-space:nowrap}
 header h1 a{text-decoration:none;display:inline-flex;align-items:center;gap:2px}
 header h1 .lg{width:1.05em;height:1.05em;flex:none;margin-left:-.2em}
 header .tools{display:flex;flex:none;gap:2px}
@@ -552,7 +552,7 @@ img.fade.ld{opacity:1;filter:none}
 :root.ani .sec h3{line-height:29.4px}:root.ani .hero h3{line-height:31.5px}:root.ani .hero.big h3{line-height:calc(clamp(30px,7vw,44px)*1.05)}
 :root.ani h3{font-size:19px;line-height:25.2px}
 :root.ani header{background:repeating-linear-gradient(105deg,rgb(255 255 255/.08) 0 2px,transparent 2px 15px),linear-gradient(115deg,#ff2e88 0%,#b23bff 62%,#5a4bff 100%)}
-:root.ani header h1{font-size:min(23px,10vw - 14px)}
+:root.ani header h1{font-size:min(23px,11vw - 20px)}
 :root.ani header h1 a::after{content:"アニメ";display:inline-block;margin-left:6px;padding:2px 5px 3px;border-radius:5px;background:#fff;color:#ff2e88;font:800 11px/1 system-ui,sans-serif;vertical-align:4px;transform:rotate(-4deg)}
 :root.ani body{background:radial-gradient(color-mix(in srgb,var(--red) 13%,transparent) 1.1px,transparent 1.6px) 0 0/15px 15px,var(--bg)}
 :root.ani .sec h3::after{content:" ✦";color:var(--red)}
