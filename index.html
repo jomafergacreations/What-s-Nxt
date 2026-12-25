@@ -71,7 +71,7 @@ header{grid-area:head;background:var(--red);color:#fff;display:flex;align-items:
 header h1{font-size:min(32px,12vw - 14px);font-weight:900;margin-right:auto;white-space:nowrap}
 header h1 a{text-decoration:none;display:inline-flex;align-items:center;gap:2px}
 header h1 .lg{width:1.05em;height:1.05em;flex:none;margin-left:-.2em}
-header .tools{display:flex;gap:2px}
+header .tools{display:flex;flex:none;gap:2px}
 .ib{width:44px;height:44px;padding:0;border:0;border-radius:50%;color:#fff}
 .ib:hover,.ib.on{background:rgba(255,255,255,.18)}
 .ib svg{width:24px;height:24px}
@@ -1026,7 +1026,7 @@ button:active{transform:scale(.96)}
 .wrlg{flex:none;position:relative;width:36px;height:36px;min-height:0;margin:0 2px 0 4px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--red);align-self:center;font:900 19px/1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.01em;box-shadow:0 0 0 2px var(--red),0 0 0 4px rgb(255 255 255/.85)}
 .wrlg::before{content:"";position:absolute;inset:-6px} /* zona de toque de 48 px */
 /* con el logotipo puesto, el nombre y los iconos se ajustan para caber en una línea en cualquier móvil */
-@media(max-width:599px){header:has(.wrlg:not([hidden])) h1{font-size:clamp(16px,13.5vw - 26px,32px)}:root.ani header:has(.wrlg:not([hidden])) h1{font-size:clamp(12px,12.5vw - 27.5px,23px)}header:has(.wrlg:not([hidden])) .tools .ib{width:38px}}
+@media(max-width:599px){header:has(.wrlg:not([hidden])) h1{font-size:clamp(16px,13.5vw - 27px,32px)}:root.ani header:has(.wrlg:not([hidden])) h1{font-size:clamp(12px,12.5vw - 28px,23px)}header:has(.wrlg:not([hidden])) .tools .ib{width:38px}}
 .wrlg[hidden]{display:none}.wrlg:active{transform:scale(.92)}
 @media(max-width:899px){:root.ani #tabs a,:root.ani .tbrnd{font-size:8.5px;letter-spacing:0}}
 /* ruleta en el centro de la barra inferior (pedido del usuario): botón redondo elevado y destacado */

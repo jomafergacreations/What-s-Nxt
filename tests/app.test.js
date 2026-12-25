@@ -241,11 +241,13 @@ prueba('Inicio: cada título que sigues sale una sola vez, y nada más', {}, asy
   assert.deepEqual([...k].sort(), ['tmdb:movie:4', 'tmdb:movie:7', 'tmdb:tv:1', 'tmdb:tv:2', 'tmdb:tv:3']);
   assert.equal(await p.locator('#v-inicio [data-wrap], #v-inicio [data-aw], #v-inicio [data-start], #v-inicio #mytop').count(), 0);
   await p.evaluate(() => { location.hash = '#siguiendo'; }); await p.waitForFunction(() => location.hash === '#inicio'); assert.ok(await p.locator('#v-inicio').isVisible());
-  await p.click('#tabs a[href="#top"]'); assert.ok(await p.locator('#mytop [data-tt=tv]').isVisible());
+  await p.click('#tabs a[href="#top"]'); await p.waitForSelector('#mytop [data-tt=tv]', { state: 'visible' });
 });
 
 for (const [fecha, visible, cifras] of [['2026-12-25T10:00:00Z', true, '26'], ['2027-01-15T10:00:00Z', true, '26'], ['2027-02-02T10:00:00Z', false]]) for (const anime of [false, true]) for (const width of [320, 360, 393]) prueba(`logotipo del resumen: ${fecha.slice(0, 10)}, ${width} px${anime ? ', anime' : ''}`, { reloj: fecha, viewport: { width, height: 740 }, estado: T.estadoBase({ anime }) }, async ({ p }) => {
   await listo(p); const b = p.locator('#tb-wrap'); assert.equal(await b.isVisible(), visible);
+  /* se mide con las letras de la app ya cargadas, no con las de reserva */
+  await p.evaluate(async () => { await document.fonts.ready; }); await p.waitForFunction(() => document.fonts.check((document.documentElement.classList.contains('ani') ? '400 20px "Dela Gothic One"' : '900 20px "Big Shoulders Display"')));
   const c = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(); return { logo: r('header h1 a').right, anime: r('#tb-anime').left, fin: r('header .tools').right, w: innerWidth, lineas: r('header h1 a').height / parseFloat(getComputedStyle(document.querySelector('header h1')).fontSize), dedo: r('#tb-ajustes').width }; });
   assert.ok(c.logo <= c.anime && c.fin <= c.w && c.lineas < 1.6 && c.dedo >= 38, JSON.stringify(c));
   if (visible) { assert.equal((await b.innerText()).trim(), cifras); await b.click(); await p.waitForSelector('#wrap:not([hidden])'); }
