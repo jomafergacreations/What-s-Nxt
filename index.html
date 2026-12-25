@@ -684,9 +684,11 @@ img.fade.ld{opacity:1;filter:none}
 .rtype button.on{background:var(--red);color:#fff}
 .rstage{position:relative;width:200px;height:300px;margin:0 auto;border-radius:18px;overflow:hidden;background:var(--panel2);box-shadow:0 18px 40px -18px rgb(0 0 0/.6)}
 .rstage::after{content:"";position:absolute;inset:0;border-radius:18px;box-shadow:inset 0 0 0 3px var(--red);pointer-events:none}
-.rstrip{display:flex;flex-direction:column}
-.rstrip>div{flex:0 0 300px;height:300px;background:var(--panel2) center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-weight:700;padding:12px}
-.rstage.spin .rstrip{filter:blur(1.2px)}
+.rpost{position:absolute;inset:0;display:grid;place-items:center;background:var(--panel2) center/cover no-repeat;color:var(--soft)}
+/* cuenta atrás de cine (elegida por el usuario en lugar del carrusel de portadas, que desaparecía en su iPhone): un lienzo del tamaño de la
+   tarjeta, encima del resultado. Nada cambia de tamaño mientras cuenta. No volver a animar tiras de carteles ni usar aquí filtros */
+.rcard>.rcine{position:absolute;inset:0;z-index:4;width:100%;height:100%;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.rcard.rolling>.rcine{opacity:1;visibility:visible;transition:none}
 .rstage.landed{animation:rpop .5s cubic-bezier(.2,1.6,.4,1)}
 .rstage.landed::before{content:"";position:absolute;inset:-40%;z-index:2;pointer-events:none;background:radial-gradient(circle,rgb(255 255 255/.55),transparent 55%);animation:rflash .7s ease-out forwards}
 @keyframes rpop{0%{transform:scale(.94)}100%{transform:scale(1)}}
@@ -705,7 +707,6 @@ img.fade.ld{opacity:1;filter:none}
 .rseen svg{color:var(--ok)}
 .rndp .rtype{background:var(--panel);border:1px solid var(--line)}
 .rndp .rstage{box-shadow:0 18px 40px -20px color-mix(in srgb,var(--red) 70%,#000)}
-.rres.wait{opacity:.35}
 /* rediseño del resultado (pedido del usuario): tarjeta oscura con filo rojo y fondo difuminado del cartel, ventanilla a la izquierda y datos a la derecha */
 .rndp .rtype{margin:0 auto 14px}
 .rcard{position:relative;display:grid;grid-template-columns:156px minmax(0,1fr);gap:16px;align-items:center;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--panel);box-shadow:inset 4px 0 0 var(--red);overflow:hidden;text-align:left}
@@ -713,23 +714,15 @@ img.fade.ld{opacity:1;filter:none}
 .rcard>.rspark{position:absolute;z-index:3}
 .ramb{position:absolute!important;inset:-30px;z-index:0!important;background:center/cover no-repeat;filter:blur(26px) saturate(1.3);opacity:.35;transition:opacity .5s,background-image .5s}
 .rcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,var(--panel) 100%);z-index:0}
-.rcard.rolling .ramb{opacity:.1}
 .rndp{--rw:200px}
 /* resultado de la ruleta: el cartel ocupa todo el alto que sobra en la hoja (que ahora mide siempre lo mismo) */
 .panel.rndp:not(.rpkp){display:flex;flex-direction:column}
 .rndp:not(.rpkp) .pbody{flex:1;min-height:0;display:flex;flex-direction:column}
 .rndp .rcard{flex:1;min-height:0;grid-template-rows:minmax(0,1fr) auto auto}
-.rndp .rcard.rolling .rres{height:0!important;min-height:0;opacity:0;transition:height .45s cubic-bezier(.4,0,.2,1),opacity .15s}
-.rndp .rcard.rolling .rstage{max-height:520px}
-.rndp .rstage{height:100%;max-height:345px;transition:max-height .6s cubic-bezier(.2,.8,.2,1);min-height:150px;width:auto;aspect-ratio:2/3;margin:0 auto;border-radius:16px}
+.rndp .rstage{height:100%;max-height:345px;min-height:150px;width:auto;aspect-ratio:2/3;margin:0 auto;border-radius:16px}
 .rndp .rstage::after{border-radius:16px}
-/* cada fotograma mide lo que el visor, aunque el visor cambie de tamaño mientras gira (el desplazamiento va en %) */
-/* fotogramas con posición absoluta dentro del marco: en Safari, la altura en % de la tira dentro de una rejilla que cambia de tamaño
-   (al tirar otra vez) podía quedarse en 0 y los carteles desaparecían durante el giro (fallo reportado dos veces) */
-.rndp .rstrip{position:absolute;inset:0;display:block}
-.rndp .rstrip>div{position:absolute;left:0;right:0;top:calc(var(--k,0) * 100%);height:100%}
 .rndp .rcard{grid-template-columns:minmax(0,1fr);gap:12px;text-align:center}
-.rndp .rres{transition:height .6s cubic-bezier(.2,.8,.2,1),opacity .4s .15s;height:auto;min-height:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
+.rndp .rres{height:auto;min-height:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
 .rndp .rres h3{max-width:100%;overflow-wrap:anywhere}
 .rndp .rres h3.long{font-size:clamp(21px,5.8vw,25px)}
 .rndp .rres h3{text-wrap:balance}
@@ -1401,7 +1394,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.73.0';
+const VERSION='1.74.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -3753,7 +3746,7 @@ $('#panel').addEventListener('click',e=>{if(!GV)return;const b=e.target.closest(
   if(b.dataset.gt){if(b.dataset.gt===GV.t)return;GV.t=b.dataset.gt;drawBig();tabFx();return}
   if(b.dataset.gmdb!==undefined){closeSheet(true);location.hash='#ajustes';setTimeout(()=>{const i=$('#mdbkey');if(i){i.scrollIntoView({block:'center'});i.focus()}},350);return}
   if(b.dataset.go){const f=ITEMS.get(b.dataset.go);if(f)openSheet(f)}});
-const RND={type:'any',pool:{},busy:false};
+const RND={type:'any',pool:{},busy:false,run:0};
 const rndSeen=f=>Object.keys(seenOf(f)).length>0;
 async function rndPool(t){const k=t+':'+(S.myprovs||[]).join('|')+(S.anime?':a':'');if(RND.pool[k]?.length>4)return RND.pool[k];
   const P={...(S.anime?{with_genres:'16',with_origin_country:'JP'}:{}),sort_by:'popularity.desc','vote_average.gte':S.anime?7:6.6,'vote_count.gte':t==='movie'?150:60,watch_region:S.region,with_watch_monetization_types:'flatrate|free|ads'};
@@ -3776,60 +3769,73 @@ function rndStart(type){if(swapGo(()=>rndStart(type)))return;RND.type=type;$('#p
   $('#panel').innerHTML=`<div class="grab" aria-hidden="true"></div><div class="dhead"><h2>¿Qué vemos hoy?</h2><p class="muted small">${W[0].toUpperCase()+W.slice(1)} bien valorad${W.startsWith('una ')?'a':'o'} de tus plataformas${A&&type==='any'?' (solo anime)':''}.</p><button class="x" data-close aria-label="Cerrar">${ico('i-x')}</button></div>
    <div class="pbody">
    <div class="rcard rolling" id="rcard"><div class="ramb" id="ramb" aria-hidden="true"></div>
-     <div class="rstage" id="rstage"><div class="rstrip" id="rstrip"><div>${ico('i-dice',48)}</div></div></div>
-     <div class="rres" id="rres"><span class="rk">Girando…</span><h3>&nbsp;</h3></div>
-     <button class="ropen" id="ropen" disabled>Ver ficha completa <span aria-hidden="true">›</span></button></div>
+     <div class="rstage" id="rstage"><div class="rpost" id="rpost">${ico('i-dice',48)}</div></div>
+     <div class="rres" id="rres"><span class="rk">Eligiendo…</span><h3>&nbsp;</h3></div>
+     <button class="ropen" id="ropen" disabled>Ver ficha completa <span aria-hidden="true">›</span></button><canvas class="rcine" id="rcine" aria-hidden="true"></canvas></div>
    <div class="rbtns"><button class="ragain" id="ragain">${ico('i-dice',20)}Otra vez</button><button class="rseen" id="rseen" disabled>${ico('i-check',18)}Ya la he visto</button></div></div>`;
-  $('#panel').scrollTop=0;rndSpin()}
+  $('#panel').scrollTop=0;rndSpin(true)}
 /* plataformas en España donde se puede ver (pedido del usuario): las del usuario primero */
 function rndProvs(wp){const r=wp?.results?.[S.region],seen=new Set(),mine=new Set((S.myprovs||[]).map(String));
   const L=(r?(r.flatrate||[]).concat(r.free||[],r.ads||[]):[]).filter(p=>{const n=provBase(p.provider_name);if(seen.has(n))return false;seen.add(n);return true})
     .sort((a,b)=>mine.has(String(b.provider_id))-mine.has(String(a.provider_id)));
   if(!L.length)return `<span class="rpl">Disponibilidad en la ficha</span>`;
   return `<span class="rpl">Disponible en</span><div>${L.map(p=>`<span class="rpv">${p.logo_path?`<img src="${IMG}w92${esc(p.logo_path)}" alt="">`:''}${esc(provBase(p.provider_name))}</span>`).slice(0,2).join('')}${L.length>2?`<span class="rpv rmore">+${L.length-2}</span>`:''}</div>`}
-async function rndSpin(){if(RND.busy)return;RND.busy=true;const st=$('#rstage'),strip=$('#rstrip'),res=$('#rres');
-  res.classList.add('wait');res.style.height='';$('#ropen').disabled=$('#rseen').disabled=true;st.classList.remove('landed');$('#rcard')?.classList.add('rolling');
+/* cuenta atrás de cine: 3, 2, 1 sobre cola de película antigua; en modo anime, líneas de velocidad y los números 三, 二, 一 dibujados.
+   Se repinta entero en cada fotograma, sin imágenes: así Safari no tiene ninguna capa grande que descartar */
+const CINE=1.15;
+const cineAz=k=>{const x=Math.sin(k*127.1)*43758.5453;return x-Math.floor(x)};
+function cinePinta(cv,t,reloj,ani){const c=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight;if(!c||!W||!H)return;
+  const d=Math.min(2,devicePixelRatio||1),a=Math.round(W*d),b=Math.round(H*d);if(cv.width!==a||cv.height!==b){cv.width=a;cv.height=b}c.setTransform(d,0,0,d,0,0);
+  const TAU=Math.PI*2,k=Math.min(2,Math.floor(t/CINE)),f=Math.min(1,t/CINE-k),n=3-k,cx=W/2,cy=H/2,R=Math.min(W,H)*.38,q=Math.floor(reloj*10),circ=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,TAU)};
+  c.fillStyle=ani?'#fff0f6':'#cfc8b8';c.fillRect(0,0,W,H);
+  if(ani){c.fillStyle='#1c1030';const pt=(ang,r)=>[cx+Math.cos(ang)*r,cy+Math.sin(ang)*r];
+    for(let i=0;i<46;i++){const z=i+q*46,g=(i+cineAz(z))/46*TAU,w=.006+cineAz(z+.2)*.02,L=W+H;c.beginPath();c.moveTo(...pt(g,R*(1.08+cineAz(z+.5)*.8)));c.lineTo(...pt(g-w,L));c.lineTo(...pt(g+w,L));c.fill()}}
+  c.save();c.translate(0,ani?0:(cineAz(q)-.5)*2);
+  c.fillStyle=ani?'#ff9cc5':'#a39b89';c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,ani?R:W+H,-Math.PI/2,-Math.PI/2+f*TAU);c.fill();
+  c.strokeStyle='#1d1a16';if(!ani){c.lineWidth=2;c.beginPath();c.moveTo(0,cy);c.lineTo(W,cy);c.moveTo(cx,-5);c.lineTo(cx,H+5);c.stroke()}
+  c.lineWidth=5;for(const r of ani?[R]:[R,R*.87]){circ(cx,cy,r);c.stroke()}
+  const s=k||t?1+.25*(1-Math.min(1,f/.25))**3:1;c.translate(cx,cy);c.scale(s,s);
+  if(ani){c.fillStyle='#d1175f';[[.95],[.62,1],[.8,.62,1]][n-1].forEach((w,i,A)=>{const y=(i-(A.length-1)/2)*R*.42,l=R*.6*w;c.beginPath();c.moveTo(-l,y-R*.05);c.lineTo(l*.9,y-R*.085);c.lineTo(l,y+R*.05);c.lineTo(-l,y+R*.065);c.fill()})}
+  else{c.textAlign='center';c.textBaseline='middle';c.fillStyle='#1d1a16';c.font=`900 ${R*1.5}px "Big Shoulders Display",Impact,sans-serif`;c.fillText(String(n),0,R*.06)}
+  c.restore();if(ani)return;
+  c.strokeStyle='rgb(30 25 20/.45)';c.lineWidth=1;for(let i=0;i<2;i++){const x=cineAz(q+i*7)*W;c.beginPath();c.moveTo(x,0);c.lineTo(x+2,H);c.stroke()}
+  c.fillStyle='rgb(30 25 20/.6)';for(let i=0;i<7;i++){circ(cineAz(q+i)*W,cineAz(q+i+50)*H,1+cineAz(i+q)*1.8);c.fill()}
+  c.fillStyle='#17171a';for(let y=-6;y<H;y+=30){c.fillRect(5,y,12,17);c.fillRect(W-17,y,12,17)}}
+/* el 3 espera quieto (con las motas de la película en marcha) hasta que hay título elegido; cuenta(), entonces, dura siempre lo mismo.
+   Si el navegador deja de pintar, el temporizador enseña el resultado igualmente */
+function cineArranca(cv,ani,vivo){const t0=performance.now();let ini=0,fin=false;
+  const paso=()=>{if(fin||!vivo())return;const n=performance.now();cinePinta(cv,ini?Math.min((n-ini)/1000,CINE*3-.001):0,(n-t0)/1000,ani);requestAnimationFrame(paso)};paso();
+  return{cuenta:()=>{ini=performance.now();return new Promise(r=>setTimeout(r,CINE*3000))},para:()=>{fin=true}}}
+async function rndSpin(nueva){if(RND.busy&&!nueva)return;RND.busy=true;const my=++RND.run,st=$('#rstage'),post=$('#rpost'),res=$('#rres'),card=$('#rcard'),cv=$('#rcine');
+  const vivo=()=>my===RND.run&&card.isConnected&&!$('#sheet').hidden,red=matchMedia('(prefers-reduced-motion: reduce)').matches,vacio=()=>{post.style.backgroundImage='';post.innerHTML=ico('i-dice',48)},quita=()=>{vacio();card.classList.remove('rolling')};
+  $('#ropen').disabled=$('#rseen').disabled=$('#ragain').disabled=true;st.classList.remove('landed');card.classList.toggle('rolling',!red);if(red)res.innerHTML='<span class="rk">Eligiendo…</span><h3>&nbsp;</h3>';
+  const cine=red?null:cineArranca(cv,!!S.anime,vivo);
   try{const t=RND.type==='any'?(Math.random()<.5?'tv':'movie'):RND.type;let L=await rndPool(t);
     if(!L.length&&RND.type==='any'){L=await rndPool(t==='tv'?'movie':'tv')}
-    if(!$('#rstage'))return;
-    if(!L.length){res.classList.remove('wait');res.innerHTML='<p class="muted">No he encontrado nada en tus plataformas. Prueba con otro tipo o añade plataformas en el Catálogo.</p>';return}
+    if(!vivo())return;
+    if(!L.length){quita();res.innerHTML='<p class="muted">No he encontrado nada en tus plataformas. Prueba con otro tipo o añade plataformas en el Catálogo.</p>';return}
     while(L.length&&rndSeen(L[L.length-1].f))L.pop();
     if(!L.length){delete RND.pool[Object.keys(RND.pool).find(k=>RND.pool[k]===L)];L=await rndPool(t);while(L.length&&rndSeen(L[L.length-1].f))L.pop()}
-    if(!L.length){res.classList.remove('wait');res.innerHTML='<p class="muted">Ya has visto todo lo que tenía a mano. Tira otra vez para buscar más.</p>';return}
-    const pick=L.pop(),filler=[];const wpP=tmdb('/'+t+'/'+pick.r.id+'/watch/providers').catch(()=>null);const all=Object.values(RND.pool).flat();
-    /* 14 carteles de relleno (antes 24): una tira de 25 carteles a toda altura superaba en el iPhone el tamaño máximo de capa y a veces se veía negra */
-    for(let i=0;i<14;i++){let x=all[Math.floor(Math.random()*all.length)]||pick;if(x.f.poster===filler[filler.length-1])x=all[Math.floor(Math.random()*all.length)]||pick;filler.push(x.f.poster)}
-    const frames=filler.concat(pick.f.poster);
-    strip.style.transition='none';strip.style.transform='translateY(0)';
-    /* carteles cargados antes de girar (como mucho 0,8 s): si no, se ve girar una tira vacía */
-    await Promise.race([Promise.all(frames.filter(Boolean).map(u=>new Promise(ok=>{const im=new Image();im.onload=im.onerror=ok;im.src=u}))),new Promise(r=>setTimeout(r,800))]);
-    if(!$('#rstage'))return;
-    strip.innerHTML=frames.map((u,i)=>`<div style="--k:${i};background-image:url('${esc(u)}')"></div>`).join('');
-    void strip.offsetWidth;
-    const red=matchMedia('(prefers-reduced-motion: reduce)').matches,end=-(frames.length-1)*100;
-    /* el giro se hace con la API de animaciones (no con transition): en el iPhone, al volver a tirar, Safari a veces se saltaba la
-       transición porque el cambio de fotogramas y el de posición caían en el mismo instante y la ruleta aparecía ya parada (fallo reportado) */
-    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    if(red){strip.style.transform=`translateY(${end}%)`}
-    else{st.classList.add('spin');setTimeout(()=>st.classList.remove('spin'),2800);
-      const an=strip.animate([{transform:'translateY(0)'},{transform:`translateY(${end}%)`}],{duration:4200,easing:'cubic-bezier(.12,.7,.15,1)',fill:'forwards'});
-      await Promise.race([an.finished.catch(()=>{}),new Promise(r=>setTimeout(r,4600))]);strip.style.transform=`translateY(${end}%)`;an.cancel()}
-    if(!$('#rstage'))return;
-    st.classList.add('landed');
+    if(!L.length){quita();res.innerHTML='<p class="muted">Ya has visto todo lo que tenía a mano. Tira otra vez para buscar más.</p>';return}
+    const pick=L.pop(),{r,f}=pick,wpP=tmdb('/'+t+'/'+r.id+'/watch/providers').catch(()=>null),pausa=ms=>new Promise(ok=>setTimeout(ok,ms));
+    /* el cartel y las plataformas se cargan durante la cuenta atrás; si tardan más, se les espera como mucho 1,5 s */
+    const listo=new Promise(ok=>{if(!f.poster)return ok();const im=new Image();im.onload=im.onerror=ok;im.src=f.poster});
+    if(cine)await cine.cuenta();
+    const [,wp]=await Promise.all([Promise.race([listo,pausa(1500)]),Promise.race([wpP,pausa(1500)])]);
+    if(!vivo())return;
+    reg(f);RND.cur=f;
+    const g=(r.genre_ids||[]).map(id=>GEN[id]).filter(Boolean).slice(0,3).join(' · ');
+    res.innerHTML=`<span class="rk">${esc(kindN(f))}${f.year?' · '+esc(f.year):''}</span><h3${f.name.length>26?' class="long"':''}>${esc(f.name)}</h3><div class="rmid">${r.vote_average?`<span class="rscore">★ ${r.vote_average.toFixed(1).replace('.',',')}</span>`:''}${g?`<div class="rgen">${g.split(' · ').slice(0,2).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div><div class="rprov" id="rprov">${wp===undefined?'':rndProvs(wp)}</div>`;
+    if(wp===undefined)wpP.then(x=>{if(vivo()&&RND.cur===f&&$('#rprov'))$('#rprov').innerHTML=rndProvs(x)});
+    if(f.poster){post.innerHTML='';post.style.backgroundImage=`url('${f.poster.replace(/'/g,'%27')}')`}else vacio();
+    $('#ramb').style.backgroundImage=post.style.backgroundImage;
+    card.classList.remove('rolling');st.classList.add('landed');
     if(!red)for(let i=0;i<18;i++){const sp=document.createElement('span');sp.className='rspark';const a=Math.random()*Math.PI*2,r=120+Math.random()*90;
       sp.style.cssText=`--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;background:${['var(--red)','#ffd23f','#fff','#7df9ff'][i%4]};left:${st.offsetLeft+st.offsetWidth/2-4}px;top:${st.offsetTop+st.offsetHeight/2-4}px`;st.parentNode.append(sp);setTimeout(()=>sp.remove(),950)}
-    const {r,f}=pick;reg(f);RND.cur=f;
-    const g=(r.genre_ids||[]).map(id=>GEN[id]).filter(Boolean).slice(0,3).join(' · ');
-    res.classList.remove('wait');
-    res.innerHTML=`<span class="rk">${esc(kindN(f))}${f.year?' · '+esc(f.year):''}</span><h3${f.name.length>26?' class="long"':''}>${esc(f.name)}</h3><div class="rmid">${r.vote_average?`<span class="rscore">★ ${r.vote_average.toFixed(1).replace('.',',')}</span>`:''}${g?`<div class="rgen">${g.split(' · ').slice(0,2).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div><div class="rprov" id="rprov">${rndProvs(await wpP)}</div>`;
-    {const last=strip.lastElementChild;strip.style.transition='none';strip.style.transform='none';if(last){last.style.setProperty('--k',0);strip.replaceChildren(last)}}
-    /* la zona de datos mide lo que su contenido (títulos largos en dos o tres líneas): se calcula y se anima hasta esa altura */
-    res.style.height=res.scrollHeight+'px';
-    $('#rcard').classList.remove('rolling');{const o=$('#ropen');o.classList.remove('hey');void o.offsetWidth;o.classList.add('hey')}
-    $('#ramb').style.backgroundImage=f.poster?`url('${f.poster.replace(/'/g,'%27')}')`:'';
+    {const o=$('#ropen');o.classList.remove('hey');void o.offsetWidth;o.classList.add('hey')}
     $('#ropen').disabled=false;$('#rseen').disabled=!isOut(f,{first:r.release_date||r.first_air_date||''});
-  }catch(err){res.classList.remove('wait');res.innerHTML='<p class="err">'+esc(err.message)+'</p>'}
-  finally{RND.busy=false;$('#rcard')?.classList.remove('rolling')}}
+  }catch(err){if(vivo()){quita();res.innerHTML='<p class="err">'+esc(err.message)+'</p>'}}
+  finally{cine?.para();if(my===RND.run){RND.busy=false;card.classList.remove('rolling');const b=$('#ragain');if(b)b.disabled=false}}}
 /* «Ya la he visto»: la marca como vista (se guarda y se sincroniza como cualquier visto) y tira otra vez.
    Películas: {movie:1}. Series: todos los capítulos emitidos según TMDB. */
 async function rndMarkSeen(f){const k=fkey(f),prev=S.seen[k]?{...S.seen[k]}:null;$('#rseen').disabled=true;
@@ -4055,6 +4061,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.74.0',items:['La ruleta estrena animación: en lugar del carrusel de portadas, que en algunos iPhone desaparecía, una cuenta atrás de cine, 3, 2, 1, y aparece lo que te ha tocado. En modo anime, con líneas de velocidad y números japoneses.','Arreglado: si cerrabas la ruleta a mitad del sorteo y la abrías otra vez enseguida, se quedaba parada.']},
  {v:'1.73.0',items:['Inicio es ahora solo lo que sigues, en una única lista: primero lo que tienes pendiente de ver y después lo demás, con su próximo estreno. La pestaña Siguiendo ya no hace falta.','En su lugar está «Mi top», con tu top 10 y «Te puede gustar».','Nuevo: el día que sale un capítulo de una serie que estás viendo, Inicio te pregunta si lo has visto. Con «Sí, visto» queda marcado.','El resumen del año es ahora un pequeño logotipo arriba a la derecha.','Los cambios de fecha y de plataforma están en Calendario. La tarjeta de las galas de premios y «Empezar con anime», en Catálogo.']},
  {v:'1.72.0',items:['Arreglado de verdad: en la ficha, el capítulo 1 de las temporadas sin estrenar quedaba aplastado y no se veía. Por eso «Harry Potter» parecía empezar en el 2. En las demás temporadas se cortaba el botón «Marcar temporada como vista».','La hora de estreno se ve en Inicio, Calendario, Siguiendo y la ficha, en hora de España. «Harry Potter» lleva la confirmada por HBO Max: capítulos 1 y 2 el 25 de diciembre a las 9:00, y los demás los lunes a las 2:00.','Un capítulo que sale hoy ya no aparece como disponible hasta que llega su hora. Entonces pasa solo a «Pendiente de ver».','Si una hora es solo la habitual de la plataforma, lleva el signo ≈. Si no se conoce, pone «hora por confirmar».']},
  {v:'1.71.2',items:['Arreglado: el capítulo 1 de «Harry Potter», y el de cualquier serie a la que le falte en la base de datos o lo tenga sin fecha, ya sale siempre con el día del estreno.','La app encuentra más series al buscar el día y la hora de cada capítulo, y si esos datos llegan tarde se añaden solos.']},
