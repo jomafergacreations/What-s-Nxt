@@ -8,9 +8,10 @@ App móvil (PWA) para seguir series y películas: catálogo por plataforma de st
 - **Catálogo por plataforma**: Netflix, Prime Video, Disney+, Apple TV+, HBO Max, Crunchyroll, Movistar Plus+, SkyShowtime, Filmin… con todo lo que ofrece cada una en tu país (España por defecto).
 - **Buscador** (lupa arriba) de series y películas, con botón «Seguir».
 - Las fechas del calendario son las del **estreno original** (p. ej. en la cadena estadounidense), no las de la plataforma en España.
-- **Siguiendo**: tu lista, con plataforma, próximo episodio y progreso de cada título.
+- **Inicio**: solo lo que sigues, en una única lista: primero lo pendiente de ver (con un toque para marcar el siguiente capítulo) y después lo demás, con plataforma, próximo estreno y progreso.
+- **¿Has visto…?**: el día que sale un capítulo de una serie que estás viendo, Inicio lo pregunta y lo marca.
+- **Mi top**: tu top 10 de películas y series y «Te puede gustar».
 - **Ficha de cada título**: dónde y cuándo (estreno original en su cadena y plataforma en España), temporadas y botón **Visto** en cada capítulo.
-- **Para ver**: lo ya emitido que tienes pendiente, con un toque para marcar el siguiente como visto.
 - Cada serie tiene su propio color en el calendario.
 - Aviso **«Hay una versión nueva»** con botón Actualizar, sin cerrar la app.
 - Funciona sin conexión (la app; los datos nuevos necesitan internet).

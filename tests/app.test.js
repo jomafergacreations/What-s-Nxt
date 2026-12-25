@@ -29,7 +29,7 @@ test('la versión coincide en index.html, sw.js y las novedades, y existen los a
 
 for (const anime of [false, true]) prueba(`todas las pantallas se abren sin errores ni movimiento lateral (${anime ? 'anime' : 'normal'})`, { estado: T.estadoBase({ anime }) }, async ({ p }) => {
   await listo(p);
-  for (const v of ['inicio', 'calendario', 'catalogo', 'siguiendo', 'ajustes', 'buscar']) {
+  for (const v of ['inicio', 'calendario', 'catalogo', 'top', 'ajustes', 'buscar']) {
     await ir(p, v); await p.waitForTimeout(400);
     assert.ok(await p.locator('#v-' + v).isVisible(), v);
     assert.equal(await p.evaluate(() => { const m = document.querySelector('#main'); m.scrollLeft = 50; return m.scrollLeft; }), 0, v);
@@ -186,14 +186,15 @@ const HP = ['2026-12-25', '2026-12-25', '2027-01-03', '2027-01-10', '2027-01-17'
 prueba('«Harry Potter»: hora confirmada, y no está disponible hasta que llega', { reloj: '2026-12-25T07:30:00Z', estado: unaSerie('Harry Potter', '2026'), red: serie(HP) }, async ({ p, c }) => {
   await p.waitForSelector('#h-hero .hero'); assert.match(await texto(p, '#h-hero .sub'), /T1 · E1 · hoy · 09:00/);
   assert.equal(await p.locator('#h-pending .ev').count(), 0); assert.ok(!/disponible/i.test(await texto(p, '#v-inicio')));
-  const f = await p.locator('#h-soon .er').allTextContents(); assert.equal(f.length, 8); assert.match(f[1], /Hoy.*09:00.*E2/); assert.match(f[2], /4 ene.*02:00.*E3/);
+  assert.match(await texto(p, '#h-rest .ev'), /Próximo: hoy, 09:00 \(T1\s·\sE1\)/); assert.equal(await p.locator('.askc').count(), 0);
+  const f = await p.locator('#upcoming .er').allTextContents(); assert.equal(f.length, 8); assert.match(f[1], /Hoy.*09:00.*E2/); assert.match(f[2], /4 ene.*02:00.*E3/);
   await p.locator('#h-hero .hero').click(); await p.waitForSelector('#panel .ep'); const e = await p.locator('#panel .ep').allTextContents();
   assert.match(e[0], /Sale hoy a las 09:00/); assert.match(e[2], /lunes, 4.*2027 a las 02:00/); assert.equal(await p.locator('#panel .ep .chk').count(), 0);
   assert.match(await texto(p, '#panel'), /hoy a las 09:00 \(hora de España, confirmada por HBO Max\)/);
   /* llegan las 9:00 con la ficha abierta */
   await c.clock.setFixedTime(new Date('2026-12-25T08:00:30Z')); await p.waitForFunction(() => document.querySelectorAll('#panel .ep .chk').length === 2, null, { timeout: 20000 });
   assert.match(await p.locator('#panel .ep').first().innerText(), /Salió hoy a las 09:00/); await p.keyboard.press('Escape');
-  await p.waitForSelector('#h-pending .ev'); assert.match(await texto(p, '#h-pending .ev'), /2 sin ver · Siguiente: T1 · E1/); assert.match(await texto(p, '#h-hero .sub'), /E3 · lun, 4 ene · 02:00/);
+  await p.waitForSelector('#h-pending .ev'); assert.match(await texto(p, '#h-pending .ev'), /2 sin ver · Siguiente: T1\s·\sE1/); assert.match(await texto(p, '#h-hero .sub'), /E3 · lun, 4 ene · 02:00/);
   assert.deepEqual((await datos(p)).dchg || [], []);
 });
 
@@ -232,6 +233,44 @@ prueba('cerrar la ficha, o abrir otra, mientras cargan los capítulos no da erro
   /* y cerrada del todo, sin abrir otra: el resultado llega con la hoja ya cerrada */
   await p.keyboard.press('Escape'); await p.waitForSelector('#sheet', { state: 'hidden' });
   await F.nth(2).click(); await p.waitForSelector('[data-season="1"]'); await p.keyboard.press('Escape'); await p.waitForTimeout(1800);
+});
+
+/* Inicio: solo lo que sigues (pedido del usuario, 2026-12-25) */
+prueba('Inicio: cada título que sigues sale una sola vez, y nada más', {}, async ({ p }) => {
+  await listo(p); const k = await p.locator('#h-pending .ev, #h-rest .ev').evaluateAll(L => L.map(x => x.dataset.open));
+  assert.deepEqual([...k].sort(), ['tmdb:movie:4', 'tmdb:movie:7', 'tmdb:tv:1', 'tmdb:tv:2', 'tmdb:tv:3']);
+  assert.equal(await p.locator('#v-inicio [data-wrap], #v-inicio [data-aw], #v-inicio [data-start], #v-inicio #mytop').count(), 0);
+  await p.evaluate(() => { location.hash = '#siguiendo'; }); await p.waitForFunction(() => location.hash === '#inicio'); assert.ok(await p.locator('#v-inicio').isVisible());
+  await p.click('#tabs a[href="#top"]'); assert.ok(await p.locator('#mytop [data-tt=tv]').isVisible());
+});
+
+for (const [fecha, visible, cifras] of [['2026-12-25T10:00:00Z', true, '26'], ['2027-01-15T10:00:00Z', true, '26'], ['2027-02-02T10:00:00Z', false]]) for (const anime of [false, true]) for (const width of [320, 360, 393]) prueba(`logotipo del resumen: ${fecha.slice(0, 10)}, ${width} px${anime ? ', anime' : ''}`, { reloj: fecha, viewport: { width, height: 740 }, estado: T.estadoBase({ anime }) }, async ({ p }) => {
+  await listo(p); const b = p.locator('#tb-wrap'); assert.equal(await b.isVisible(), visible);
+  const c = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(); return { logo: r('header h1 a').right, anime: r('#tb-anime').left, fin: r('header .tools').right, w: innerWidth, lineas: r('header h1 a').height / parseFloat(getComputedStyle(document.querySelector('header h1')).fontSize), dedo: r('#tb-ajustes').width }; });
+  assert.ok(c.logo <= c.anime && c.fin <= c.w && c.lineas < 1.6 && c.dedo >= 38, JSON.stringify(c));
+  if (visible) { assert.equal((await b.innerText()).trim(), cifras); await b.click(); await p.waitForSelector('#wrap:not([hidden])'); }
+});
+
+const conVistos = seen => ({ ...unaSerie('Otra', '2026'), seen: { 'tmdb:tv:500': seen } });
+prueba('«¿Has visto…?»: solo cuando llega la hora, uno a uno, y marca el capítulo', { reloj: '2026-12-25T07:30:00Z', estado: unaSerie('Harry Potter', '2026'), red: serie(HP) }, async ({ p, c }) => {
+  await p.waitForSelector('#h-rest .ev'); assert.equal(await p.locator('.askc').count(), 0);
+  await c.clock.setFixedTime(new Date('2026-12-25T08:00:30Z')); await p.waitForSelector('.askc', { timeout: 20000 });
+  assert.match(await texto(p, '.askc'), /¿Has visto el capítulo 1 de «Harry Potter»\?[^]*Temporada 1 · ha salido hoy a las 09:00/);
+  await p.click('[data-askyes]'); await p.waitForFunction(() => /capítulo 2/.test(document.querySelector('.askc')?.innerText)); assert.equal((await datos(p)).seen['tmdb:tv:500']['1-1'], 1);
+  await p.click('[data-askno]'); assert.equal(await p.locator('.askc').count(), 0); assert.match(await texto(p, '#h-pending .ev'), /1 sin ver · Siguiente: T1\s·\sE2/);
+  await p.reload(); await p.waitForSelector('#h-pending .ev'); assert.equal(await p.locator('.askc').count(), 0);
+  await c.clock.setFixedTime(new Date('2027-01-04T10:00:00Z')); await p.reload(); await p.waitForSelector('.askc'); assert.match(await texto(p, '.askc'), /capítulo 3/);
+});
+
+prueba('«¿Has visto…?»: con capítulos anteriores sin marcar, ofrece marcarlos', { estado: conVistos({ '1-1': 1 }), red: serie([T.dia(-14), T.dia(-7), T.dia(0), T.dia(7)], { nombre: 'Otra' }) }, async ({ p }) => {
+  await p.waitForSelector('.askc'); assert.match(await texto(p, '.askc'), /capítulo 3[^]*sale hoy, hora por confirmar/); await p.click('[data-askyes]');
+  await p.waitForSelector('#conf:not([hidden])'); await p.locator('#conf button', { hasText: 'Sí, marcar todo' }).click();
+  await p.waitForFunction(() => !document.querySelector('#h-pending .ev') && !document.querySelector('.askc')); assert.deepEqual(Object.keys((await datos(p)).seen['tmdb:tv:500']).sort(), ['1-1', '1-2', '1-3']);
+  await p.click('#rtno'); await p.click('#tact'); await p.waitForSelector('.askc'); assert.deepEqual(Object.keys((await datos(p)).seen['tmdb:tv:500']), ['1-1']);
+});
+
+prueba('«¿Has visto…?»: no pregunta por una serie que aún no has empezado', { estado: conVistos({}), red: serie([T.dia(-7), T.dia(0)], { nombre: 'Otra' }) }, async ({ p }) => {
+  await p.waitForSelector('#h-pending .ev'); assert.equal(await p.locator('.askc').count(), 0);
 });
 
 test('service worker: la app abre sin conexión, con sus letras', async () => {
