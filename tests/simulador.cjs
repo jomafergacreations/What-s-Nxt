@@ -71,9 +71,10 @@ function maze(p) {
 }
 const svg = t => `<svg xmlns="http://www.w3.org/2000/svg" width="342" height="513"><rect width="342" height="513" fill="hsl(${[...t].reduce((a, c) => a + c.charCodeAt(0) * 7, 0) % 360} 45% 38%)"/></svg>`;
 
-/* red: {caida:true} = sin conexión; {mazeKo:true} = TVmaze falla; {tmdbKo:n} = las n siguientes de TMDB dan 429; tmdb/maze(ruta) = respuesta a medida; maze404(ruta) = no está; red.n cuenta peticiones */
+/* red: {caida:true} = sin conexión; {mazeKo:true} = TVmaze falla; {tmdbKo:n} = las n siguientes de TMDB dan 429; tmdb/maze(ruta) = respuesta a medida; maze404(ruta) = no está; red.n cuenta peticiones; reloj = fecha y hora fijas */
 async function abrir(nav, base, { estado, hash = '', red = {}, reloj, ...ctx } = {}) {
   const c = await nav.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', colorScheme: 'dark', serviceWorkers: 'block', ...ctx });
+  if (reloj) await c.clock.setFixedTime(new Date(reloj));
   red.n = red.n || {};
   await c.route(u => !u.href.startsWith(base), async r => {
     const u = new URL(r.request().url()), h = u.hostname; red.n[h] = (red.n[h] || 0) + 1;
