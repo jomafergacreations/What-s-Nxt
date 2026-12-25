@@ -131,6 +131,41 @@ prueba('ruleta: al cerrar la ficha se vuelve al resultado', {}, async ({ p }) =>
   await p.keyboard.press('Escape'); await p.waitForSelector('#rres h3'); assert.equal(await texto(p, '#rres h3'), t); assert.ok(await p.isEnabled('#ragain'));
 });
 
+// Lo que se ve en la cuenta atrás: cuántos colores distintos hay pintados y si el lienzo está a la vista y cubre la tarjeta
+const cine = p => p.evaluate(() => { const v = document.querySelector('#rcine'), k = document.querySelector('#rcard').getBoundingClientRect(), r = v.getBoundingClientRect(), d = v.getContext('2d').getImageData(0, 0, v.width, v.height).data, s = new Set();
+  for (let i = 0; i < d.length; i += 404) s.add(d[i] + ',' + d[i + 1]); return { colores: s.size, visible: getComputedStyle(v).visibility === 'visible' && getComputedStyle(v).opacity === '1', cubre: r.width > 250 && r.width >= k.width - 4 && r.height >= k.height - 4 }; });
+const salio = p => p.waitForSelector('#ropen:not([disabled])', { timeout: 15000 });
+const ruleta = async p => { await listo(p); await p.click('[data-rnd]'); await p.click('[data-rpick=tv]'); await p.waitForSelector('#rcard.rolling'); };
+
+for (const anime of [false, true]) prueba(`ruleta: la cuenta atrás se ve en todas las tiradas (${anime ? 'anime' : 'normal'})`, { estado: T.estadoBase({ anime }) }, async ({ p }) => {
+  await ruleta(p);
+  for (let i = 0; i < 3; i++) {
+    if (i) await p.click('#ragain');
+    for (const ms of [500, 1200, 1100]) { await p.waitForTimeout(ms); const x = await cine(p); assert.ok(x.visible && x.cubre && x.colores > 5, `tirada ${i + 1}: ${JSON.stringify(x)}`); }
+    await salio(p); assert.match(await p.locator('#rpost').evaluate(e => e.style.backgroundImage), /url/); await p.waitForTimeout(400);
+    assert.equal(await p.locator('#rcine').evaluate(e => getComputedStyle(e).visibility), 'hidden');
+  }
+});
+
+prueba('ruleta: cerrarla a mitad y abrirla enseguida empieza un sorteo nuevo', {}, async ({ p }) => {
+  await ruleta(p); await p.waitForTimeout(800); await p.keyboard.press('Escape'); await p.waitForSelector('#sheet', { state: 'hidden' });
+  await p.click('[data-rnd]'); await p.click('[data-rpick=movie]'); await p.waitForTimeout(700); assert.ok((await cine(p)).visible); await salio(p);
+});
+
+prueba('ruleta: si el navegador deja de pintar, el resultado sale igual', {}, async ({ p }) => {
+  await listo(p); await p.click('[data-rnd]'); await p.waitForTimeout(500); await p.evaluate(() => { window.requestAnimationFrame = () => 0; });
+  await p.click('[data-rpick=tv]'); await salio(p); assert.equal(await p.locator('#rcard.rolling').count(), 0);
+});
+
+prueba('ruleta: sin conexión lo dice y se puede volver a tirar', {}, async ({ p, red }) => {
+  await listo(p); red.caida = true; await p.click('[data-rnd]'); await p.click('[data-rpick=tv]'); await p.waitForSelector('#rres .err', { timeout: 25000 });
+  assert.equal(await p.locator('#rcard.rolling').count(), 0); red.caida = false; await p.click('#ragain'); await salio(p);
+});
+
+prueba('ruleta: con «reducir movimiento» no hay cuenta atrás', { reducedMotion: 'reduce' }, async ({ p }) => {
+  await listo(p); await p.click('[data-rnd]'); await p.click('[data-rpick=tv]'); await p.waitForTimeout(100); assert.equal(await p.locator('#rcard.rolling').count(), 0); await salio(p);
+});
+
 prueba('concordancia: el anime «entero», y en emisión si hay próximo capítulo', { estado: T.estadoBase({ anime: true }) }, async ({ p }) => {
   await listo(p); await p.locator('#h-pending [data-open]').first().click(); await p.waitForSelector('[data-wholeseen]');
   assert.match(await texto(p, '[data-wholeseen]'), /el anime entero como visto/); assert.match(await texto(p, '#panel .ph-top'), /En emisión/);
