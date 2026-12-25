@@ -68,10 +68,10 @@ input,select,textarea{min-height:48px;padding:10px 14px;border:2px solid var(--l
 input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
 /* barra superior */
 header{grid-area:head;background:var(--red);color:#fff;display:flex;align-items:center;gap:8px;padding:calc(8px + var(--edge,0px) + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));position:relative;z-index:5}
-header h1{font-size:32px;font-weight:900;margin-right:auto}
+header h1{font-size:min(32px,14vw - 23px);font-weight:900;margin-right:auto;white-space:nowrap}
 header h1 a{text-decoration:none;display:inline-flex;align-items:center;gap:2px}
 header h1 .lg{width:1.05em;height:1.05em;flex:none;margin-left:-.2em}
-header .tools{display:flex;gap:2px}
+header .tools{display:flex;flex:none;gap:2px}
 .ib{width:44px;height:44px;padding:0;border:0;border-radius:50%;color:#fff}
 .ib:hover,.ib.on{background:rgba(255,255,255,.18)}
 .ib svg{width:24px;height:24px}
@@ -141,7 +141,7 @@ main{grid-area:main;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:cont
 .grid .n{font-weight:700;line-height:1.2}
 .grid .mr{font-size:12px;font-weight:700;color:var(--soft)}
 .grid .e{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;background:var(--c,var(--hi));color:#fff;font-family:"Big Shoulders Display","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.01em;border-radius:4px;padding:0 5px;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums;cursor:pointer}
-.ev,.list .it{position:relative}
+.ev{position:relative}
 .cc::before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:4px;border-radius:2px;background:var(--c)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:middle}
 .hello{padding:4px 0 8px}
@@ -238,8 +238,6 @@ main{grid-area:main;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:cont
 .pvl .pv .nm{flex:1}
 .pvl .pv i{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent;flex:none}
 .pvl .pv.on i{background:var(--red);border-color:var(--red);color:#fff}
-.list .it{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid var(--line);padding:12px 0;cursor:pointer}
-.list .it img,.list .it .ph{width:56px;height:84px;object-fit:cover;border-radius:6px;background:var(--panel2)}
 .set{max-width:640px;display:grid;gap:22px;margin-top:16px}
 .ntfk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ntfk button{min-height:38px;border-radius:999px;border:1px solid var(--line);font-size:14px;padding:0 14px}
 .ntfk button.on{background:var(--red);border-color:var(--red);color:#fff}.ntfk.off{opacity:.45;pointer-events:none}
@@ -322,6 +320,9 @@ button.lnk{border:0;min-height:36px;padding:0;color:var(--red);font-weight:700;m
 .univ{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 6px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-align:left;min-height:60px}
 .univ>svg{color:var(--red);flex:none}.univ>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}.univ .chev{font-size:26px;color:var(--soft);line-height:1}
 .uni{list-style:none;margin:0;padding:0}
+.askc{margin:4px 0 14px;padding:14px;border-radius:16px;background:var(--panel);border-left:4px solid var(--c,var(--red))}
+.askt{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;cursor:pointer}.askt .thumb{width:52px;height:78px;object-fit:cover;border-radius:8px}
+.askc h3{margin:0;font-size:23px;line-height:1.1;text-wrap:balance;overflow-wrap:anywhere}:root.ani .askc h3{font-size:17px;line-height:1.3}.askc p{margin:4px 0 0}.askc .row{margin-top:12px}.askc .row button{flex:1;min-height:44px}
 .stale{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;margin:0 0 6px;font-size:14px;color:var(--soft)}.stale[hidden]{display:none}.stale .lnk{margin:0;font-size:14px}
 #h-chg:empty{display:none}
 .chgbox{margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:var(--panel);border-left:4px solid var(--red)}
@@ -551,7 +552,7 @@ img.fade.ld{opacity:1;filter:none}
 :root.ani .sec h3{line-height:29.4px}:root.ani .hero h3{line-height:31.5px}:root.ani .hero.big h3{line-height:calc(clamp(30px,7vw,44px)*1.05)}
 :root.ani h3{font-size:19px;line-height:25.2px}
 :root.ani header{background:repeating-linear-gradient(105deg,rgb(255 255 255/.08) 0 2px,transparent 2px 15px),linear-gradient(115deg,#ff2e88 0%,#b23bff 62%,#5a4bff 100%)}
-:root.ani header h1{font-size:23px;white-space:nowrap}
+:root.ani header h1{font-size:min(23px,11vw - 20px)}
 :root.ani header h1 a::after{content:"アニメ";display:inline-block;margin-left:6px;padding:2px 5px 3px;border-radius:5px;background:#fff;color:#ff2e88;font:800 11px/1 system-ui,sans-serif;vertical-align:4px;transform:rotate(-4deg)}
 :root.ani body{background:radial-gradient(color-mix(in srgb,var(--red) 13%,transparent) 1.1px,transparent 1.6px) 0 0/15px 15px,var(--bg)}
 :root.ani .sec h3::after{content:" ✦";color:var(--red)}
@@ -570,7 +571,7 @@ img.fade.ld{opacity:1;filter:none}
 ::view-transition-new(root){mix-blend-mode:normal;animation:vtin .9s cubic-bezier(.4,0,.2,1) both}
 @keyframes vtin{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:none}}
 /* tras cambiar de modo no se repite ninguna entrada (ni el barrido de la vista) hasta que se cambie de pestaña */
-:root.calm main .card,:root.calm main .day,:root.calm main .list .it,:root.calm main .ev,:root.calm main .provs button:not(.pop),:root.calm main .ep,:root.calm main .hero.big,:root.calm .view.on,:root.calm main img.fade{animation:none!important;transition:none!important}
+:root.calm main .card,:root.calm main .day,:root.calm main .ev,:root.calm main .provs button:not(.pop),:root.calm main .ep,:root.calm main .hero.big,:root.calm .view.on,:root.calm main img.fade{animation:none!important;transition:none!important}
 :root.calm main img.fade.ld{opacity:1;filter:none}
 .hero.big.in{animation:none}
 :root.calm #catalog.swapping{opacity:.6;transition:opacity .2s!important}
@@ -614,11 +615,7 @@ img.fade.ld{opacity:1;filter:none}
 /* modo anime sin recolocar: «Quiero empezar a ver anime» comparte fila con la ruleta en Inicio y va junto al título en Catálogo */
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0fr);gap:0;margin:4px 0 18px;min-height:98px}
 .duo .rndbtn{margin:0;min-height:98px}
-.duo .stbtn{contain:size;max-height:none;height:auto;min-height:0;margin:0;padding:0;grid-template-columns:auto minmax(0,1fr);border-radius:22px}
-.duo .stbtn .muted,.duo .stbtn .chev{display:none}
 :root.ani .duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-:root.ani .duo .stbtn{padding:12px 14px;margin:0;min-height:98px}
-:root.ani .duo .stbtn b{font-size:15px;line-height:1.25}
 :root.ani .duo .rndbtn{grid-template-columns:auto minmax(0,1fr);gap:10px;padding:12px 14px}
 :root.ani .duo .rndbtn .rsub,:root.ani .duo .rndbtn .rgo{display:none}
 :root.ani .duo .rdice{width:40px;height:40px;border-radius:12px}:root.ani .duo .rdice svg{width:26px;height:26px}
@@ -657,7 +654,6 @@ img.fade.ld{opacity:1;filter:none}
 :root.ani .duo .rreel{display:none}
 :root.modesw .rreel .rr,:root.calm .rreel .rr{animation-play-state:paused}
 .rndbtn .rdice{border-radius:10px}
-.duo .stbtn{border-radius:16px}
 :root.ani .rndbtn b{font-family:'Dela Gothic One',system-ui,sans-serif;font-size:15px;line-height:25.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rndp .pbody{text-align:center}
 .rpick{display:grid;gap:12px;margin:8px 0 12px}
@@ -760,11 +756,6 @@ img.fade.ld{opacity:1;filter:none}
 .rndp .rbtns button:disabled{opacity:.45}
 .rndp .rbtns .ragain svg{color:var(--red);margin:0}
 @media(prefers-reduced-motion:reduce){.rndbtn::before,.rdice{animation:none}}
-.stbtn{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;min-height:0;max-height:0;margin:0;padding:0 16px;overflow:hidden;opacity:0;visibility:hidden;text-align:left;white-space:normal;border:0;border-radius:16px;color:#fff;background:linear-gradient(115deg,#ff2e88,#b23bff 70%,#5a4bff);transition:max-height .45s cubic-bezier(.2,.8,.2,1),margin .45s cubic-bezier(.2,.8,.2,1),padding .45s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s .45s}
-:root.ani .stbtn{max-height:140px;min-height:64px;margin:6px 0 14px;padding:10px 16px;opacity:1;visibility:visible;transition:max-height .45s cubic-bezier(.2,.8,.2,1),margin .45s cubic-bezier(.2,.8,.2,1),padding .45s cubic-bezier(.2,.8,.2,1),opacity .35s .1s,visibility 0s}
-:root.ani .stbtn>span:first-child{font-size:24px}
-:root.ani .stbtn b{display:block;font-size:17px}:root.ani .stbtn .muted{color:rgb(255 255 255/.85);font-weight:500}
-:root.ani .stbtn .chev{font-size:28px;background:none;color:#fff;width:auto;height:auto}
 .stl{font-size:16px!important;margin:14px 0 6px}
 .stc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.stc::-webkit-scrollbar{display:none}
 .stc button{flex:none;min-height:34px;padding:0 12px;font-size:14px;border-color:var(--line);border-radius:99px}
@@ -855,9 +846,9 @@ button:active{transform:scale(.96)}
 @keyframes vtpo{to{opacity:0;transform:scale(.97);filter:blur(3px)}}
 @keyframes vtpn{from{opacity:0;transform:translateY(26px) scale(.985)}}
 @keyframes vtpb{from{opacity:0;transform:translateY(-18px) scale(.985)}}
-.card,.day,.list .it,.ev,.provs button,.ep{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*40ms)}
+.card,.day,.ev,.provs button,.ep{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*40ms)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
-.card.in,.day.in,.list .it.in,.ev.in,.provs button.in:not(.pop),.ep.in{animation:none}
+.card.in,.day.in,.ev.in,.provs button.in:not(.pop),.ep.in{animation:none}
 .card .pic{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
 .card .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
 .card:hover .pic{transform:translateY(-6px) scale(1.02);box-shadow:0 14px 24px -12px rgba(0,0,0,.5)}
@@ -929,11 +920,11 @@ button:active{transform:scale(.96)}
 .hero.evi-doom h3,.hero.evi-sw6 h3,.hero.evi-sws h3{text-transform:uppercase;letter-spacing:.02em}
 .hero.evi-dune3 h3{text-transform:uppercase;letter-spacing:.09em;font-weight:700}
 .hero.evi-hp h3,.hero.evi-gol h3{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:0}
-/* listas (Siguiendo, Los grandes del año) */
+/* etiqueta de gran estreno en las listas */
 .evtag{display:inline-block;max-width:100%;margin:5px 0 2px;padding:3px 8px 2px;border-radius:6px;background:var(--ed);color:var(--ek);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--e1) 60%,transparent);
   font:900 11.5px/1.15 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.1em;text-transform:uppercase;white-space:normal}
 .evtag.ev-dunesday,.evtag.ev-secretrings{color:transparent;background:linear-gradient(90deg,var(--e1),var(--e2)) text,var(--ed);-webkit-background-clip:text,padding-box;background-clip:text,padding-box}
-.list .it.ev img,.list .it.ev .ph,.big .uit.ev .thumb{box-shadow:0 0 0 2px var(--e1),0 8px 18px -8px var(--e1)}
+.ev.cc[class*="evi-"] .thumb,.big .uit.ev .thumb{box-shadow:0 0 0 2px var(--e1),0 8px 18px -8px var(--e1)}
 /* Gala de premios (pedido del usuario): Óscar y Emmy; Crunchyroll Anime Awards en el modo anime */
 .awbtn[hidden]{display:none}
 .awbtn{--g1:#f3d27a;--g2:#c8922e;--gk:#1a1206;position:relative;display:block;width:100%;height:172px;margin:4px 0 14px;padding:0;overflow:hidden;isolation:isolate;text-align:left;white-space:normal;border:0;border-radius:22px;color:#fff;
@@ -1031,30 +1022,13 @@ button:active{transform:scale(.96)}
 @media(min-width:900px){.awc{width:128px}.awc.win{width:150px}}
 @media(prefers-reduced-motion:reduce){.awdot,.awc.fresh .awpo,.gtro,.gtit{animation:none}}
 /* Tu año en pantalla (tipo Wrapped) */
-.wrbtn[hidden]{display:none}
-/* Tu año en pantalla en Inicio (pedido del usuario): tarjeta roja destacada con un carrusel de los estrenos más populares del año de fondo */
-.wrbtn{position:relative;display:block;width:100%;height:188px;margin:4px 0 18px;padding:0;overflow:hidden;isolation:isolate;text-align:left;white-space:normal;border:0;border-radius:22px;
-  background:linear-gradient(135deg,#ff4a2b,#c81d0e 60%,#8f1208);color:#fff;box-shadow:0 16px 34px -18px rgb(232 52 28/.9)}
-.wrbg{position:absolute;inset:-34px -40px -34px 34%;z-index:-1;display:grid;align-content:center;gap:10px;transform:rotate(-9deg);opacity:0;transition:opacity .8s ease;
-  mask-image:linear-gradient(90deg,transparent,#000 30%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%)}
-.wrbg.on{opacity:1}
-.wrbg .wrow{animation-duration:48s}.wrbg .wrow.rev{animation-duration:56s}
-.wrbg .wpo{margin-right:9px}
-.wrbg .wpo img{width:66px;border-radius:9px;box-shadow:0 10px 20px -8px rgb(0 0 0/.65);filter:none}
-.wrbtn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#c81d0e 0%,rgb(200 29 14/.92) 36%,rgb(200 29 14/.25) 70%,transparent),linear-gradient(0deg,rgb(120 10 4/.55),transparent 45%);pointer-events:none}
-.wrtx{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;height:100%;max-width:64%;padding:16px 18px}
-.wrk{font:800 11px/1 Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
-.wrt{display:block;font:900 34px/.92 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;letter-spacing:.005em;text-wrap:balance}
-.wrs{font-size:13px;line-height:1.3;opacity:.92}
-.wrgo{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 14px;border-radius:999px;background:#fff;color:#c81d0e;font-weight:800;font-size:13px;box-shadow:0 6px 14px -6px rgb(0 0 0/.5)}
-.wrgo i{font-style:normal;font-size:17px;line-height:1}
-.wrbtn:active{transform:scale(.985)}
-:root.ani .wrbtn{background:linear-gradient(135deg,#ff2e88,#b23bff);box-shadow:0 16px 34px -18px rgb(255 46 136/.9)}
-:root.ani .wrbtn::after{background:linear-gradient(90deg,#d51f78 0%,rgb(213 31 120/.92) 36%,rgb(178 59 255/.25) 70%,transparent),linear-gradient(0deg,rgb(80 10 90/.5),transparent 45%)}
-:root.ani .wrt{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:23px;line-height:1.05}:root.ani .wrtx{max-width:68%}
+/* logotipo del resumen en la esquina superior derecha (pedido del usuario, 2026-12-25; antes era una tarjeta grande en Inicio) */
+.wrlg{flex:none;position:relative;width:36px;height:36px;min-height:0;margin:0 2px 0 4px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--red);align-self:center;font:900 19px/1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.01em;box-shadow:0 0 0 2px var(--red),0 0 0 4px rgb(255 255 255/.85)}
+.wrlg::before{content:"";position:absolute;inset:-6px} /* zona de toque de 48 px */
+/* con el logotipo puesto, el nombre y los iconos se ajustan para caber en una línea en cualquier móvil */
+@media(max-width:599px){header:has(.wrlg:not([hidden])) h1{font-size:clamp(16px,13.5vw - 27px,32px)}:root.ani header:has(.wrlg:not([hidden])) h1{font-size:clamp(12px,12.5vw - 28px,23px)}header:has(.wrlg:not([hidden])) .tools .ib{width:38px}}
+.wrlg[hidden]{display:none}.wrlg:active{transform:scale(.92)}
 @media(max-width:899px){:root.ani #tabs a,:root.ani .tbrnd{font-size:8.5px;letter-spacing:0}}
-:root.ani .wrgo{color:#d51f78}
-@media(prefers-reduced-motion:reduce){.wrbg .wrow{animation:none}}
 /* ruleta en el centro de la barra inferior (pedido del usuario): botón redondo elevado y destacado */
 .tbrnd{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-height:0;padding:0 0 6px;border:0;background:none;color:var(--red);font:900 13px/1.1 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
 .tbrnd .rb{position:absolute;left:50%;top:-22px;display:grid;place-items:center;width:62px;height:62px;margin-left:-31px;border-radius:50%;background:var(--red);color:#fff;
@@ -1223,9 +1197,8 @@ button:active{transform:scale(.96)}
 .gyears button{flex:none;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 .gyears button.on{background:var(--red);border-color:var(--red);color:#fff}
 .big{list-style:none;margin:0;padding:0}
-/* «Mi top 10» y «Te puede gustar» (Siguiendo, 1.70.0) */
-#mytop{margin:4px 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}#mytop:empty{display:none}
-#mytop .tph{gap:10px;margin:6px 0 10px}#mytop .tph h3{margin:0;font-size:24px}
+/* «Mi top 10» y «Te puede gustar» (pestaña «Mi top») */
+#mytop .tph{margin:8px 0 14px}
 #mytop .seg button{min-height:34px;padding:0 12px;font-size:14px}
 .tops{gap:10px;counter-reset:none}
 .tpi{flex:none;position:relative;width:112px;padding-left:22px;cursor:pointer}
@@ -1288,7 +1261,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
   <symbol id="t-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M3.4 9.6 2.8 6.4 18.9 3.2l.6 3.2z"/><path d="M8 5.5l2.3 3M13.4 4.4l2.3 3"/></symbol>
   <symbol id="t-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 15.5h8.5M13.5 13l2.5 2.5-2.5 2.5"/></symbol>
   <symbol id="t-cat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="13" rx="2.5"/><path d="M8 21h8"/><path d="M10.2 8.4v5.2l4.3-2.6z" fill="currentColor"/></symbol>
-  <symbol id="t-fol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5V14a2 2 0 0 0 0-4z"/><path d="M15 6.5v11" stroke-dasharray="1.6 2.4"/></symbol>
+  <symbol id="t-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20V9.5A1.5 1.5 0 0 1 10.5 8h3A1.5 1.5 0 0 1 15 9.5V20"/><path d="M9 13H4.5A1.5 1.5 0 0 0 3 14.5V20h18v-3.5a1.5 1.5 0 0 0-1.5-1.5H15"/><path d="M12 2.8v2"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-cat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 3l4 4 4-4"/><path d="M10.5 11.5v5l4-2.5z" fill="currentColor"/></symbol>
@@ -1308,6 +1281,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
     <button type="button" class="anitg" id="tb-anime" aria-pressed="false" aria-label="Modo anime">Anime</button>
     <a class="ib" href="#buscar" id="tb-buscar" aria-label="Buscar" style="display:grid;place-items:center"><svg><use href="#i-search"/></svg></a>
     <a class="ib" href="#ajustes" id="tb-ajustes" aria-label="Ajustes" style="display:grid;place-items:center"><svg><use href="#i-gear"/></svg></a>
+    <button type="button" class="wrlg" id="tb-wrap" data-wrap hidden></button>
   </div>
   <div class="strip" aria-hidden="true"></div>
 </header>
@@ -1316,25 +1290,23 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
   <a href="#calendario"><span class="pill" data-l="Calendario"><svg><use href="#t-cal"/></svg></span><span class="lb">Calendario</span></a>
   <button class="tbrnd" data-rnd type="button" aria-label="¿Qué veo? Abre la ruleta"><span class="rb"><svg><use href="#i-dice"/></svg></span><span class="lb">¿Qué veo?</span></button>
   <a href="#catalogo"><span class="pill" data-l="Catálogo"><svg><use href="#t-cat"/></svg></span><span class="lb">Catálogo</span></a>
-  <a href="#siguiendo"><span class="pill" data-l="Siguiendo"><svg><use href="#t-fol"/></svg></span><span class="lb">Siguiendo</span></a>
+  <a href="#top"><span class="pill" data-l="Mi top"><svg><use href="#t-top"/></svg></span><span class="lb">Mi top</span></a>
 </nav>
 <main id="main"><div id="ptr" aria-hidden="true"><span><svg width="20" height="20"><use href="#i-ref"/></svg></span></div><div class="wrap">
   <section class="view" id="v-inicio">
     <div class="hello"><h2 id="hi">Hola</h2><p class="muted" id="hisum"></p></div>
     <div class="stale" id="stale" role="status" hidden><span></span><button class="lnk" data-reload type="button">Reintentar</button></div>
-    <button class="awbtn" data-aw type="button" hidden><span class="awbg" aria-hidden="true"></span><span class="awtx"><span class="awk" id="awk"></span><b class="awt" id="awt"></b><span class="aws" id="aws"></span><span class="awgo" id="awgo"></span></span></button>
-    <button class="wrbtn" data-wrap type="button" hidden><span class="wrbg" aria-hidden="true"></span><span class="wrtx"><span class="wrk">Resumen del año</span><b class="wrt">Tu <span id="wryr"></span> en pantalla</b><span class="wrs">Qué has visto de lo más importante del año</span><span class="wrgo">Ver mi resumen <i>›</i></span></span></button>
-    <button class="stbtn" data-start type="button"><span>✦</span><span><b>Quiero empezar a ver anime</b><span class="muted small">Los más recomendados para empezar, por género, duración y época</span></span><span class="chev" aria-hidden="true">›</span></button>
-    <div id="h-chg"></div>
+    <div id="h-ask"></div>
     <div id="h-hero"></div>
     <div id="h-pending"></div>
-    <div id="h-soon"></div>
+    <div id="h-rest"></div>
   </section>
 
   <section class="view" id="v-calendario">
     <h2>Calendario</h2>
     <div class="row between" style="margin:6px 0 2px"><div class="seg" role="group" aria-label="Fechas de estreno"><button class="dm" data-dm="orig">Original</button><button class="dm" data-dm="es">España</button></div><span class="muted small" id="dmnote"></span></div>
     <p class="muted small" id="calinfo"></p>
+    <div id="h-chg"></div>
     <div class="cal">
       <div class="month">
         <div class="mhead"><button class="ghost" id="prev" aria-label="Mes anterior">‹</button><h3 id="mtitle"></h3><button class="ghost" id="next" aria-label="Mes siguiente">›</button></div>
@@ -1351,6 +1323,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
   <section class="view" id="v-catalogo">
     <div class="cath"><h2>Catálogo</h2><button class="stpill" data-start type="button"><span aria-hidden="true">✦</span> Empezar con anime</button></div>
+    <button class="awbtn" data-aw type="button" hidden><span class="awbg" aria-hidden="true"></span><span class="awtx"><span class="awk" id="awk"></span><b class="awt" id="awt"></b><span class="aws" id="aws"></span><span class="awgo" id="awgo"></span></span></button>
     <button class="bigbtn" data-big type="button"><span class="bico" aria-hidden="true">10</span><span><b>Los grandes del año</b><span class="muted small">Las 10 películas y las 10 series más importantes de cada año</span></span><span class="chev" aria-hidden="true">›</span></button>
     <button class="bigbtn awcat" data-aw="" type="button"><span class="bico"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 8h24v10c0 9-5 16-12 18-7-2-12-9-12-18z" fill="currentColor"/><path d="M20 12h-8c0 8 4 13 10 14M44 12h8c0 8-4 13-10 14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M28 36h8v8h-8zM22 46h20l2 8H20z" fill="currentColor"/></svg></span><span><b>Premios</b><span class="muted small" id="awcats">Óscar y Emmy: nominados y ganadores de cada gala</span></span><span class="chev" aria-hidden="true">›</span></button>
     <div id="catkey"></div>
@@ -1372,11 +1345,9 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
     <div class="cards" id="results"></div>
   </section>
 
-  <section class="view" id="v-siguiendo">
-    <h2>Siguiendo</h2>
+  <section class="view" id="v-top">
+    <h2>Mi top 10</h2>
     <div id="mytop"></div>
-    <p class="muted small" id="finfo"></p>
-    <div class="list" id="follows"></div>
   </section>
 
   <section class="view" id="v-ajustes">
@@ -1430,7 +1401,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 
 <script>
 {
-const VERSION='1.72.0';
+const VERSION='1.73.0';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Cuentas (Supabase). URL y clave pública del proyecto: no son secretas. La clave de TMDB NUNCA va aquí:
@@ -2317,7 +2288,7 @@ function askRate(f,which){
   const B=[...c.querySelectorAll('[data-st]')],paint=n=>{B.forEach((b,i)=>b.classList.toggle('on',i<n));$('#rtl').textContent=n?RLAB[n]:'¿Qué te ha parecido?'};paint(v0);
   c.hidden=false;let done=false;
   const close=()=>{if(done)return;done=true;c.hidden=true;B.forEach(b=>b.onclick=b.onpointerenter=null);$('#rtno').onclick=$('#rtdel').onclick=c.querySelector('.scrim').onclick=null;
-    if(cur&&cur.f&&fkey(cur.f)===fkey(f))drawSheet(true);if(curView()==='siguiendo')renderFollows()};
+    if(cur&&cur.f&&fkey(cur.f)===fkey(f))drawSheet(true);if(curView()==='top')drawTop()};
   B.forEach((b,i)=>{b.onclick=()=>{const n=i+1;paint(n);b.classList.add('hit');setRate(f,w,n);setTimeout(()=>{b.classList.remove('hit');close();toast('Nota guardada: '+'★'.repeat(n))},450)}});
   $('#rtno').onclick=close;c.querySelector('.scrim').onclick=close;
   $('#rtdel').onclick=()=>{setRate(f,w,0);close();toast('Nota quitada')};
@@ -2378,7 +2349,7 @@ async function loadCal(force){
   const unir=r=>{const mg=new Set(r.filter(x=>x.v?.cont).map(x=>x.v.cont.src+':tv:'+x.v.cont.id));return r.filter(x=>!mg.has(fkey(x.f)))};
   /* al abrir se pinta ya lo guardado, sin esperar a la red; lo nuevo entra solo si cambia algo */
   if(!RES.length){const G=S.follows.map(f=>({f,v:S.cache[fkey(f)]?.v})).filter(x=>x.v?.ver===14);if(G.length===S.follows.length){RES=unir(G);renderAll()}}
-  if(!RES.length){const sk='<div class="sk skl" style="height:72px;margin-top:12px"></div>'.repeat(3);$('#upcoming').innerHTML=sk;$('#h-soon').innerHTML=sk;$('#calinfo').textContent='Consultando '+S.follows.length+' títulos…'}
+  if(!RES.length){const sk='<div class="sk skl" style="height:72px;margin-top:12px"></div>'.repeat(3);$('#upcoming').innerHTML=sk;$('#h-rest').innerHTML=sk;$('#calinfo').textContent='Consultando '+S.follows.length+' títulos…'}
   if(!loading)loading=Promise.all(S.follows.map(f=>info(f,force).then(v=>({f,v}),e=>({f,err:e.message})))).then(r=>{RES=unir(r);loading=null;lastLoad=Date.now();
     /* datos frescos: lo demás (repartos, similares, listas…) se volverá a pedir cuando haga falta */
     if(force&&!STALE.size&&!r.some(x=>x.err)){const F=new Set(S.follows.map(fkey));dropCache(k=>F.has(k)||/^(season|mt|col|st|kwid):/.test(k));cacheSoon()}});
@@ -2386,9 +2357,9 @@ async function loadCal(force){
   renderAll();
   checkNotify();
   if(newPchg.length){const L=newPchg;newPchg=[];save();drawChg();
-    toast(L.length===1?'«'+L[0].f.name+'»: '+pchgTx(L[0]).toLowerCase():'Novedades de plataformas en '+L.length+' títulos que sigues','Ver',()=>{location.hash='#inicio';setTimeout(()=>$('#h-chg')?.scrollIntoView({behavior:'smooth'}),300)},4500);
+    toast(L.length===1?'«'+L[0].f.name+'»: '+pchgTx(L[0]).toLowerCase():'Novedades de plataformas en '+L.length+' títulos que sigues','Ver',()=>{location.hash='#calendario';setTimeout(()=>$('#h-chg')?.scrollIntoView({behavior:'smooth'}),300)},4500);
     const N=NTF();if(N.on&&N.pv!==0&&ntfOK()&&Notification.permission==='granted'){if(L.length>4)ntfShow(L.length+' cambios de plataforma',L.map(x=>x.f.name).slice(0,6).join(', '),'ntf-pv');else L.forEach(x=>ntfShow('«'+x.f.name+'» '+(x.soon?'llegará '+(x.plat?'a '+x.plat:'a plataformas')+' el '+fdd(x.soon):x.cine?'ya se puede ver en '+x.added.join(', '):x.gone.length&&!x.added.length?'sale de '+x.gone.join(', '):x.added.length&&!x.gone.length?'llega a '+x.added.join(', '):'cambia de plataforma'),x.soon?(x.plat?'Fecha anunciada para España.':'Fecha anunciada para España (plataforma o alquiler).'):pchgTx(x),fkey(x.f)))}}
-  if(newChg){const n=newChg;newChg=0;save();toast(n===1?'Un estreno que sigues ha cambiado de fecha':n+' estrenos que sigues han cambiado de fecha','Ver',()=>{location.hash='#inicio';setTimeout(()=>$('#h-chg')?.scrollIntoView({behavior:'smooth'}),300)},4000)}
+  if(newChg){const n=newChg;newChg=0;save();toast(n===1?'Un estreno que sigues ha cambiado de fecha':n+' estrenos que sigues han cambiado de fecha','Ver',()=>{location.hash='#calendario';setTimeout(()=>$('#h-chg')?.scrollIntoView({behavior:'smooth'}),300)},4000)}
 }
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
 const greet=()=>{const h=new Date().getHours();if(S.anime)return h>=6&&h<12?'Ohayō':h>=12&&h<19?'Konnichiwa':'Konbanwa';return h<6?'Buenas noches':h<14?'Buenos días':h<21?'Buenas tardes':'Buenas noches'};
@@ -2496,6 +2467,31 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pchgx],[da
 function drawChg(){const el=$('#h-chg');if(el)el.innerHTML=pchgHTML()+chgHTML()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-chgx],[data-chgall]');if(!b)return;e.stopPropagation();
   const off=S.dchgOff||(S.dchgOff=[]);const gone=b.hasAttribute('data-chgall')?S.dchg.splice(0):S.dchg.splice(+b.dataset.chgx,1);for(const x of gone)if(x.id)off.push(x.id);S.dchgOff=off.slice(-200);save();drawChg()},true);
+/* ---------- Inicio: lo que sigues ---------- */
+const CHEV='<span class="muted" aria-hidden="true">›</span>';
+const nextEv=(f,v)=>v.events.find(e=>f.type==='movie'?e.date>=today:evRel(e)<2);
+function folRow(f,tx,p,end){const E=evOf(f);
+  return `<div class="ev cc${evCls(E)}" style="--c:${colOf(f)}" role="link" tabindex="0" data-open="${esc(fkey(f))}">${img(f.poster,'thumb')}<div class="t"><b>${esc(f.name)}</b>${aniOrig(f)}${evTag(E)}<span class="muted small">${esc(tx.filter(Boolean).join(' · '))}</span>${p&&p.aired?`<div class="prog"><i style="width:${Math.round(p.seen/p.aired*100)}%"></i></div>`:''}</div>${end}</div>`}
+/* ---------- «¿Has visto…?» (pedido del usuario, 2026-12-25) ----------
+   El día que sale un capítulo de una serie que estás viendo (empezada, o que estrena hoy su primer capítulo).
+   Con hora conocida no se pregunta hasta que llega; si no se conoce, durante todo el día. Si salen varios, de uno en uno y en orden.
+   «Aún no» lo aparta hasta otro estreno: S.aunno={clave:fecha}, solo en este móvil */
+function askEp(f,v){
+  if(f.type!=='tv'||!v||(S.aunno||{})[fkey(f)]===today)return null;
+  const e=v.events.filter(e=>e.s>0&&e.date===today&&evRel(e)>0&&!isSeen(f,e.s,e.e)).sort(epCmp)[0];if(!e)return null;
+  const M=evMap(v),old=aired(v).filter(([s,n])=>M.get(s+'-'+n)?.date!==today);
+  return !old.length||old.some(([s,n])=>isSeen(f,s,n))?e:null}
+function askHTML(RM){return RM.map(({f,v})=>{const e=askEp(f,v);if(!e)return '';const k=esc(fkey(f)),id=k+'|'+e.s+'|'+e.e,
+    tt=e.title&&!/^(cap[ií]tulo|episod[ei]o?)\s*\d+$/i.test(e.title)?'«'+e.title+'»':'';
+  return `<div class="askc" style="--c:${colOf(f)}"><div class="askt" role="link" tabindex="0" data-open="${k}">${img(f.poster,'thumb')}<div><h3>¿Has visto el capítulo ${e.e} de «${esc(f.name)}»?</h3><p class="muted small">${esc(['Temporada '+e.s,tt,e.time?(e.hb?'ha salido hoy, sobre las ':'ha salido hoy a las ')+e.time:'sale hoy, hora por confirmar'].filter(Boolean).join(' · '))}</p></div></div><div class="row"><button class="sm pri" data-askyes="${id}">Sí, visto</button><button class="sm ghost" data-askno="${k}">Aún no</button></div></div>`}).join('')}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-askyes],[data-askno]');if(!b)return;
+  if(b.dataset.askno){const k=b.dataset.askno,old=S.aunno||{};S.aunno={...Object.fromEntries(Object.entries(old).filter(x=>x[1]===today)),[k]:today};save();renderAll(true);
+    toast('Vale, no te lo pregunto más hoy','Deshacer',()=>{delete S.aunno[k];save();renderAll(true)});return}
+  const [k,s,n]=b.dataset.askyes.split('|').map((x,i)=>i?+x:x),r=RES.find(x=>fkey(x.f)===k);if(!r?.v)return;const {f,v}=r,sb=rSnap(f,v),L=[[s,n]];
+  setSeen(f,L,true);renderAll(true);
+  const before=aired(v).filter(([a,c])=>(a<s||a===s&&c<n)&&!isSeen(f,a,c));
+  if(before.length&&await confirmBox('¿Marcar también los anteriores?',before.length>1?`Hay ${before.length} capítulos anteriores sin marcar (${seasonsTxt(before)}). ¿Los marcamos como vistos?`:`Hay un capítulo anterior sin marcar (${seasonsTxt(before)}). ¿Lo marcamos como visto?`,'Sí, marcar todo','Solo este')){L.push(...before);setSeen(f,before,true);renderAll(true)}
+  toast(L.length>1?L.length+' capítulos marcados como vistos':`T${s} · E${n} visto`,'Deshacer',()=>{setSeen(f,L,false);renderAll(true)});afterSeen(f,v,sb)});
 /* no volver a pintar si nada ha cambiado: evita que la portada de «Lo siguiente» parpadee al cambiar de pestaña */
 let lastRender='';
 /* qué capítulos de hoy han salido ya, tal como se pintó la última vez */
@@ -2526,8 +2522,8 @@ function renderAll(force){
   const pendM=pend.filter(x=>x.f.type==='movie').length,pendE=pendN-pendM,pl=(n,a,b)=>n+' '+(n===1?a:b),
     pendTx=pendN?[pendE?pl(pendE,'capítulo','capítulos'):'',pendM?pl(pendM,'película','películas'):''].filter(Boolean).join(' y ')+(pendN===1?' pendiente de ver':' pendientes de ver'):'';
   /* inicio */
-  $('#hi').textContent=greet();drawChg();
-  if(!FN){$('#hisum').textContent=''+(S.anime?'Modo anime: aquí solo aparece el anime que sigues, con su propio calendario.':'Bienvenido a What\'s Nxt: tus series y películas, y cuándo se estrena lo siguiente.');$('#h-hero').innerHTML='';$('#h-pending').innerHTML=S.anime?ANIEMPTY:EMPTY;$('#h-soon').innerHTML=''}
+  $('#hi').textContent=greet();drawChg();if(FN)$('#h-ask').innerHTML=askHTML(RM);
+  if(!FN){$('#hisum').textContent=''+(S.anime?'Modo anime: aquí solo aparece el anime que sigues, con su propio calendario.':'Bienvenido a What\'s Nxt: tus series y películas, y cuándo se estrena lo siguiente.');$('#h-hero').innerHTML='';$('#h-pending').innerHTML=S.anime?ANIEMPTY:EMPTY;$('#h-rest').innerHTML='';$('#h-ask').innerHTML=''}
   else{
     $('#hisum').textContent=[todayN?`Hoy hay ${todayN} estreno${todayN>1?'s':''}`:'Hoy no se estrena nada de lo tuyo',pendTx||'estás al día',week.length?`${week.length} estreno${week.length>1?'s':''} esta semana`:''].filter(Boolean).join(' · ')+'.';
     const at=e=>{const t=parse(e.date);if(e.time){const[h,m]=e.time.split(':').map(Number);t.setHours(h,m)}else t.setHours(23,59);return t};
@@ -2537,10 +2533,13 @@ function renderAll(force){
     if(!HS.length&&up[0])HS.push(up[0]);
     $('#h-hero').innerHTML=HS.length?`<div class="heros" id="heros">${HS.map(e=>heroHTML(e,RES.find(r=>r.v&&fkey(r.f)===fkey(e.f))?.v||{})).join('')}</div>${HS.length>1?`<div class="dots" id="hdots">${HS.map((e,i)=>`<button aria-label="${esc(e.f.name)}" data-hi="${i}" class="${i?'':'on'}"></button>`).join('')}</div>`:''}`:'';
     if(HS.length>1){const H=$('#heros');H.onscroll=()=>{const i=Math.round(H.scrollLeft/(H.firstElementChild.offsetWidth+12));document.querySelectorAll('#hdots button').forEach((b,j)=>b.classList.toggle('on',j===i))}}
-    $('#h-pending').innerHTML=errHTML+(pend.length?`<div class="sec"><h3>Pendiente de ver</h3><span class="muted small">${pendN} sin ver</span></div>`+pend.map(({f,p})=>{const k=fkey(f),nx=p.next;
-      return `<div class="ev cc" style="--c:${colOf(f)}" role="link" tabindex="0" data-open="${esc(k)}">${img(f.poster,'thumb')}<div class="t"><b>${esc(f.name)}</b><span class="muted small">${f.type==='movie'?'Ya disponible':`${p.pending} sin ver · Siguiente: T${nx[0]} · E${nx[1]}`}</span><div class="prog"><i style="width:${p.aired?Math.round(p.seen/p.aired*100):0}%"></i></div></div><button class="chk" data-next="${esc(k)}" aria-label="Marcar como visto">${ico('i-check')}</button></div>`}).join(''):`<div class="sec"><h3>Pendiente de ver</h3></div><p class="muted">Nada pendiente. Estás al día.</p>`);
-    $('#h-soon').innerHTML=`<div class="sec"><h3>Próximamente</h3><a class="small" href="#calendario">Ver calendario</a></div>`+(G.length?G.slice(0,8).map(grpHTML).join(''):'<p class="muted">Ninguno de tus títulos tiene fechas anunciadas todavía.</p>');
-    stag($('#h-pending'));stag($('#h-soon'));
+    /* todo lo que sigues, cada título una sola vez: primero lo que tiene algo por ver y después lo demás, por fecha del próximo estreno */
+    $('#h-pending').innerHTML=errHTML+(pend.length?`<div class="sec"><h3>Pendiente de ver</h3><span class="muted small">${pendN} sin ver</span></div>`+pend.map(({f,v,p})=>{const nx=p.next;
+      return folRow(f,[v.provs[0],...(f.type==='movie'?['Ya disponible']:[p.pending+' sin ver','Siguiente: T'+nx[0]+'\u00a0·\u00a0E'+nx[1]])],f.type==='tv'?p:null,`<button class="chk" data-next="${esc(fkey(f))}" aria-label="Marcar como visto">${ico('i-check')}</button>`)}).join(''):'');
+    const PK=new Set(pend.map(x=>fkey(x.f))),rest=RM.filter(r=>!PK.has(fkey(r.f))).map(r=>({...r,n:r.v&&nextEv(r.f,r.v)})).sort((a,b)=>(a.n?.date||'9').localeCompare(b.n?.date||'9')||a.f.name.localeCompare(b.f.name));
+    $('#h-rest').innerHTML=rest.length?`<div class="sec"><h3>Al día</h3><span class="muted small">${pl(rest.length,'título','títulos')}</span></div>`+rest.map(({f,v,n})=>{if(!v)return folRow(reg(f)&&f,['No se ha podido actualizar'],null,CHEV);
+      const p=progress(f,v);return folRow(f,[v.provs[0],f.type==='tv'&&p.aired?p.seen+'/'+p.aired+' vistos':f.type==='movie'&&p.seen?'Vista':'',n?'Próximo: '+(n.date===today?'hoy':fmt(n.date,{day:'numeric',month:'short'}))+(n.time?', '+hrTx(n):'')+(n.s?' (T'+n.s+'\u00a0·\u00a0E'+n.e+')':''):v.status],f.type==='tv'?p:null,CHEV)}).join(''):'';
+    stag($('#h-pending'));stag($('#h-rest'));
   }
   /* calendario */
   $('#calinfo').innerHTML=FN?esc(pl(up.length,'fecha próxima','fechas próximas')+' · '+pl(FN,S.anime?'anime':'título',S.anime?'animes':'títulos'))+(S.key?'':' · <a href="#ajustes">Añade tu clave de TMDB</a> para películas y catálogo')+(errs.length?'<br>'+errHTML:''):'';
@@ -2598,13 +2597,13 @@ $('#prev').onclick=()=>{month.setMonth(month.getMonth()-1);drawMonth();slide('sl
 $('#next').onclick=()=>{month.setMonth(month.getMonth()+1);drawMonth();slide('sr')};
 $('#refresh').onclick=async()=>{const b=$('#refresh');if(b.disabled)return;b.disabled=true;toast('Actualizando episodios y estrenos…');try{await loadCal(true);toast(!S.follows.length?'No sigues nada todavía':STALE.size||RES.some(r=>r.err)?'No se ha podido actualizar todo: ves lo último guardado':'Datos actualizados')}catch(e){toast('No se pudo actualizar')}b.disabled=false};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-reload]');if(!b)return;b.disabled=true;await loadCal();b.disabled=false});
-/* tirar hacia abajo para actualizar (Inicio, Calendario, Catálogo, Siguiendo) */
+/* tirar hacia abajo para actualizar (Inicio, Calendario, Catálogo, Mi top) */
 async function pullRefresh(){const v=curView();
-  if(v==='inicio'||v==='calendario'||v==='siguiendo'){await loadCal(true);if(v==='siguiendo')renderFollows()}
+  if(v==='inicio'||v==='calendario'||v==='top'){await loadCal(true);if(v==='top')drawTop()}
   else if(v==='catalogo'){if(S.key&&(S.myprovs||[]).length){cat.prov=S.myprovs.join('|');cat.page=1;$('#catalog').innerHTML='';await loadCat()}else await loadProvs()}}
 {const M=$('#main'),R=$('#ptr'),SP=R.querySelector('span'),TH=70;let y0=null,x0=0,d=0,on=false,busy=false;
  const set=(p,o,rot)=>{SP.style.setProperty('--p',p+'px');SP.style.setProperty('--o',o);SP.style.setProperty('--r',rot+'deg')};
- const ok=()=>['inicio','calendario','catalogo','siguiendo'].includes(curView())&&$('#sheet').hidden;
+ const ok=()=>['inicio','calendario','catalogo','top'].includes(curView())&&$('#sheet').hidden;
  M.addEventListener('touchstart',e=>{if(busy||M.scrollTop>0||!ok()||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0;on=false;R.classList.remove('back')},{passive:true});
  M.addEventListener('touchmove',e=>{if(y0===null)return;const t=e.touches[0],dy=t.clientY-y0,dx=t.clientX-x0;
   if(!on){if(Math.abs(dx)>Math.abs(dy)||dy<=0||M.scrollTop>0){if(Math.abs(dx)>8||dy<0)y0=null;return}if(dy<8)return;on=true}
@@ -2873,7 +2872,6 @@ $('#provs').addEventListener('click',e=>{if(e.target.closest('#editprovs')){prov
 $('#more').onclick=()=>{cat.page++;loadCat()};
 for(const t of ['tv','movie'])$('#t-'+t).onclick=()=>{cat.type=t;loadGens();$('#t-tv').classList.toggle('on',t==='tv');$('#t-movie').classList.toggle('on',t==='movie');reloadCat()};
 
-/* ---------- siguiendo ---------- */
 /* ---------- «Mi top 10» (pedido del usuario, 2026-12-21) ----------
    10 películas y 10 series por usuario; en modo anime, sus películas de anime y sus animes, aparte (nunca se mezclan).
    S.top={t:fecha,L:{m,tv,am,atv:[títulos]}} (se sincroniza con la cuenta; gana el cambio más reciente) */
@@ -2884,10 +2882,10 @@ const topAni=(f,v)=>fAni(f,v||S.cache[fkey(f)]?.v);
 const topIdx=(f,v)=>{const k=fkey(f);return topL(f.type,topAni(f,v)).findIndex(x=>fkey(x)===k)};
 const inTop=(f,v)=>topIdx(f,v)>=0;
 const topWord=(t,a)=>t==='movie'?(a?'películas de anime':'películas'):(a?'animes':'series');
-function topSave(){S.top.t=Date.now();save();if(curView()==='siguiendo')drawTop()}
+function topSave(){S.top.t=Date.now();save();if(curView()==='top')drawTop()}
 function toggleTop(f,v){const a=topAni(f,v),L=topL(f.type,a),i=topIdx(f,v);
   if(i>=0){const o=L.splice(i,1)[0];topSave();toast('«'+f.name+'» ya no está en tu top','Deshacer',()=>{L.splice(Math.min(i,L.length),0,o);topSave();qaRefresh?.()});return false}
-  if(L.length>=TOPN){toast(`Tu top de ${topWord(f.type,a)} ya tiene ${TOPN}: quita uno antes desde «Editar» en Siguiendo`);return false}
+  if(L.length>=TOPN){toast(`Tu top de ${topWord(f.type,a)} ya tiene ${TOPN}: quita uno antes desde «Ordenar» en Mi top`);return false}
   L.push({src:f.src,type:f.type,id:f.id,name:f.name,poster:f.poster||'',year:f.year||'',ani:a,...(f.orig?{orig:f.orig}:{})});topSave();
   toast(`N.º ${L.length} de tu top: «${f.name}»`,'Deshacer',()=>{const j=L.findIndex(x=>fkey(x)===fkey(f));if(j>=0)L.splice(j,1);topSave();qaRefresh?.()});return true}
 let TOPT='movie',TOPED=false;const TREC={};
@@ -2907,7 +2905,7 @@ async function topRecs(t,A){let bad=0;const L=topL(t,A).slice(),sig=topId(t,A)+'
 /* lo que sigues o ya has visto se quita al pintar, para que desaparezca en cuanto lo marcas */
 const topRecView=R=>R.filter(({g})=>!isF(g)&&!Object.keys(seenOf(g)).length).slice(0,15);
 function drawTop(){const el=$('#mytop');if(!el)return;const A=!!S.anime,t=TOPT,L=topL(t,A),nm=topWord(t,A);
-  let h=`<div class="row between tph"><h3>Mi top 10</h3><div class="seg" role="group" aria-label="Tipo de top"><button data-tt="movie" class="${t==='movie'?'on':''}">Películas</button><button data-tt="tv" class="${t==='tv'?'on':''}">${A?'Animes':'Series'}</button></div></div>`;
+  let h=`<div class="row tph"><div class="seg" role="group" aria-label="Tipo de top"><button data-tt="movie" class="${t==='movie'?'on':''}">Películas</button><button data-tt="tv" class="${t==='tv'?'on':''}">${A?'Animes':'Series'}</button></div></div>`;
   if(!L.length)TOPED=false;
   if(TOPED){h+=`<ol class="big tpe">${L.map((f,i)=>`<li><div class="uit"><span class="num">${i+1}</span>${f.poster?`<img class="thumb" src="${esc(f.poster)}" alt="" loading="lazy">`:'<span class="thumb"></span>'}<span class="t"><b>${esc(f.name)}</b><span class="muted small">${esc(f.year||'')}</span></span><span class="tpb"><button data-tx="${i}" aria-label="Quitar">${ico('i-x',16)}</button><span class="tpg" data-tg="${i}" aria-label="Arrastrar para ordenar" role="button"><i></i><i></i><i></i></span></span></div></li>`).join('')}</ol><div class="tpbar"><button class="sm on" data-ted>Hecho</button><span class="muted small" style="align-self:center">Arrastra ☰ para cambiar el orden</span></div>`}
   else if(L.length){h+=`<div class="hs tops">${L.map((f,i)=>`<div class="tpi" role="link" tabindex="0" data-open="${esc(reg(f))}"><span class="tpn">${i+1}</span>${f.poster?`<img src="${esc(f.poster)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<b>${esc(f.name)}</b></div>`).join('')}</div><div class="tpbar"><button class="sm" data-ted>Ordenar</button>${L.length<TOPN?`<span class="muted small" style="align-self:center">${L.length} de ${TOPN}</span>`:''}</div>`}
@@ -2932,20 +2930,6 @@ $('#mytop').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-t
     rows.forEach(r=>{r.style.transform=''});li.classList.remove('tpdrag');
     if(to!==from){const L=topL(TOPT,!!S.anime),o=L.splice(from,1)[0];L.splice(to,0,o);topSave();if(navigator.vibrate)navigator.vibrate(8)}};
   g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)});
-function renderFollows(){
-  drawTop();
-  $('#finfo').textContent=myF().length?'Sigues '+myF().length+(S.anime?(myF().length>1?' animes':' anime'):(myF().length>1?' títulos':' título')):'';
-  $('#follows').innerHTML=myF().length?myF().map(f=>{const k=reg(f),E=evOf(f);return `<div class="it cc${evCls(E)}" style="--c:${colOf(f)}" role="link" tabindex="0" data-open="${esc(k)}" data-fk="${esc(k)}">${img(f.poster,'ph')}<div><b>${esc(f.name)}</b>${aniOrig(f)}${evTag(E)}<div class="muted small st">${kindN(f)}${f.year?' · '+esc(f.year):''}</div><div class="prog" hidden><i style="width:0"></i></div></div><span class="muted" aria-hidden="true">›</span></div>`}).join(''):S.anime?ANIEMPTY:'<div class="box"><h3>Tu lista está vacía</h3><p>Pulsa la lupa para buscar o abre el catálogo y sigue lo que te interese.</p></div>';
-  stag($('#follows'));
-  for(const f of myF())info(f).then(v=>{
-    const el=[...document.querySelectorAll('#follows .it')].find(x=>x.dataset.fk===fkey(f));if(!el)return;
-    if(isAni(v)!==!!S.anime){el.remove();return}
-    const n=v.events.find(e=>f.type==='movie'?e.date>=today:evRel(e)<2),p=progress(f,v);
-    el.querySelector('.st').textContent=[v.provs.slice(0,2).join(', '),f.type==='tv'&&p.aired?p.seen+'/'+p.aired+' vistos':(f.type==='movie'&&p.seen?'Vista':''),n?'Próximo: '+(n.date===today?'hoy':fmt(n.date,{day:'numeric',month:'short'}))+(n.time?', '+hrTx(n):'')+(n.s?' (T'+n.s+'·E'+n.e+')':''):v.status].filter(Boolean).join(' · ');
-    if(f.type==='tv'&&p.aired){const pr=el.querySelector('.prog');pr.hidden=false;requestAnimationFrame(()=>pr.firstChild.style.width=Math.round(p.seen/p.aired*100)+'%')}
-  },()=>{});
-}
-
 /* ---------- ficha de un título ---------- */
 let cur=null;
 /* si la hoja ya está abierta, el cambio a otra pantalla (ficha, actor, universo, ruleta) se anima con View Transitions */
@@ -3198,19 +3182,8 @@ const WRN={m:100,s:50},WRA={m:20,s:40};
    el año en curso no se puede elegir antes del 6 de diciembre */
 const wrNow=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()>=6?d.getFullYear():d.getFullYear()-1};
 const wrOpen=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()>=6||d.getMonth()===0};
-/* tarjeta de Inicio: año en el título y, de fondo, un carrusel con los estrenos más populares del año (pelis arriba, series abajo).
-   Usa la misma lista que «Los grandes del año»; si aún no está calculada, se pide unos segundos después de abrir la app */
-let WRBG='',wrBgT=0;
-function wrBg(L,A){const b=$('.wrbg');if(!b)return;const rowOf=a=>a.filter(f=>f.poster).slice(0,10);
-  const rows=[rowOf(L.m),rowOf(L.s)].filter(r=>r.length>=3);
-  if(!rows.length)return;
-  b.innerHTML=rows.map((R,r)=>`<div class="wrow${r?' rev':''}">${[...R,...R].map(f=>`<span class="wpo"><img src="${esc(f.poster)}" alt="" loading="lazy"></span>`).join('')}</div>`).join('');
-  requestAnimationFrame(()=>b.classList.add('on'))}
-function wrBtn(){const b=document.querySelector('.wrbtn');if(!b)return;const on=wrOpen();b.hidden=!on;if(!on)return;
-  const Y=wrNow(),A=!!S.anime,k=Y+(A?'a':'n');$('#wryr').textContent=Y;
-  if(WRBG===k||!S.key)return;$('.wrbg').classList.remove('on');const c=S.cache['big6:'+(A?'a':'n')+':'+Y];
-  if(c&&c.v){WRBG=k;wrBg(c.v,A);return}
-  clearTimeout(wrBgT);wrBgT=setTimeout(async()=>{if(WRBG===k||!!S.anime!==A)return;try{const L=await bigList(Y,A);if(!!S.anime===A){WRBG=k;wrBg(L,A)}}catch(e){}},4000)}
+/* logotipo de la barra superior: las dos últimas cifras del año */
+function wrBtn(){const b=$('#tb-wrap'),on=wrOpen();b.hidden=!on;if(!on)return;const Y=wrNow();b.textContent=String(Y).slice(2);b.setAttribute('aria-label','Tu '+Y+' en pantalla: resumen del año')}
 wrBtn();
 const wrT=t=>nrmT(t).replace(/[^a-z0-9]/g,'');
 /* decisión del usuario: el porcentaje es GLOBAL sobre las 50 obras más importantes del año (películas y series juntas,
@@ -3997,7 +3970,7 @@ function closeSheet(force){
   sh.classList.add('closing');setTimeout(()=>{sh.hidden=true;sh.classList.remove('closing')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:200);
   cur=null;UV=null;PV=null;GV=null;refreshView();
 }
-function refreshView(){const v=curView();if((v==='calendario'||v==='inicio')&&RES.length)renderAll();if(v==='siguiendo')renderFollows();if(v==='buscar'||v==='catalogo')document.querySelectorAll('.card[data-open]').forEach(c=>{const f=ITEMS.get(c.dataset.open);const has=c.querySelector('.fl');if(f&&isF(f)&&!has)c.querySelector('.pic').insertAdjacentHTML('beforeend',`<span class="fl pop">${ico('i-fol',18)}</span>`);if(f&&!isF(f)&&has)has.remove()})}
+function refreshView(){const v=curView();if((v==='calendario'||v==='inicio')&&RES.length)renderAll();if(v==='top')drawTop();if(v==='buscar'||v==='catalogo')document.querySelectorAll('.card[data-open]').forEach(c=>{const f=ITEMS.get(c.dataset.open);const has=c.querySelector('.fl');if(f&&isF(f)&&!has)c.querySelector('.pic').insertAdjacentHTML('beforeend',`<span class="fl pop">${ico('i-fol',18)}</span>`);if(f&&!isF(f)&&has)has.remove()})}
 $('#panel').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!cur)return;const f=cur.f;
   if(b.dataset.ova){const k='ova:'+fkey(f),m=S.seen[k]||(S.seen[k]={}),id=b.dataset.ova,on=!m[id],g=b.dataset.g;
@@ -4082,6 +4055,7 @@ for(const id of ['#toast','#upd']){
 
 /* ---------- novedades ---------- */
 const CHANGES=[
+ {v:'1.73.0',items:['Inicio es ahora solo lo que sigues, en una única lista: primero lo que tienes pendiente de ver y después lo demás, con su próximo estreno. La pestaña Siguiendo ya no hace falta.','En su lugar está «Mi top», con tu top 10 y «Te puede gustar».','Nuevo: el día que sale un capítulo de una serie que estás viendo, Inicio te pregunta si lo has visto. Con «Sí, visto» queda marcado.','El resumen del año es ahora un pequeño logotipo arriba a la derecha.','Los cambios de fecha y de plataforma están en Calendario. La tarjeta de las galas de premios y «Empezar con anime», en Catálogo.']},
  {v:'1.72.0',items:['Arreglado de verdad: en la ficha, el capítulo 1 de las temporadas sin estrenar quedaba aplastado y no se veía. Por eso «Harry Potter» parecía empezar en el 2. En las demás temporadas se cortaba el botón «Marcar temporada como vista».','La hora de estreno se ve en Inicio, Calendario, Siguiendo y la ficha, en hora de España. «Harry Potter» lleva la confirmada por HBO Max: capítulos 1 y 2 el 25 de diciembre a las 9:00, y los demás los lunes a las 2:00.','Un capítulo que sale hoy ya no aparece como disponible hasta que llega su hora. Entonces pasa solo a «Pendiente de ver».','Si una hora es solo la habitual de la plataforma, lleva el signo ≈. Si no se conoce, pone «hora por confirmar».']},
  {v:'1.71.2',items:['Arreglado: el capítulo 1 de «Harry Potter», y el de cualquier serie a la que le falte en la base de datos o lo tenga sin fecha, ya sale siempre con el día del estreno.','La app encuentra más series al buscar el día y la hora de cada capítulo, y si esos datos llegan tarde se añaden solos.']},
  {v:'1.71.1',items:['Arreglado: en algunas series, como «Harry Potter», podía aparecer el capítulo 2 y faltar el 1 cuando se estrenan juntos. Ahora salen los dos y siempre en orden.','Si aún no se conoce la hora de un capítulo, la app ya no pone una inventada: verás solo el día.','Arreglado: al cerrar una ficha mientras cargaban sus capítulos podía producirse un error.']},
@@ -4208,7 +4182,7 @@ function qaRefresh(){if(!$('#sheet').hidden){if(cur)drawSheet(true);else if(GV)d
 function qaFollow(f){const k=fkey(f);
   if(isF(f)){S.follows=S.follows.filter(x=>fkey(x)!==k);(S.unf||(S.unf={}))[k]=Date.now();save();RES=RES.filter(r=>isF(r.f));
     toast('Has dejado de seguir «'+f.name+'»','Deshacer',()=>{f.at=Date.now();S.follows.push(f);save();qaRefresh()})}
-  else{f.at=Date.now();S.follows.push(f);save();toast('«'+f.name+'» añadida a Siguiendo');if(!RES.some(r=>fkey(r.f)===k))info(f).then(v=>{RES.push({f,v});refreshView()},()=>{})}
+  else{f.at=Date.now();S.follows.push(f);save();toast('«'+f.name+'» añadida: la tienes en Inicio');if(!RES.some(r=>fkey(r.f)===k))info(f).then(v=>{RES.push({f,v});refreshView()},()=>{})}
   qaRefresh()}
 function qaOpen(f,el){if(QA)return;const k=reg(f),r=RES.find(x=>fkey(x.f)===k),v=r?.v||S.cache[k]?.v||null,ani=f.ani??(v?isAni(v):false);
   const mv=f.type==='movie',seen=mv?!!seenOf(f).movie:false,p=!mv&&v?progress(f,v):null;
@@ -4262,7 +4236,7 @@ document.addEventListener('click',e=>{
   if(fb){
     const k=fb.dataset.k,f=ITEMS.get(k);if(!f)return;
     if(isF(f)){S.follows=S.follows.filter(x=>fkey(x)!==k);(S.unf||(S.unf={}))[k]=Date.now();toast('Has dejado de seguir «'+f.name+'»','Deshacer',()=>{f.at=Date.now();S.follows.push(f);save();drawSheet(true);refreshView()})}
-    else{f.at=Date.now();S.follows.push(f);toast('Añadida a Siguiendo')}
+    else{f.at=Date.now();S.follows.push(f);toast('Añadida: la tienes en Inicio')}
     save();RES=RES.filter(r=>isF(r.f));if(isF(f)&&!RES.some(r=>fkey(r.f)===k))info(f).then(v=>{RES.push({f,v})},()=>{});
     drawSheet(true);$('#panel').querySelector('[data-k]')?.classList.add('pop');return;
   }
@@ -4381,7 +4355,7 @@ async function pullSync(first){if(!AU||!supaOn())return;
     if(JSON.stringify(syncData())!==JSON.stringify(row.data||{}))await pushSync();else lastSent=JSON.stringify(syncData());
     if(before===JSON.stringify(syncData())&&!first){drawAcct();return}
     RES=[];refreshAfterSync()}catch(e){}}
-function refreshAfterSync(){const v=curView();if(v==='inicio'||v==='calendario')loadCal();if(v==='siguiendo')renderFollows();drawAcct()}
+function refreshAfterSync(){const v=curView();if(v==='inicio'||v==='calendario')loadCal();if(v==='top')drawTop();drawAcct()}
 function drawAcct(){const A=$('#acct');if(!A)return;
   if(!supaOn()){A.innerHTML='';return}
   if(AU){A.innerHTML=`<label>Cuenta</label><div class="box acc"><p style="margin:0 0 6px">Conectado como <b>${esc(AU.email)}</b></p><p class="muted small" style="margin:0 0 10px">Tus series y capítulos vistos se guardan en tu cuenta y se sincronizan entre móviles.${S.syncAt?' Última sincronización: '+esc(new Date(S.syncAt).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'.':''}${S.key===PROXY?' Los datos de TMDB llegan a través de tu cuenta: no necesitas clave.':''}</p><div class="row"><button class="ghost sm" id="asyn">Sincronizar ahora</button><button class="ghost sm" id="aout">Cerrar sesión</button></div></div>`;
@@ -4416,10 +4390,11 @@ let lastNonSearch='#inicio';
 /* la lupa abre el buscador dentro de la barra roja; el foco en el mismo toque para que iOS saque el teclado */
 $('#tb-buscar').addEventListener('click',e=>{e.preventDefault();document.body.classList.add('sch');$('#q').focus();if(location.hash!=='#buscar')location.hash='#buscar'});
 $('#hback').onclick=()=>{$('#q').blur();location.hash=lastNonSearch&&lastNonSearch!=='#buscar'?lastNonSearch:'#inicio'};
-const VIEWS=['inicio','calendario','catalogo','buscar','siguiendo','ajustes'];
+const VIEWS=['inicio','calendario','catalogo','buscar','top','ajustes'];
 const curView=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
-const TABO=['inicio','calendario','catalogo','siguiendo'];let lastTab='';
+const TABO=['inicio','calendario','catalogo','top'];let lastTab='';
 function route(){
+  if(location.hash==='#siguiendo')history.replaceState(null,'','#inicio'); /* pestaña quitada en la 1.73.0 */
   const v=curView();closeSheet(true);calmOff();
   {const a=TABO.indexOf(lastTab),b=TABO.indexOf(v);$('#main').dataset.dir=a<0||b<0||a===b?'':(b>a?'r':'l');lastTab=v}
   VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
@@ -4429,7 +4404,7 @@ function route(){
   if(v==='calendario'||v==='inicio')loadCal();
   if(v==='catalogo'&&cat.key!==S.key+S.region+(S.anime?'a':''))loadProvs();
   if(v==='catalogo'&&!S.key)loadProvs();
-  if(v==='siguiendo')renderFollows();
+  if(v==='top')drawTop();
   if(v==='buscar'&&!$('#q').value&&document.activeElement!==$('#q'))setTimeout(()=>$('#q').focus(),50);
 }
 addEventListener('hashchange',route);
@@ -4468,7 +4443,7 @@ const evAt=e=>{const d=parse(e.date);if(e.time){const[h,m]=e.time.split(':').map
 /* con la app abierta: al llegar la hora de un capítulo de hoy pasa a «ya disponible», y a medianoche cambia el día */
 setInterval(()=>{if(document.hidden||!RES.length)return;if(ymd(new Date())!==today){loadCal();return}
   if(relKey()===RELK)return;
-  renderAll(true);if(curView()==='siguiendo')renderFollows();if(cur?.v&&!$('#sheet').hidden)drawSheet(true);checkNotify()},15e3);
+  renderAll(true);if(curView()==='top')drawTop();if(cur?.v&&!$('#sheet').hidden)drawSheet(true);checkNotify()},15e3);
 /* al abrir la app: lo que salió entre el último repaso y ahora */
 function checkNotify(){const N=NTF();if(!N.on||!ntfOK()||Notification.permission!=='granted'||!RES.length)return;
   const now=new Date(),last=N.last?new Date(N.last):now,out=[];N.ns=N.ns||{};
@@ -4507,12 +4482,12 @@ applyAni();
 /* cambio de modo: un pulso de color desde el botón, colores que se funden y nada se recoloca (sin animaciones de entrada) */
 let modeT=0;
 function calmOff(){const r=document.documentElement;if(!r.classList.contains('calm'))return;
-  document.querySelectorAll('main .card,main .day,main .list .it,main .ev,main .provs button,main .ep,main .hero.big').forEach(x=>x.classList.add('in'));r.classList.remove('calm')}
+  document.querySelectorAll('main .card,main .day,main .ev,main .provs button,main .ep,main .hero.big').forEach(x=>x.classList.add('in'));r.classList.remove('calm')}
 $('#tb-anime').onclick=()=>{S.anime=!S.anime;saveLocal();const root=document.documentElement,btn=$('#tb-anime'),st=$('#main').scrollTop;
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const swap=()=>{root.classList.add('calm');applyAni();lastRender='';const v=curView();$('#main').scrollTop=st;
     if(v==='inicio'||v==='calendario'){RES.length?renderAll(true):loadCal()}
-    if(v==='siguiendo')renderFollows();
+    if(v==='top')drawTop();
     if(v==='catalogo'){cat.swap=1;loadProvs()}
     $('#main').scrollTop=st};
   btn.classList.remove('pulse');void btn.offsetWidth;btn.classList.add('pulse');
