@@ -175,6 +175,54 @@ for (const [caso, e1] of Object.entries(UNO)) for (const hay of [true, false]) p
   assert.deepEqual((await datos(p)).dchg || [], []);
 });
 
+/* horas de estreno. Serie de una temporada con las fechas, la cadena y las horas de TVmaze que se pidan */
+const serie = (fechas, { cadena = 'HBO', horas, nombre = 'Harry Potter' } = {}) => ({
+  tmdb: r => r === '/tv/500' ? { id: 500, name: nombre, original_name: nombre, first_air_date: fechas[0], status: 'Returning Series', poster_path: '/a.jpg', backdrop_path: '/b.jpg', genres: [{ id: 18 }], origin_country: ['US'], networks: [{ name: cadena }], seasons: [{ season_number: 1, episode_count: fechas.length, air_date: fechas[0] }], last_episode_to_air: { season_number: 1, episode_number: 1 }, next_episode_to_air: { season_number: 1, episode_number: 2 }, external_ids: { imdb_id: 'tt5' }, keywords: { results: [] }, 'watch/providers': { results: {} } }
+    : r === '/tv/500/season/1' && { air_date: fechas[0], episodes: fechas.map((air_date, i) => ({ episode_number: i + 1, name: '', air_date })) },
+  maze: r => /episodes/.test(r) && fechas.map((airdate, i) => ({ season: 1, number: i + 1, airdate, airtime: horas ? '21:00' : '', airstamp: horas ? horas[i] : airdate + 'T12:00:00+00:00' })) });
+const unaSerie = (nombre, year) => T.estadoBase({ seen: {}, follows: [{ ...T.seguir('tv', 500), name: nombre, year }] });
+const HP = ['2026-12-25', '2026-12-25', '2027-01-03', '2027-01-10', '2027-01-17', '2027-01-24', '2027-01-31', '2027-02-07'];
+
+prueba('«Harry Potter»: hora confirmada, y no está disponible hasta que llega', { reloj: '2026-12-25T07:30:00Z', estado: unaSerie('Harry Potter', '2026'), red: serie(HP) }, async ({ p, c }) => {
+  await p.waitForSelector('#h-hero .hero'); assert.match(await texto(p, '#h-hero .sub'), /T1 · E1 · hoy · 09:00/);
+  assert.equal(await p.locator('#h-pending .ev').count(), 0); assert.ok(!/disponible/i.test(await texto(p, '#v-inicio')));
+  const f = await p.locator('#h-soon .er').allTextContents(); assert.equal(f.length, 8); assert.match(f[1], /Hoy.*09:00.*E2/); assert.match(f[2], /4 ene.*02:00.*E3/);
+  await p.locator('#h-hero .hero').click(); await p.waitForSelector('#panel .ep'); const e = await p.locator('#panel .ep').allTextContents();
+  assert.match(e[0], /Sale hoy a las 09:00/); assert.match(e[2], /lunes, 4.*2027 a las 02:00/); assert.equal(await p.locator('#panel .ep .chk').count(), 0);
+  assert.match(await texto(p, '#panel'), /hoy a las 09:00 \(hora de España, confirmada por HBO Max\)/);
+  /* llegan las 9:00 con la ficha abierta */
+  await c.clock.setFixedTime(new Date('2026-12-25T08:00:30Z')); await p.waitForFunction(() => document.querySelectorAll('#panel .ep .chk').length === 2, null, { timeout: 20000 });
+  assert.match(await p.locator('#panel .ep').first().innerText(), /Salió hoy a las 09:00/); await p.keyboard.press('Escape');
+  await p.waitForSelector('#h-pending .ev'); assert.match(await texto(p, '#h-pending .ev'), /2 sin ver · Siguiente: T1 · E1/); assert.match(await texto(p, '#h-hero .sub'), /E3 · lun, 4 ene · 02:00/);
+  assert.deepEqual((await datos(p)).dchg || [], []);
+});
+
+prueba('sin hora conocida no se inventa: ni «disponible» ni cuenta atrás a medianoche', { estado: unaSerie('Otra', '2026'), red: serie([T.dia(0), T.dia(7)], { nombre: 'Otra' }) }, async ({ p }) => {
+  await p.waitForSelector('#h-hero .hero'); assert.match(await texto(p, '#h-hero'), /hoy · hora por confirmar/i); assert.ok(!/disponible/i.test(await texto(p, '#v-inicio')));
+  assert.equal(await p.locator('#h-pending .ev').count(), 0);
+  await p.locator('#h-hero .hero').first().click(); await p.waitForSelector('#panel .ep'); assert.match(await p.locator('#panel .ep').first().innerText(), /Sale hoy, hora por confirmar/);
+  /* si ya la ha visto, puede marcarla */
+  await p.locator('#panel .ep .chk').click(); await p.waitForSelector('#panel .ep.seen'); assert.match(await texto(p, '#epbox'), /1 de 1 capítulos/);
+});
+
+prueba('Netflix: hora habitual marcada con ≈, también con el cambio de hora de EE. UU.', { reloj: '2027-03-10T12:00:00Z', estado: unaSerie('Otra', '2027'), red: serie(['2027-03-12', '2027-03-19'], { cadena: 'Netflix', nombre: 'Otra' }), hash: '#calendario' }, async ({ p }) => {
+  await p.waitForSelector('#upcoming .er', { state: 'attached' }); const f = await p.locator('#upcoming .er').allTextContents(); assert.match(f[0], /12 mar.*≈ 09:00/); assert.match(f[1], /19 mar.*≈ 08:00/);
+});
+
+prueba('la hora de TVmaze manda sobre la habitual y puede cambiar el día', { reloj: '2027-03-10T12:00:00Z', estado: unaSerie('Otra', '2027'), red: serie(['2027-03-12', '2027-03-19'], { cadena: 'Netflix', nombre: 'Otra', horas: ['2027-03-13T02:00:00Z', '2027-03-20T01:00:00Z'] }), hash: '#calendario' }, async ({ p }) => {
+  await p.waitForSelector('#upcoming .er', { state: 'attached' }); const f = await p.locator('#upcoming .er').allTextContents(); assert.match(f[0], /13 mar.*03:00/); assert.ok(!f.join().includes('≈'));
+});
+
+prueba('ficha: el capítulo 1 de una temporada sin estrenar se ve entero', { hash: '#calendario', estado: unaSerie('Otra', '2026'), red: serie([T.dia(3), T.dia(3), T.dia(10)], { nombre: 'Otra' }) }, async ({ p }) => {
+  await p.locator('#upcoming .grp').first().click(); await p.waitForTimeout(500); await p.locator('#upcoming [data-openf]').first().click(); await p.waitForSelector('#panel .ep'); await p.waitForTimeout(900);
+  const h = await p.locator('#panel .ep').evaluateAll(L => L.map(x => x.getBoundingClientRect().height)); assert.equal(h.length, 3); assert.ok(h[0] >= h[1] - 1, h.join());
+});
+
+prueba('ficha: el botón «Marcar temporada como vista» no sale cortado', {}, async ({ p }) => {
+  await listo(p); await p.locator('#h-pending [data-open*=":tv:"]').first().click(); await p.waitForSelector('[data-sall]'); await p.waitForTimeout(900);
+  assert.ok(await p.locator('[data-sall]').evaluate(b => b.closest('.row').getBoundingClientRect().height >= b.getBoundingClientRect().height));
+});
+
 prueba('cerrar la ficha, o abrir otra, mientras cargan los capítulos no da error ni los mezcla', { red: { lento: u => /\/season\/1$/.test(u.pathname) ? 900 : 0 } }, async ({ p }) => {
   await listo(p); const F = p.locator('#h-pending [data-open*=":tv:"]');
   await F.first().click(); await p.waitForSelector('[data-season="1"]'); await p.click('[data-season="1"]'); await p.waitForTimeout(100);
